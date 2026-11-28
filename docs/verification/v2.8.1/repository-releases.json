@@ -1,0 +1,147 @@
+{
+  "passed": true,
+  "version": "2.8.1",
+  "tag": "v2.8.1",
+  "tagCommit": "2bade40940126b205211fa553e2553f4a56e7207",
+  "releases": {
+    "github": "https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.1",
+    "gitcode": "https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.1"
+  },
+  "title": "海豹办公 2.8.1",
+  "notes": "docs/release-notes/v2.8.1.md",
+  "assets": [
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 875,
+      "sha256": "cfb658fd82af6c516f8e6afd1af0ec1a7e7151a3537892bad3431cdd7cef9a74"
+    },
+    {
+      "name": "seal-office-2.8.1-amd64.deb",
+      "bytes": 154901464,
+      "sha256": "ce5f75c7d16f258fa937a604bb210230dfee164b8da054d50d14aae1936ffda6"
+    },
+    {
+      "name": "seal-office-2.8.1-android.apk",
+      "bytes": 56478693,
+      "sha256": "9d31e5bd74495700f559f912f5b293e00f8b1a9a41e805b80ce752b9b2dfe045"
+    },
+    {
+      "name": "seal-office-2.8.1-harmony.hap",
+      "bytes": 74922275,
+      "sha256": "71e1be9d6a54afb8e77b87a577dbca436107a74c0912ce295b587f27521c59bf"
+    },
+    {
+      "name": "seal-office-2.8.1-macos-arm64.dmg",
+      "bytes": 231644046,
+      "sha256": "7149f137950788e6b10a8af4b138102b3145f397f97899235dd56aff84c563ca"
+    },
+    {
+      "name": "seal-office-2.8.1-macos-intel.dmg",
+      "bytes": 238245355,
+      "sha256": "be8e8ca62f36079aaf4faf80399bfacad72c21d08253edf346c7985fad0b6d25"
+    },
+    {
+      "name": "seal-office-2.8.1-macos.dmg",
+      "bytes": 453382632,
+      "sha256": "5feeff7bfbb3259ef6f40818038c5dc34f35a5cd80a691d4b08df1bb3688f0f2"
+    },
+    {
+      "name": "seal-office-2.8.1-microsoft-store-x64.msix",
+      "bytes": 806458834,
+      "sha256": "a5911868f30b912684c535627239da0b13f862c4571f0bb82c8435e7bebfd700"
+    },
+    {
+      "name": "seal-office-2.8.1-web.zip",
+      "bytes": 52450850,
+      "sha256": "3eebeccd1c60f205aaeac0b24473ffdd09241c9b526983dcced4cca39c1946e7"
+    },
+    {
+      "name": "seal-office-setup-2.8.1.exe",
+      "bytes": 572284287,
+      "sha256": "cc8bbb984b351b1815266783979a04955b35ed24cebdec048bc33a3439913473"
+    }
+  ],
+  "githubPublicHead": [
+    {
+      "name": "seal-office-2.8.1-amd64.deb",
+      "status": 200,
+      "contentLength": 154901464,
+      "matches": true
+    },
+    {
+      "name": "seal-office-2.8.1-android.apk",
+      "status": 200,
+      "contentLength": 56478693,
+      "matches": true
+    },
+    {
+      "name": "seal-office-2.8.1-harmony.hap",
+      "status": 200,
+      "contentLength": 74922275,
+      "matches": true
+    },
+    {
+      "name": "seal-office-2.8.1-macos-arm64.dmg",
+      "status": 200,
+      "contentLength": 231644046,
+      "matches": true
+    },
+    {
+      "name": "seal-office-2.8.1-macos-intel.dmg",
+      "status": 200,
+      "contentLength": 238245355,
+      "matches": true
+    },
+    {
+      "name": "seal-office-2.8.1-macos.dmg",
+      "status": 200,
+      "contentLength": 453382632,
+      "matches": true
+    },
+    {
+      "name": "seal-office-2.8.1-microsoft-store-x64.msix",
+      "status": 200,
+      "contentLength": 806458834,
+      "matches": true
+    },
+    {
+      "name": "seal-office-2.8.1-web.zip",
+      "status": 200,
+      "contentLength": 52450850,
+      "matches": true
+    },
+    {
+      "name": "seal-office-setup-2.8.1.exe",
+      "status": 200,
+      "contentLength": 572284287,
+      "matches": true
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "status": 200,
+      "contentLength": 875,
+      "matches": true
+    }
+  ],
+  "gitcodeAssets": {
+    "seal-office-2.8.1-amd64.deb": 154901464,
+    "seal-office-2.8.1-android.apk": 56478693,
+    "seal-office-2.8.1-harmony.hap": 74922275,
+    "seal-office-2.8.1-macos-arm64.dmg": 231644046,
+    "seal-office-2.8.1-macos.dmg": 453382632,
+    "seal-office-2.8.1-macos-intel.dmg": 238245355,
+    "seal-office-2.8.1-microsoft-store-x64.msix": 806458834,
+    "seal-office-2.8.1-web.zip": 52450850,
+    "seal-office-setup-2.8.1.exe": 572284287,
+    "SHA256SUMS.txt": 875
+  },
+  "verification": [
+    "两个仓库均为 latest 正式版，各 10 个附件（九个安装包/成品与 SHA256SUMS.txt），名称、字节与 release/v2.8.1 一致",
+    "GitHub 每个附件登记 digest 与本地 SHA-256 一致，公开下载地址 HEAD 返回 200 且字节一致",
+    "GitCode 发布脚本对每个附件完成公开下载全字节 SHA-256 复核",
+    "App Pack 不上传发行页，符合鸿蒙上架容器规范"
+  ],
+  "notPublished": [
+    "seal-office-2.8.1-harmony.app：AppGallery 上架容器，只留本机与验收记录"
+  ]
+}

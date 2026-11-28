@@ -81,8 +81,8 @@
 
 ## 六、仓库发布页
 
-- 标签 `v2.8.1` 推送到 GitHub 与 GitCode。
-- `python scripts/publish-current-release.py` 将九个对外文件与 `SHA256SUMS.txt` 发布为两个仓库的最新发行版，并逐字节复核远端附件。
+- 标签 `v2.8.1` 已推送到 GitHub 与 GitCode（提交 `2bade40`）。
+- `python scripts/publish-current-release.py` 将九个安装包/成品与 `SHA256SUMS.txt` 发布为两个仓库的最新发行版，各 10 个附件；GitHub 登记摘要与公开下载 HEAD、GitCode 公开下载全字节 SHA-256 均复核通过。
 - GitHub：<https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.1>
 - GitCode：<https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.1>
 - App Pack 不入发行页；明细见 `repository-releases.json`。
