@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "version": "2.8.1",
+  "checks": [
+    {
+      "platform": "macos",
+      "filename": "seal-office-2.8.1-macos.dmg",
+      "bytes": 453382632,
+      "sha256": "5feeff7bfbb3259ef6f40818038c5dc34f35a5cd80a691d4b08df1bb3688f0f2",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/4b3afbf8-b503-4145-8e62-abd784e123f3/seal-office-2.8.1-macos.dmg"
+    },
+    {
+      "platform": "macos-arm64",
+      "filename": "seal-office-2.8.1-macos-arm64.dmg",
+      "bytes": 231644046,
+      "sha256": "7149f137950788e6b10a8af4b138102b3145f397f97899235dd56aff84c563ca",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/adc260ae-7431-4813-b479-0fe6ab0eb28d/seal-office-2.8.1-macos-arm64.dmg"
+    },
+    {
+      "platform": "macos-intel",
+      "filename": "seal-office-2.8.1-macos-intel.dmg",
+      "bytes": 238245355,
+      "sha256": "be8e8ca62f36079aaf4faf80399bfacad72c21d08253edf346c7985fad0b6d25",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/b0d0444a-3cf2-4c40-acd5-fac87cc703f5/seal-office-2.8.1-macos-intel.dmg"
+    },
+    {
+      "platform": "macos-update",
+      "oldVersion": "2.8.0",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.1",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.1\n\n- 云空间拖放移动重做：拖动卡片改用窗口级浮层，不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，按 Esc、窗口失焦或触摸被系统中断时取消且不提交。\n- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、同步到云端、恢复、永久删除等矢量图标，读屏名称写明动作与对象，触屏点击区不小于 44 像素。\n- 界面语言继续迁移：脑图与流程图项目库整页支持中英文，数量与项目名作为参数传入；演讲者窗口标题、显示器名称和安卓故障页随产品语言显示。\n- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，弹窗统一按可用高度计算，账号与云空间等弹窗的标题、关闭按钮和底部操作在安卓 15 边到边模式下完整可见。\n- 表格编辑器“开始”标签的字号与字体颜色改为单行显示，窗口变窄时由功能区横向滚动承载，不再压缩换行。\n- macOS 提供 Apple 芯片和 Intel 芯片独立安装包，应用内更新使用通用安装包。本次 macOS 安装包采用临时签名，尚未通过 Apple 公证。\n- 部分旧格式转换和原生 PDF 导出仍依赖系统已有的 LibreOffice，与 2.8.0 相同；界面中英文切换尚未覆盖全部页面，本轮完成项目库与原生入口。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/4b3afbf8-b503-4145-8e62-abd784e123f3/seal-office-2.8.1-macos.dmg",
+        "sha256": "5feeff7bfbb3259ef6f40818038c5dc34f35a5cd80a691d4b08df1bb3688f0f2",
+        "bytes": 453382632,
+        "publishedAt": 1795885753003
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    }
+  ]
+}

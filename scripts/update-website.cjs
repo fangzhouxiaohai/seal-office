@@ -99,8 +99,9 @@ function main() {
   collect(path.join(root, 'website-dist'), '', files)
   const assets = validateWebsite(files).map(item => item.path)
   const downloads = macDownloads(files.get('index.html').toString(), require('../package.json').version)
+  const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
   for (const url of downloads) {
-    const status = run('curl', ['--fail', '--silent', '--show-error', '--max-time', '45', '--head', '--output', '/dev/null', '--write-out', '%{http_code}', url])
+    const status = run('curl', ['--fail', '--silent', '--show-error', '--max-time', '45', '--head', '--output', nullDevice, '--write-out', '%{http_code}', url])
     if (status !== '200') throw new Error('macOS 安装包不可下载：' + url)
   }
   const config = path.join(root, '.upgrade-private/deploy-server.json')

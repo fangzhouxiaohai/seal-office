@@ -1,0 +1,56 @@
+{
+  "version": "2.8.1",
+  "bundleName": "com.sealoffice.mobile",
+  "appPack": {
+    "filename": "seal-office-2.8.1-harmony.app",
+    "bytes": 45243204,
+    "sha256": "4f57edb6e6bd5fdacb4f7d54dc1cda2c8e7b2d100ea13d0a6f84a02f931296a4",
+    "purpose": "AppGallery 上架",
+    "publicReleaseAttachment": false,
+    "signatureVerified": true,
+    "contents": [
+      {
+        "name": "pac.json",
+        "bytes": 36,
+        "sha256": "63e01f330849458b7c74a160ba27b5933b1999a8d7acaa232787a5b31e0c87f2",
+        "signed": null
+      },
+      {
+        "name": "pack.info",
+        "bytes": 772,
+        "sha256": "a637efdd8223a690e0d3786394d026e1461facf78ca62137935845e1db335253",
+        "signed": null
+      },
+      {
+        "name": "entry-default.hap",
+        "bytes": 74767337,
+        "sha256": "168cdf76bd6e66871e32d0ca34bb8974636083dbc19870884efee7edfee835fc",
+        "signed": false
+      }
+    ],
+    "packInfo": {
+      "bundleName": "com.sealoffice.mobile",
+      "bundleType": "app",
+      "versionCode": 20801,
+      "versionName": "2.8.1",
+      "packages": [
+        {
+          "deviceType": [
+            "phone"
+          ],
+          "moduleType": "entry",
+          "deliveryWithInstall": true,
+          "name": "entry-default"
+        }
+      ]
+    }
+  },
+  "hap": {
+    "filename": "seal-office-2.8.1-harmony.hap",
+    "bytes": 74922275,
+    "sha256": "71e1be9d6a54afb8e77b87a577dbca436107a74c0912ce295b587f27521c59bf",
+    "purpose": "鸿蒙安装包",
+    "publicReleaseAttachment": true,
+    "signatureVerified": true
+  }
+}

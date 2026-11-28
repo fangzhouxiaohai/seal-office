@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "version": "2.8.1",
+  "checks": [
+    {
+      "platform": "windows",
+      "filename": "seal-office-setup-2.8.1.exe",
+      "bytes": 572284287,
+      "sha256": "cc8bbb984b351b1815266783979a04955b35ed24cebdec048bc33a3439913473",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/8fc8aa34-4d28-41c8-ae12-b09fde10456f/seal-office-setup-2.8.1.exe",
+      "oldVersion": "2.8.0",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.1",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.1\n\n- 云空间拖放移动重做：拖动卡片改用窗口级浮层，不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，按 Esc、窗口失焦或触摸被系统中断时取消且不提交。\n- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、同步到云端、恢复、永久删除等矢量图标，读屏名称写明动作与对象，触屏点击区不小于 44 像素。\n- 界面语言继续迁移：脑图与流程图项目库整页支持中英文，数量与项目名作为参数传入；演讲者窗口标题、显示器名称和安卓故障页随产品语言显示。\n- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，弹窗统一按可用高度计算，账号与云空间等弹窗的标题、关闭按钮和底部操作在安卓 15 边到边模式下完整可见。\n- 表格编辑器“开始”标签的字号与字体颜色改为单行显示，窗口变窄时由功能区横向滚动承载，不再压缩换行。\n- macOS 提供 Apple 芯片和 Intel 芯片独立安装包，应用内更新使用通用安装包。本次 macOS 安装包采用临时签名，尚未通过 Apple 公证。\n- 部分旧格式转换和原生 PDF 导出仍依赖系统已有的 LibreOffice，与 2.8.0 相同；界面中英文切换尚未覆盖全部页面，本轮完成项目库与原生入口。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/8fc8aa34-4d28-41c8-ae12-b09fde10456f/seal-office-setup-2.8.1.exe",
+        "sha256": "cc8bbb984b351b1815266783979a04955b35ed24cebdec048bc33a3439913473",
+        "bytes": 572284287,
+        "publishedAt": 1795885128919
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "windows-store",
+      "filename": "seal-office-2.8.1-microsoft-store-x64.msix",
+      "bytes": 806458834,
+      "sha256": "a5911868f30b912684c535627239da0b13f862c4571f0bb82c8435e7bebfd700",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/3c234991-7840-4080-92eb-38720febb400/seal-office-2.8.1-microsoft-store-x64.msix",
+      "oldVersion": "2.8.0",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.1",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.1\n\n- 云空间拖放移动重做：拖动卡片改用窗口级浮层，不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，按 Esc、窗口失焦或触摸被系统中断时取消且不提交。\n- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、同步到云端、恢复、永久删除等矢量图标，读屏名称写明动作与对象，触屏点击区不小于 44 像素。\n- 界面语言继续迁移：脑图与流程图项目库整页支持中英文，数量与项目名作为参数传入；演讲者窗口标题、显示器名称和安卓故障页随产品语言显示。\n- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，弹窗统一按可用高度计算，账号与云空间等弹窗的标题、关闭按钮和底部操作在安卓 15 边到边模式下完整可见。\n- 表格编辑器“开始”标签的字号与字体颜色改为单行显示，窗口变窄时由功能区横向滚动承载，不再压缩换行。\n- macOS 提供 Apple 芯片和 Intel 芯片独立安装包，应用内更新使用通用安装包。本次 macOS 安装包采用临时签名，尚未通过 Apple 公证。\n- 部分旧格式转换和原生 PDF 导出仍依赖系统已有的 LibreOffice，与 2.8.0 相同；界面中英文切换尚未覆盖全部页面，本轮完成项目库与原生入口。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "ms-windows-store://pdp/?productid=9NGPL705R5Z3",
+        "sha256": "a5911868f30b912684c535627239da0b13f862c4571f0bb82c8435e7bebfd700",
+        "bytes": 806458834,
+        "publishedAt": 1795885128925
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "linux",
+      "filename": "seal-office-2.8.1-amd64.deb",
+      "bytes": 154901464,
+      "sha256": "ce5f75c7d16f258fa937a604bb210230dfee164b8da054d50d14aae1936ffda6",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/d7e98495-dd3a-4813-8d0c-c8f9f4a84cb4/seal-office-2.8.1-amd64.deb",
+      "oldVersion": "2.8.0",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.1",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.1\n\n- 云空间拖放移动重做：拖动卡片改用窗口级浮层，不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，按 Esc、窗口失焦或触摸被系统中断时取消且不提交。\n- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、同步到云端、恢复、永久删除等矢量图标，读屏名称写明动作与对象，触屏点击区不小于 44 像素。\n- 界面语言继续迁移：脑图与流程图项目库整页支持中英文，数量与项目名作为参数传入；演讲者窗口标题、显示器名称和安卓故障页随产品语言显示。\n- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，弹窗统一按可用高度计算，账号与云空间等弹窗的标题、关闭按钮和底部操作在安卓 15 边到边模式下完整可见。\n- 表格编辑器“开始”标签的字号与字体颜色改为单行显示，窗口变窄时由功能区横向滚动承载，不再压缩换行。\n- macOS 提供 Apple 芯片和 Intel 芯片独立安装包，应用内更新使用通用安装包。本次 macOS 安装包采用临时签名，尚未通过 Apple 公证。\n- 部分旧格式转换和原生 PDF 导出仍依赖系统已有的 LibreOffice，与 2.8.0 相同；界面中英文切换尚未覆盖全部页面，本轮完成项目库与原生入口。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/d7e98495-dd3a-4813-8d0c-c8f9f4a84cb4/seal-office-2.8.1-amd64.deb",
+        "sha256": "ce5f75c7d16f258fa937a604bb210230dfee164b8da054d50d14aae1936ffda6",
+        "bytes": 154901464,
+        "publishedAt": 1795885128928
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "android",
+      "filename": "seal-office-2.8.1-android.apk",
+      "bytes": 56478693,
+      "sha256": "9d31e5bd74495700f559f912f5b293e00f8b1a9a41e805b80ce752b9b2dfe045",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/cbd9d047-2b6a-4b6e-85a0-3bc6b7ef807f/seal-office-2.8.1-android.apk",
+      "oldVersion": "2.8.0",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.1",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.1\n\n- 云空间拖放移动重做：拖动卡片改用窗口级浮层，不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，按 Esc、窗口失焦或触摸被系统中断时取消且不提交。\n- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、同步到云端、恢复、永久删除等矢量图标，读屏名称写明动作与对象，触屏点击区不小于 44 像素。\n- 界面语言继续迁移：脑图与流程图项目库整页支持中英文，数量与项目名作为参数传入；演讲者窗口标题、显示器名称和安卓故障页随产品语言显示。\n- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，弹窗统一按可用高度计算，账号与云空间等弹窗的标题、关闭按钮和底部操作在安卓 15 边到边模式下完整可见。\n- 表格编辑器“开始”标签的字号与字体颜色改为单行显示，窗口变窄时由功能区横向滚动承载，不再压缩换行。\n- macOS 提供 Apple 芯片和 Intel 芯片独立安装包，应用内更新使用通用安装包。本次 macOS 安装包采用临时签名，尚未通过 Apple 公证。\n- 部分旧格式转换和原生 PDF 导出仍依赖系统已有的 LibreOffice，与 2.8.0 相同；界面中英文切换尚未覆盖全部页面，本轮完成项目库与原生入口。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/cbd9d047-2b6a-4b6e-85a0-3bc6b7ef807f/seal-office-2.8.1-android.apk",
+        "sha256": "9d31e5bd74495700f559f912f5b293e00f8b1a9a41e805b80ce752b9b2dfe045",
+        "bytes": 56478693,
+        "publishedAt": 1795885128932
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "harmony",
+      "filename": "seal-office-2.8.1-harmony.hap",
+      "bytes": 74922275,
+      "sha256": "71e1be9d6a54afb8e77b87a577dbca436107a74c0912ce295b587f27521c59bf",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/7b26eb67-a253-4881-b5fa-4a7cf29c85a9/seal-office-2.8.1-harmony.hap",
+      "oldVersion": "2.8.0",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.1",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.1\n\n- 云空间拖放移动重做：拖动卡片改用窗口级浮层，不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，按 Esc、窗口失焦或触摸被系统中断时取消且不提交。\n- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、同步到云端、恢复、永久删除等矢量图标，读屏名称写明动作与对象，触屏点击区不小于 44 像素。\n- 界面语言继续迁移：脑图与流程图项目库整页支持中英文，数量与项目名作为参数传入；演讲者窗口标题、显示器名称和安卓故障页随产品语言显示。\n- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，弹窗统一按可用高度计算，账号与云空间等弹窗的标题、关闭按钮和底部操作在安卓 15 边到边模式下完整可见。\n- 表格编辑器“开始”标签的字号与字体颜色改为单行显示，窗口变窄时由功能区横向滚动承载，不再压缩换行。\n- macOS 提供 Apple 芯片和 Intel 芯片独立安装包，应用内更新使用通用安装包。本次 macOS 安装包采用临时签名，尚未通过 Apple 公证。\n- 部分旧格式转换和原生 PDF 导出仍依赖系统已有的 LibreOffice，与 2.8.0 相同；界面中英文切换尚未覆盖全部页面，本轮完成项目库与原生入口。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/7b26eb67-a253-4881-b5fa-4a7cf29c85a9/seal-office-2.8.1-harmony.hap",
+        "sha256": "71e1be9d6a54afb8e77b87a577dbca436107a74c0912ce295b587f27521c59bf",
+        "bytes": 74922275,
+        "publishedAt": 1795885128935
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "web",
+      "filename": "seal-office-2.8.1-web.zip",
+      "bytes": 52450850,
+      "sha256": "3eebeccd1c60f205aaeac0b24473ffdd09241c9b526983dcced4cca39c1946e7",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/337c10ea-e472-4d85-952f-68f3cd1a156f/seal-office-2.8.1-web.zip",
+      "oldVersion": "2.8.0",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.1",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.1\n\n- 云空间拖放移动重做：拖动卡片改用窗口级浮层，不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，按 Esc、窗口失焦或触摸被系统中断时取消且不提交。\n- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、同步到云端、恢复、永久删除等矢量图标，读屏名称写明动作与对象，触屏点击区不小于 44 像素。\n- 界面语言继续迁移：脑图与流程图项目库整页支持中英文，数量与项目名作为参数传入；演讲者窗口标题、显示器名称和安卓故障页随产品语言显示。\n- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，弹窗统一按可用高度计算，账号与云空间等弹窗的标题、关闭按钮和底部操作在安卓 15 边到边模式下完整可见。\n- 表格编辑器“开始”标签的字号与字体颜色改为单行显示，窗口变窄时由功能区横向滚动承载，不再压缩换行。\n- macOS 提供 Apple 芯片和 Intel 芯片独立安装包，应用内更新使用通用安装包。本次 macOS 安装包采用临时签名，尚未通过 Apple 公证。\n- 部分旧格式转换和原生 PDF 导出仍依赖系统已有的 LibreOffice，与 2.8.0 相同；界面中英文切换尚未覆盖全部页面，本轮完成项目库与原生入口。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/337c10ea-e472-4d85-952f-68f3cd1a156f/seal-office-2.8.1-web.zip",
+        "sha256": "3eebeccd1c60f205aaeac0b24473ffdd09241c9b526983dcced4cca39c1946e7",
+        "bytes": 52450850,
+        "publishedAt": 1795885128938
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    }
+  ]
+}

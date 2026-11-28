@@ -8,7 +8,7 @@
 
 主进程按文件、Office、PDF、系统和模型服务拆分 IPC；渲染层统一通过 `renderer/src/ipc/bridge.ts` 类型安全调用。
 
-当前桌面与移动客户端版本为 **2.8.0**，移动构建号为 **20800**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.0 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.0) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.0)，成品校验与限制见[2.8.0 打包与发布验收](docs/verification/v2.8.0/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
+当前桌面与移动客户端版本为 **2.8.1**，移动构建号为 **20801**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.1 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.1) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.1)，成品校验与限制见[2.8.1 打包与发布验收](docs/verification/v2.8.1/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
 
 账号、云空间、PPT 市场与知识库的范围及验收门槛见[云端与知识库升级计划](docs/下一版云端与知识库升级计划.md)。
 
@@ -20,17 +20,25 @@
 
 官网已部署在 [seal.xingmasoft.com](https://seal.xingmasoft.com/)，后台入口为 `/admin/`，在线办公入口仍为 `/office/`。官网源码位于 `website/`，采用独立构建；运行与发布验证见 [官网修改说明](功能修改说明-官网.md)。
 
-官网提供 2.8.0 版 Windows、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub；macOS 入口暂沿用 2.7.10 通用包。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.0.md)。
+官网提供 2.8.1 版 Windows、macOS 两种芯片、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.1.md)。
 
 官网已做整体视觉美化：首屏与页脚增加星空动效（闪烁星点与偶发流星，离开视口自动暂停），按钮统一为胶囊样式并带光泽动效，各区块滚动显现，卡片增加悬浮光晕。改动与验证见[官网星空美化说明](功能修改说明-官网星空美化.md)。
 
 手机扫描、快速创建和办公工具的本轮更新列在 [2.7.8-2 升级计划](2.7.8-2升级计划.md)。批次沿用客户端版本 2.7.8，目前处于开发和测试阶段。
 
-2.8.1 计划把所有界面、弹窗及交互状态的中英文切换与译文准确性纳入发行验收，逐界面审查每个按钮应采用纯图标、图标加文字还是文字，并修复云空间文件拖动时的双滚动条。已核实的漏译原因、全端覆盖清单与发行门槛见 [2.8.1 升级计划](2.8.1升级计划.md)。
+2.8.1 第一轮改造已完成并发布：云空间拖动、图标按钮、手机弹窗安全区、表格功能区单行与部分界面双语；全界面语言覆盖与外部办公程序依赖移除仍未完成，详见 [2.8.1 升级计划](2.8.1升级计划.md)与[功能修改说明](功能修改说明-v2.8.1.md)。
 
 2.8.0 的原定目标与实施结果分别见 [2.8.0 升级计划](2.8.0升级计划.md) 和 [2.8.0 功能修改说明](功能修改说明-v2.8.0.md)。
 
 云空间文件预览与版本下载的 500 故障已于 2026-11-25 完成纯后端热修复（MySQL 保留字 `blob` 未转义），客户端无需更新，详见[修复说明](功能修改说明-云空间预览与版本下载修复.md)与[验收记录](docs/verification/v2.7.10/preview-download-fix.json)。
+
+## 2.8.1 云空间拖动与手机弹窗安全区
+
+- 云空间拖动卡片改用窗口级浮层，起拖不再撑出横向和纵向滚动条；长目录靠近文件区上下沿自动滚动并按最终位置投放，空文件夹可直接接收，多选整组一次提交，Esc、失焦与触摸中断均取消。
+- 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、云端上传、恢复、永久删除矢量图标与读屏名称。
+- 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，账号与云空间等弹窗统一按可用高度计算，安卓 15 边到边模式下标题、关闭与底部操作完整可见。
+- 表格编辑器“开始”标签的字号与字体颜色改为单行，窗口变窄时由功能区横向滚动承载；脑图与流程图项目库、演讲者窗口和安卓故障页接入中英文。
+- 各端安装包见 [GitHub 2.8.1 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.1) 与 [GitCode 2.8.1 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.1)；macOS 为临时签名、未公证，首次打开可能需要在系统设置中允许。详见[2.8.1 打包与发布验收](docs/verification/v2.8.1/README.md)。
 
 ## 2.7.8 桌面更新修复
 

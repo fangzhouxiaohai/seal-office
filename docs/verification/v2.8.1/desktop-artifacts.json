@@ -1,0 +1,27 @@
+{
+  "version": "2.8.1",
+  "mode": "static-package-inspection",
+  "packages": [
+    {
+      "platform": "windows",
+      "archive": "release\\v2.8.1\\win-unpacked\\resources\\app.asar",
+      "appAsarSha256": "9fc312e7c19737af7758f6f4eb320123ef4a77df384b6599a6a2592f95d9d098",
+      "checkedIntegrityFiles": 623,
+      "matchesFinalWorkspaceBuild": true,
+      "fileCount": 27051,
+      "passed": true
+    },
+    {
+      "platform": "linux",
+      "archive": "release\\v2.8.1\\linux-unpacked\\resources\\app.asar",
+      "appAsarSha256": "c983e5989c05ded732040febd0b47b45ac0a3801567efce9ba3a33de143f5009",
+      "checkedIntegrityFiles": 623,
+      "matchesFinalWorkspaceBuild": true,
+      "fileCount": 27003,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Linux installation and UI execution are not established by static checks."
+  ]
+}
