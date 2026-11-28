@@ -90,7 +90,7 @@
 ## 七、限制与未完成项
 
 - 《2.8.1 升级计划》的全界面中英文切换、外部办公程序依赖移除两项发行阻断项尚未全部完成：界面语言扫描门槛仍为 5,652 条候选，`scripts/check-office-runtime-free.cjs` 仍报 34 个文件、84 处引用。本轮按用户指令先发布已完成的第一轮改造，已知限制见 `docs/release-notes/v2.8.1.md`。
-- macOS 安装包由 GitHub Actions 的隔离构建流程产出，采用 ad-hoc 临时签名，未经 Apple 开发者签名与公证；未在实体 Mac 上手工安装、Gatekeeper 首次打开和卸载验收。首次打开可能需要在“系统设置 → 隐私与安全性”中选择“仍要打开”。
+- macOS 安装包由 GitHub Actions 的隔离构建流程产出，工作流把这批产物标记为隔离测试包；本轮按用户指令将其重命名后作为 2.8.1 发行附件。三份 DMG 采用 ad-hoc 临时签名，未经 Apple 开发者签名与公证，未在实体 Mac 上手工安装、Gatekeeper 首次打开和卸载验收。首次打开可能需要在“系统设置 → 隐私与安全性”中选择“仍要打开”。
 - Android 与 HarmonyOS 未在真机安装；HarmonyOS Release Profile 只能经 AppGallery（含测试渠道）安装，HAP 直接 `hdc` 安装需要含设备 UDID 的调试 Profile。App Pack 尚未上传 AppGallery。
 - Windows 成品运行验收三个阶段全部通过；`confirm` 阶段单独执行，因为同一数据目录连续启动时“将海豹办公设为默认程序”弹窗会再次出现，这是默认程序未真正设置的预期状态，不是成品缺陷。
 - 管理后台仅上架 2.8.1 版本记录，未重新部署后端 jar；本轮后端只有版本号变化，无接口或数据结构变更。
