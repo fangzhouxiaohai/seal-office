@@ -16,6 +16,7 @@ import com.sealoffice.cloud.config.SealProperties;
 import com.sealoffice.cloud.security.ClockHolder;
 import com.sealoffice.cloud.security.CryptoUtil;
 import com.sealoffice.cloud.space.UsageService;
+import com.sealoffice.cloud.space.VersionRetentionService;
 import com.sealoffice.cloud.store.AuditRecorder;
 import com.sealoffice.cloud.store.entity.NodeEntity;
 import com.sealoffice.cloud.store.entity.UserEntity;
@@ -32,6 +33,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +67,7 @@ public class CollabCommon {
     private final TeamVersionMapper teamVersionMapper;
     private final TeamInviteMapper teamInviteMapper;
     private final UsageService usageService;
+    private final VersionRetentionService retention;
     private final SealProperties properties;
     private final ClockHolder clock;
     private final AuditRecorder audit;
@@ -77,8 +80,8 @@ public class CollabCommon {
     public CollabCommon(UserMapper userMapper, NodeMapper nodeMapper, VersionMapper versionMapper,
                         ShareMapper shareMapper, TeamNodeMapper teamNodeMapper,
                         TeamVersionMapper teamVersionMapper, TeamInviteMapper teamInviteMapper,
-                        UsageService usageService, SealProperties properties, ClockHolder clock,
-                        AuditRecorder audit, CollabObjectStore objects,
+                        UsageService usageService, VersionRetentionService retention, SealProperties properties,
+                        ClockHolder clock, AuditRecorder audit, CollabObjectStore objects,
                         com.sealoffice.cloud.space.ObjectStorageService objectStorage, JdbcTemplate jdbc,
                         TransactionTemplate transactionTemplate, ObjectMapper objectMapper) {
         this.userMapper = userMapper;
@@ -89,6 +92,7 @@ public class CollabCommon {
         this.teamVersionMapper = teamVersionMapper;
         this.teamInviteMapper = teamInviteMapper;
         this.usageService = usageService;
+        this.retention = retention;
         this.properties = properties;
         this.clock = clock;
         this.audit = audit;
@@ -443,6 +447,7 @@ public class CollabCommon {
     public Map<String, Object> storeVersion(NodeEntity node, byte[] raw, String actor) {
         long next = node.getVersion() + 1;
         String blobId = objects.store(raw, false);
+        List<String> trimmedBlobs = new ArrayList<>();
         try {
             tx.executeWithoutResult(status -> {
                 VersionEntity version = new VersionEntity();
@@ -456,10 +461,15 @@ public class CollabCommon {
                 versionMapper.insert(version);
                 jdbc.update("UPDATE nodes SET version = ?, updated = ? WHERE id = ?", next, clock.now(), node.getId());
                 audit.record(actor, "share-save", node.getId());
+                trimmedBlobs.addAll(retention.trim(node.getId(), next));
             });
         } catch (RuntimeException error) {
             objects.delete(blobId, false);
             throw error;
+        }
+        // 版本窗口已前移，旧对象在事务提交后删除；失败只留孤儿对象，由维护任务回收
+        for (String trimmed : trimmedBlobs) {
+            objectStorage.deleteObjectQuietly(trimmed);
         }
         Map<String, Object> reply = new LinkedHashMap<>();
         reply.put("id", node.getId());
@@ -471,6 +481,7 @@ public class CollabCommon {
     public Map<String, Object> storeTeamVersion(TeamNodeEntity node, byte[] raw, String actor, String teamId) {
         long next = node.getVersion() + 1;
         String blobId = objects.store(raw, true);
+        List<String> trimmedBlobs = new ArrayList<>();
         try {
             tx.executeWithoutResult(status -> {
                 TeamVersionEntity version = new TeamVersionEntity();
@@ -485,10 +496,15 @@ public class CollabCommon {
                 teamVersionMapper.insert(version);
                 teamNodeMapper.updateVersion(node.getId(), next, clock.now());
                 audit.record(actor, "team-save", node.getId());
+                trimmedBlobs.addAll(retention.trimTeam(teamId, node.getId(), next));
             });
         } catch (RuntimeException error) {
             objects.delete(blobId, true);
             throw error;
+        }
+        // 版本窗口已前移，旧团队对象在事务提交后删除；失败只留孤儿对象，由维护任务回收
+        for (String trimmed : trimmedBlobs) {
+            objects.deleteQuietly(trimmed, true);
         }
         Map<String, Object> reply = new LinkedHashMap<>();
         reply.put("id", node.getId());

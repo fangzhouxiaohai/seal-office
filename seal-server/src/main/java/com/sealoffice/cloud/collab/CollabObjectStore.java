@@ -78,6 +78,15 @@ public class CollabObjectStore {
         }
     }
 
+    /** 清理场景删除：失败留待维护任务，不阻断业务请求。 */
+    public void deleteQuietly(String blob, boolean team) {
+        try {
+            Files.deleteIfExists(dir(team).resolve(blob));
+        } catch (IOException ignored) {
+            // 本次失败留待下个维护周期
+        }
+    }
+
     private Path dir(boolean team) {
         return team ? teamDir : objectsDir;
     }

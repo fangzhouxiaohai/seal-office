@@ -26,7 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
@@ -47,6 +49,7 @@ public class UploadController {
     private final SessionMapper sessionMapper;
     private final NodeService nodeService;
     private final UsageService usageService;
+    private final VersionRetentionService retention;
     private final ObjectStorageService storage;
     private final ClockHolder clock;
     private final JdbcTemplate jdbc;
@@ -56,14 +59,15 @@ public class UploadController {
     private final ReentrantLock[] locks;
 
     public UploadController(UploadMapper uploadMapper, UserMapper userMapper, SessionMapper sessionMapper,
-                            NodeService nodeService, UsageService usageService, ObjectStorageService storage,
-                            ClockHolder clock, JdbcTemplate jdbc, TransactionTemplate transactionTemplate,
-                            SealProperties properties) {
+                            NodeService nodeService, UsageService usageService, VersionRetentionService retention,
+                            ObjectStorageService storage, ClockHolder clock, JdbcTemplate jdbc,
+                            TransactionTemplate transactionTemplate, SealProperties properties) {
         this.uploadMapper = uploadMapper;
         this.userMapper = userMapper;
         this.sessionMapper = sessionMapper;
         this.nodeService = nodeService;
         this.usageService = usageService;
+        this.retention = retention;
         this.storage = storage;
         this.clock = clock;
         this.jdbc = jdbc;
@@ -228,6 +232,7 @@ public class UploadController {
             String blob = UUID.randomUUID().toString();
             long newVersion = node.getVersion() + 1;
             storage.moveToObjects(id, blob);
+            List<String> trimmedBlobs = new ArrayList<>();
             try {
                 tx.executeWithoutResult(status -> {
                     jdbc.update("INSERT INTO versions(id, node_id, user_id, `version`, `blob`, bytes, created, upload_id) "
@@ -236,6 +241,7 @@ public class UploadController {
                     jdbc.update("UPDATE nodes SET `version` = ?, updated = ? WHERE id = ?",
                             newVersion, clock.now(), node.getId());
                     jdbc.update("DELETE FROM uploads WHERE id = ?", id);
+                    trimmedBlobs.addAll(retention.trim(node.getId(), newVersion));
                 });
             } catch (RuntimeException error) {
                 try {
@@ -244,6 +250,10 @@ public class UploadController {
                     error.addSuppressed(rollbackError);
                 }
                 throw error;
+            }
+            // 版本窗口已前移，旧对象在事务提交后删除；失败只留孤儿对象，由维护任务回收
+            for (String trimmed : trimmedBlobs) {
+                storage.deleteObjectQuietly(trimmed);
             }
             Map<String, Object> reply = new LinkedHashMap<>();
             reply.put("id", node.getId());

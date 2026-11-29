@@ -160,6 +160,12 @@ class CollabTeamsTest extends CollabTestSupport {
         assertEquals("团队文件已有新版本，请保留本机修改并重新下载", json(conflict).get("error").asText());
         MvcResult latest = get("/v1/teams/" + teamId + "/nodes/" + fileId + "/content", tokenA);
         assertArrayEquals(revised, latest.getResponse().getContentAsByteArray());
+        // 团队文件同样只保留当前版本：版本 1 的行与对象已删除
+        assertEquals(1L, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM team_versions WHERE team_id = ? AND node_id = ?", Long.class, teamId, fileId));
+        assertEquals(2L, jdbc.queryForObject(
+                "SELECT `version` FROM team_versions WHERE team_id = ? AND node_id = ?", Long.class, teamId, fileId));
+        assertFalse(Files.exists(Path.of(properties.getDataDir(), "team-objects", blob)));
 
         // 目录不能上传内容；目录不能移入自身；外团队目录 404
         MvcResult folderUpload = put("/v1/teams/" + teamId + "/nodes/" + folderId + "/content",

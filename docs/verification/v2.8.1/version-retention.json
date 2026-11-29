@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "version": "2.8.1",
+  "appliedAt": "2026-11-29T19:06:00+08:00",
+  "scope": "过渡策略：后端版本上限 5 个，客户端无需更新；已被 version-retention-single.json 的单版本策略取代",
+  "supersededBy": "version-retention-single.json",
+  "rule": "每个个人云文件最多保留最近 5 个版本（含当前版本），新版本提交后自动删除更旧版本",
+  "changes": [
+    "新增 VersionRetentionService，常量 KEEP_VERSIONS = 5",
+    "UploadController.commit 写入新版本后同事务裁剪，事务提交后删除旧对象",
+    "CollabCommon.storeVersion 共享回写同样裁剪",
+    "存量版本按同一规则一次性清理，清理前备份 versions 表"
+  ],
+  "tests": {
+    "command": "mvn -B test",
+    "result": "passed",
+    "newTests": 2,
+    "cases": [
+      "UploadApiTest.版本保留上限_每个文件最多五个版本",
+      "CollabSharesTest.共享回写只保留最近五个版本"
+    ]
+  },
+  "deployment": {
+    "releaseId": "20261129110600-095b3c",
+    "jarSha256": "a81cab6636c210533573e0d271045b1514de46d372ce74cd059057cf4bca7245",
+    "service": "spring_seal-cloud",
+    "serviceActive": true,
+    "rollbackJar": "/www/wwwroot/seal.xingmasoft.com/backend-releases/20261129110600-095b3c/previous-seal-server.jar"
+  },
+  "cleanup": {
+    "backup": "/www/backup/seal-cloud/versions-before-retention-20261129-190558.sql",
+    "backupBytes": 209401,
+    "before": {
+      "versions": 946,
+      "bytes": 141271488,
+      "filesOver5": 26,
+      "objectsDir": "167M"
+    },
+    "after": {
+      "versions": 272,
+      "bytes": 85208432,
+      "filesOver5": 0,
+      "objectsDir": "69M"
+    },
+    "deletedVersions": 674,
+    "deletedBytes": 56063056,
+    "deletedObjects": 616,
+    "missingCandidateObjects": 58,
+    "referenceChecks": {
+      "publications": 0,
+      "otherVersions": 0
+    },
+    "currentVersionRowsMissing": 0
+  },
+  "accountSample": {
+    "maskedPhone": "175****5211",
+    "usedBytes": 27159808,
+    "usedMB": "27.16",
+    "versions": 97,
+    "versionBytes": 27141996
+  },
+  "checks": {
+    "serviceActive": true,
+    "localCapabilities": 200,
+    "publicCapabilities": 200,
+    "adminTitle": "海豹办公云端管理",
+    "adminOverviewAnonymous": 401
+  },
+  "knownIssue": "核对对象目录发现 21 个未删除文件的当前版本对象缺失，创建时间为 2026-11-23 至 2026-11-25，属迁移遗留；preview-download-fix.json 已记录 110 个缺失对象，本次清理未扩大范围",
+  "followUp": [
+    "旧服务器 192.140.178.117 的历史对象目录可能仍有缺失对象副本，需另行授权核查恢复",
+    "团队空间 team_versions 未纳入 5 个版本上限，后续按需要单独实施"
+  ]
+}

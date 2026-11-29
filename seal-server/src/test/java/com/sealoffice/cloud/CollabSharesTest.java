@@ -116,8 +116,9 @@ class CollabSharesTest extends CollabTestSupport {
         assertEquals("2", latest.getResponse().getHeader("X-Seal-Version"));
         MvcResult first = get("/v1/shares/" + editId + "/content", tokenA,
                 Map.of("x-seal-version", "1"));
-        assertArrayEquals(original, first.getResponse().getContentAsByteArray());
-        assertEquals("1", first.getResponse().getHeader("X-Seal-Version"));
+        // 版本 1 已在版本 2 写入时删除，指定旧版本按“尚无此版本”返回
+        assertEquals(404, first.getResponse().getStatus());
+        assertEquals("共享尚无此版本", json(first).get("error").asText());
 
         // 实时共同编辑占用：409
         jdbc.update("INSERT INTO realtime_rooms(id,owner_id,kind,scope_id,node_id,type,seed,checkpoint,"
@@ -234,5 +235,31 @@ class CollabSharesTest extends CollabTestSupport {
                 Map.of("x-seal-expected", "1"));
         assertEquals(413, tooSmall.getResponse().getStatus());
         assertEquals("加密文件须在 100 MiB 内", json(tooSmall).get("error").asText());
+    }
+
+    @Test
+    void 共享回写只保留当前最新版本() throws Exception {
+        String tokenA = enable("13800000321");
+        String tokenB = enable("13800000322");
+        String owner = accountId(tokenA);
+        String nodeId = createNode(owner, "file", 1);
+        addVersion(owner, nodeId, 1, "共享初始内容-0123456789abcdef".getBytes(StandardCharsets.UTF_8));
+        String shareId = UUID.randomUUID().toString();
+        String access = newAccess();
+        assertEquals(200, post("/v1/shares",
+                shareBody(shareId, nodeId, "13800000322", "edit", access, time.get() + 86400000), tokenA)
+                .getResponse().getStatus());
+        for (int version = 2; version <= 7; version++) {
+            byte[] payload = ("共享编辑版本-" + version + "-0123456789abcdef").getBytes(StandardCharsets.UTF_8);
+            MvcResult saved = put("/v1/shares/" + shareId + "/content", payload, tokenB,
+                    Map.of("x-seal-access", access, "x-seal-expected", String.valueOf(version - 1)));
+            assertEquals(200, saved.getResponse().getStatus(), saved.getResponse().getContentAsString());
+            assertEquals(version, json(saved).get("version").asInt());
+        }
+        // 共享回写与整文件上传共用同一条版本保留规则：只留当前版本
+        assertEquals(1L, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM versions WHERE node_id = ?", Long.class, nodeId));
+        assertEquals(java.util.List.of(7L), jdbc.queryForList(
+                "SELECT `version` FROM versions WHERE node_id = ? ORDER BY `version`", Long.class, nodeId));
     }
 }

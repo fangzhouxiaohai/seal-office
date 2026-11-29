@@ -13,6 +13,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * /v1/versions/{id} 下载与删除：对应 Node index.cjs 版本段与 cloud.test.cjs 的版本删除约束用例。
@@ -63,25 +64,31 @@ class VersionApiTest extends CloudApiTestSupport {
     @Test
     void 版本下载与删除约束() throws Exception {
         String token = enabled("13800000600");
+        String userId = json(get("/v1/me", token)).get("id").asText();
         String file = createFile(token);
         byte[] first = "第一版加密内容0123456789abcdef".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         byte[] second = "第二版加密内容0123456789abcdefgh".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         commitVersion(token, file, 0, first);
+        String v1 = versions(token, file).get(0).get("id").asText();
         commitVersion(token, file, 1, second);
 
+        // 只保留当前版本：版本 1 在版本 2 写入时删除
         JsonNode items = versions(token, file);
-        assertEquals(2, items.size());
-        String v1 = items.get(1).get("id").asText();
+        assertEquals(1, items.size());
         String v2 = items.get(0).get("id").asText();
-        assertEquals(1, items.get(1).get("version").asInt());
         assertEquals(2, items.get(0).get("version").asInt());
 
-        // 流式下载：octet-stream + X-Seal-Version 头 + 内容逐字节一致
-        MvcResult download = get("/v1/versions/" + v1, token);
+        // 流式下载当前版本：octet-stream + X-Seal-Version 头 + 内容逐字节一致
+        MvcResult download = get("/v1/versions/" + v2, token);
         assertEquals(200, download.getResponse().getStatus());
         assertEquals("application/octet-stream", download.getResponse().getContentType());
-        assertEquals("1", download.getResponse().getHeader("X-Seal-Version"));
-        assertArrayEquals(first, download.getResponse().getContentAsByteArray());
+        assertEquals("2", download.getResponse().getHeader("X-Seal-Version"));
+        assertArrayEquals(second, download.getResponse().getContentAsByteArray());
+
+        // 已删除的旧版本按“版本不存在”返回
+        MvcResult old = get("/v1/versions/" + v1, token);
+        assertEquals(404, old.getResponse().getStatus());
+        assertEquals("版本不存在", json(old).get("error").asText());
 
         // 不存在与非法标识
         MvcResult missing = get("/v1/versions/" + UUID.randomUUID(), token);
@@ -96,15 +103,17 @@ class VersionApiTest extends CloudApiTestSupport {
         assertEquals(400, current.getResponse().getStatus());
         assertEquals("当前版本不能作为历史版本删除", json(current).get("error").asText());
 
-        // 历史版本可删：行删除、对象删除、返回最新用量（39 字节余留 + 9 字节 meta）
-        String blob = jdbc.queryForObject("SELECT blob FROM versions WHERE id = ?", String.class, v1);
-        MvcResult removed = delete("/v1/versions/" + v1, token);
+        // 历史数据兼容：手工插入旧版本行，删除接口仍可清理并释放对象（2.8.2 将移除该功能）
+        String oldBlob = UUID.randomUUID().toString();
+        byte[] oldData = "旧版本内容0123456789abcdef".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(objectsDir().resolve(oldBlob), oldData);
+        jdbc.update("INSERT INTO versions(id,node_id,user_id,`version`,blob,bytes,created) VALUES(?,?,?,?,?,?,?)",
+                oldBlob, file, userId, 1L, oldBlob, (long) oldData.length, time.get());
+        MvcResult removed = delete("/v1/versions/" + oldBlob, token);
         assertEquals(200, removed.getResponse().getStatus());
-        JsonNode body = json(removed);
-        assertEquals(true, body.get("deleted").asBoolean());
-        assertEquals(48, body.get("used").asLong());
-        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM versions WHERE id = ?", Long.class, v1));
-        assertFalse(Files.exists(objectsDir().resolve(blob)), "删除版本必须一并删除对象文件");
+        assertTrue(json(removed).get("deleted").asBoolean());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM versions WHERE id = ?", Long.class, oldBlob));
+        assertFalse(Files.exists(objectsDir().resolve(oldBlob)), "删除版本必须一并删除对象文件");
         assertEquals(1, versions(token, file).size());
 
         // 跨用户不可见

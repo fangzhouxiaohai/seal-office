@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "version": "2.8.1",
+  "appliedAt": "2026-11-29T19:12:00+08:00",
+  "scope": "后端调整为每个文件只保留当前版本，客户端无需更新；历史版本功能将在 2.8.2 删除",
+  "rule": "个人云文件与团队文件只保留当前版本，写入新版本时立即删除旧版本行与对象",
+  "changes": [
+    "VersionRetentionService.KEEP_VERSIONS 由 5 改为 1，增加团队版本 trimTeam",
+    "UploadController.commit、CollabCommon.storeVersion、CollabCommon.storeTeamVersion 三条写入链路统一裁剪",
+    "CollabObjectStore 增加 deleteQuietly，用于事务后删除团队旧对象",
+    "存量个人与团队版本按‘只留当前版本’清理，清理前备份 versions 与 team_versions"
+  ],
+  "tests": {
+    "command": "mvn -B test",
+    "result": "passed",
+    "cases": [
+      "UploadApiTest.版本只保留当前最新一个",
+      "CollabSharesTest.共享回写只保留当前最新版本",
+      "CollabTeamsTest 团队保存后仅保留版本 2",
+      "VersionApiTest.版本下载与删除约束",
+      "VersionDownloadTest"
+    ]
+  },
+  "deployment": {
+    "releaseId": "20261129111139-efe8f8",
+    "jarSha256": "2d0c38cbeb86f3abf84b1d7b9dd78f6c9788d7f6c784af51e84d5293a1251e7a",
+    "service": "spring_seal-cloud",
+    "serviceActive": true,
+    "rollbackJar": "/www/wwwroot/seal.xingmasoft.com/backend-releases/20261129111139-efe8f8/previous-seal-server.jar"
+  },
+  "cleanup": {
+    "backup": "/www/backup/seal-cloud/versions-before-single-20261129-191127.sql",
+    "backupBytes": 46861,
+    "before": {
+      "personalVersions": 199,
+      "personalBytes": 80224609,
+      "teamVersions": 1,
+      "teamBytes": 1656898
+    },
+    "after": {
+      "personalVersions": 87,
+      "personalBytes": 70203607,
+      "teamVersions": 1,
+      "teamBytes": 1656898,
+      "maxVersionsPerFile": 1
+    },
+    "deletedPersonalVersions": 112,
+    "deletedPersonalBytes": 10021002,
+    "deletedTeamVersions": 0,
+    "deletedObjects": 88,
+    "missingCandidateObjects": 24,
+    "referenceChecks": {
+      "publications": 0,
+      "personalOtherVersions": 0,
+      "teamOtherVersions": 0
+    },
+    "currentVersionRowsMissing": 0
+  },
+  "accountSample": {
+    "maskedPhone": "175****5211",
+    "usedBytes": 15784451,
+    "usedMB": "15.78",
+    "files": 12
+  },
+  "checks": {
+    "serviceActive": true,
+    "localCapabilities": 200,
+    "publicCapabilities": 200,
+    "adminTitle": "海豹办公云端管理",
+    "adminOverviewAnonymous": 401
+  },
+  "knownIssue": "21 个未删除文件的当前版本对象缺失，创建于 2026-11-23 至 2026-11-25，属迁移遗留；本次清理前校验候选对象未被保留版本引用，未扩大缺失范围",
+  "next": "按 2.8.2 升级计划彻底删除客户端历史版本入口、服务端历史版本接口与统计口径"
+}

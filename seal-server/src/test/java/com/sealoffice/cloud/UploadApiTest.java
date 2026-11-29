@@ -275,6 +275,48 @@ class UploadApiTest extends CloudApiTestSupport {
     }
 
     @Test
+    void 版本只保留当前最新一个() throws Exception {
+        String token = enabled("13800000580");
+        String file = createFile(token, "encrypted");
+        String firstBlob = null;
+        for (int i = 0; i < 7; i++) {
+            byte[] data = new byte[28 + i];
+            java.util.Arrays.fill(data, (byte) i);
+            JsonNode upload = createUpload(token, file, i, data.length);
+            String uploadId = upload.get("id").asText();
+            assertEquals(200, putChunk("/v1/uploads/" + uploadId, data, "0", token).getResponse().getStatus());
+            MvcResult committed = post("/v1/uploads/" + uploadId + "/commit", Map.of(), token);
+            assertEquals(200, committed.getResponse().getStatus());
+            assertEquals(i + 1, json(committed).get("version").asInt());
+            if (i == 0) {
+                firstBlob = jdbc.queryForObject(
+                        "SELECT `blob` FROM versions WHERE node_id = ? AND `version` = 1", String.class, file);
+            }
+        }
+        // 每次保存都覆盖旧版本：只留当前版本 7
+        assertEquals(1L, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM versions WHERE node_id = ?", Long.class, file));
+        assertEquals(java.util.List.of(7L), jdbc.queryForList(
+                "SELECT `version` FROM versions WHERE node_id = ? ORDER BY `version`", Long.class, file));
+        assertEquals(7L, jdbc.queryForObject(
+                "SELECT `version` FROM nodes WHERE id = ?", Long.class, file));
+        // 被覆盖的对象文件同步删除，旧版本链接不可再下载
+        assertFalse(Files.exists(dataDir().resolve("objects").resolve(firstBlob)));
+        assertEquals(404, get("/v1/versions/" + firstBlob, token).getResponse().getStatus());
+        JsonNode items = json(get("/v1/nodes/" + file + "/versions", token)).get("items");
+        assertEquals(1, items.size());
+        assertEquals(7, items.get(0).get("version").asInt());
+        // 再保存一次：只剩版本 8
+        byte[] next = new byte[36];
+        JsonNode upload = createUpload(token, file, 7, next.length);
+        String uploadId = upload.get("id").asText();
+        putChunk("/v1/uploads/" + uploadId, next, "0", token);
+        assertEquals(200, post("/v1/uploads/" + uploadId + "/commit", Map.of(), token).getResponse().getStatus());
+        assertEquals(java.util.List.of(8L), jdbc.queryForList(
+                "SELECT `version` FROM versions WHERE node_id = ? ORDER BY `version`", Long.class, file));
+    }
+
+    @Test
     void 实时共同编辑占用409() throws Exception {
         String token = enabled("13800000550");
         String userId = json(get("/v1/me", token)).get("id").asText();
