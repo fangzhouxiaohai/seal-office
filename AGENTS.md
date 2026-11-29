@@ -13,6 +13,22 @@
 - 微软商店 MSIX 清单中的 `Package/Properties/DisplayName` 和 `Application/VisualElements/DisplayName` 必须使用已保留的商店名 `seal-office`，商店身份及签名不变。
 - 历史报告、归档和旧版本验收脚本保留原记录；新增发行使用新规则，不回写历史文件名或历史校验值。
 
+# 发行渠道清单
+
+- 管理后台版本更新、官网下载入口、GitHub 与 GitCode 发行页，三类渠道只发布以下 6 个端：
+  1. Windows 安装版（NSIS 安装程序，`seal-office-setup-${version}.exe`）
+  2. Ubuntu（DEB，`seal-office-${version}-amd64.deb`）
+  3. macOS Apple 芯片（`seal-office-${version}-macos-arm64.dmg`）
+  4. macOS Intel 芯片（`seal-office-${version}-macos-intel.dmg`）
+  5. Android（APK，`seal-office-${version}-android.apk`）
+  6. HarmonyOS（已签名 HAP，`seal-office-${version}-harmony.hap`）
+- 微软商店 MSIX 是商店专用发布包：每次发版仍须构建、验收并交付商店上传，但不上管理后台版本更新、不上官网下载入口、不上仓库发行页。
+- HarmonyOS App Pack 是 AppGallery 上架容器：仍须构建、签名、验签并交付上架，但不上管理后台版本更新、不上官网下载入口、不上仓库发行页；上述渠道只放独立签名的 HAP。
+- Web 构建包只用于部署网页版，不进入管理后台版本更新、官网下载入口和仓库发行页。
+- macOS 通用 DMG 不再作为独立发布平台；官网和仓库发行页分别提供 arm64 与 intel 两个 DMG，客户端自动更新按芯片查询对应平台。
+- 发布清单收窄不等于减少构建产物。每次发版仍生成 Windows NSIS、MSIX、DEB、macOS arm64/intel DMG、Android APK、HarmonyOS HAP 与 App Pack、Web 构建包；发布时只从构建产物中取上述 6 个。
+- 历史发行记录、历史附件和历史验收报告保留，不回写；新版本从本清单执行。
+
 # Git 分支规则
 
 - 本仓库永久只使用 `main` 主分支。任何开发、提交、合并、打标签和推送都必须在本地 `main` 上完成，禁止创建或切换到其他开发分支，禁止向非 `main` 分支推送。
@@ -22,7 +38,7 @@
 
 # 打包目录与视频更新规则
 
-- 官网的客户端安装包下载入口固定使用自有服务器 `https://seal.xingmasoft.com/api/v1/release-assets/` 的已上架附件地址。每次 macOS 发版必须同时提供当前版本的 Apple 芯片和 Intel 两个独立 DMG 下载入口，文件名分别为 `seal-office-${version}-macos-arm64.dmg` 和 `seal-office-${version}-macos-intel.dmg`。两份包均须验收并同步上传两个仓库发行页。客户端后台更新使用同版本通用 DMG。
+- 官网的客户端安装包下载入口固定使用自有服务器 `https://seal.xingmasoft.com/api/v1/release-assets/` 的已上架附件地址。每次 macOS 发版必须同时提供当前版本的 Apple 芯片和 Intel 两个独立 DMG 下载入口，文件名分别为 `seal-office-${version}-macos-arm64.dmg` 和 `seal-office-${version}-macos-intel.dmg`。两份包均须验收并同步上传两个仓库发行页。客户端后台更新按芯片查询对应架构的 DMG，不再依赖通用 DMG。
 
 - `release/` 顶层只保留 `promo/` 和当前 `package.json` 版本对应的 `v<版本>/` 一个版本目录。每次打包前执行 `npm run release:prepare`，清理本机旧版本产物目录；远端历史发行和仓库历史验收报告保留。
 - EXE 安装包、MSIX、DEB、Web ZIP、移动云打包源码 ZIP 与校验文件放在 `release/v<版本>/`；安卓 Java 工程位于仓库根目录 `android-studio/`，工作源码及旧安卓、鸿蒙源码分别位于 `mobile/`、`android-mobile/` 与 `harmony-mobile/`。不得把安装包或额外平台目录放在 `release/` 顶层。发行包统一英文 `seal-office` 前缀。

@@ -27,14 +27,11 @@ GH = 'https://api.github.com/repos/fangzhouxiaohai/seal-office'
 GC = 'https://api.gitcode.com/api/v5/repos/gcw_pGfMiWVg/seal-office'
 CANDIDATES = [
     f'seal-office-setup-{VERSION}.exe',
-    f'seal-office-{VERSION}-microsoft-store-x64.msix',
     f'seal-office-{VERSION}-amd64.deb',
-    f'seal-office-{VERSION}-macos.dmg',
     f'seal-office-{VERSION}-macos-arm64.dmg',
     f'seal-office-{VERSION}-macos-intel.dmg',
     f'seal-office-{VERSION}-android.apk',
     f'seal-office-{VERSION}-harmony.hap',
-    f'seal-office-{VERSION}-web.zip',
 ]
 TOKENS = {}
 
@@ -99,11 +96,6 @@ def assets(names=None):
     for name in CANDIDATES:
         if names and name not in names:
             continue
-        # The universal DMG can be prepared exclusively for the in-app update.
-        if name == f'seal-office-{VERSION}-macos.dmg' and name not in sums and (DIRECTORY / 'SHA256SUMS-local.txt').is_file():
-            local_sums = (DIRECTORY / 'SHA256SUMS-local.txt').read_text(encoding='utf-8-sig').splitlines()
-            if any(line.split()[1:] == [name] for line in local_sums):
-                continue
         relative = name if (DIRECTORY / name).is_file() else 'mobile-web/' + name
         file = DIRECTORY / relative
         if not file.is_file():

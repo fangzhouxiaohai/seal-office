@@ -148,9 +148,6 @@
                 <p>上传完成：{{ selections[p.key].asset?.filename }} · {{ fileSize(selections[p.key].asset?.bytes ?? 0) }}</p>
                 <p class="text-muted">SHA-256：{{ selections[p.key].asset?.sha256 }}</p>
               </div>
-              <el-form-item v-if="p.key === 'windows-store' && !replacing" label="微软商店链接" class="store-url">
-                <el-input v-model="form.storeUrl" />
-              </el-form-item>
             </template>
           </section>
         </div>
@@ -283,12 +280,9 @@ interface Platform {
 
 const platforms: Platform[] = [
   { key: 'windows', label: 'Windows 安装版', extension: '.exe', filename: (v) => `seal-office-setup-${v}.exe`, hint: '安装程序下载后自动校验，确认一致才启动安装。' },
-  { key: 'windows-store', label: 'Windows 商店版', extension: '.msix', filename: (v) => `seal-office-${v}-microsoft-store-x64.msix`, hint: '商店附件单独归档，客户端通过下方商店链接更新。' },
-  { key: 'macos', label: 'macOS 通用版', extension: '.dmg', filename: (v) => `seal-office-${v}-macos.dmg`, hint: '客户端更新使用通用 DMG。' },
   { key: 'macos-arm64', label: 'macOS Apple 芯片', extension: '.dmg', filename: (v) => `seal-office-${v}-macos-arm64.dmg`, hint: '官网下载。' },
   { key: 'macos-intel', label: 'macOS Intel 芯片', extension: '.dmg', filename: (v) => `seal-office-${v}-macos-intel.dmg`, hint: '官网下载。' },
   { key: 'linux', label: 'Ubuntu', extension: '.deb', filename: (v) => `seal-office-${v}-amd64.deb`, hint: '下载 DEB 安装包后，由用户按系统提示安装。' },
-  { key: 'web', label: '网页版', extension: '.zip', filename: (v) => `seal-office-${v}-web.zip`, hint: '先部署新网页再发布通知；可上传网页归档，也可不附文件。' },
   { key: 'android', label: 'Android', extension: '.apk', filename: (v) => `seal-office-${v}-android.apk`, hint: '上传已验收的正式 APK，用户下载后确认安装。' },
   { key: 'harmony', label: 'HarmonyOS', extension: '.hap', filename: (v) => `seal-office-${v}-harmony.hap`, hint: '上传独立签名的 HAP，不能使用 App Pack 代替。' }
 ]
@@ -308,8 +302,7 @@ const form = ref({
   channel: 'stable',
   mandatory: false,
   minVersion: '',
-  notes: '',
-  storeUrl: 'ms-windows-store://pdp/?productid=9NGPL705R5Z3'
+  notes: ''
 })
 const selections = ref(blankPlatforms())
 const items = ref<ReleaseItem[]>([])
@@ -455,8 +448,7 @@ function resetDraft() {
     channel: 'stable',
     mandatory: false,
     minVersion: '',
-    notes: '',
-    storeUrl: 'ms-windows-store://pdp/?productid=9NGPL705R5Z3'
+    notes: ''
   }
 }
 
@@ -509,13 +501,12 @@ function publish() {
     if (!selected.value.length) throw new Error('请至少选择一个需要发布的平台')
     const entries = selected.value.map((p) => {
       const state = selections.value[p.key]
-      if (!state.asset && !['web', 'windows-store'].includes(p.key)) {
+      if (!state.asset) {
         throw new Error('请先上传 ' + p.label + ' 安装包，或取消选择该平台')
       }
       return {
         platform: p.key,
-        ...(state.asset ? { assetId: state.asset.id } : {}),
-        ...(p.key === 'windows-store' ? { url: form.value.storeUrl.trim() } : {})
+        assetId: state.asset.id
       }
     })
     const version = form.value.version.trim()

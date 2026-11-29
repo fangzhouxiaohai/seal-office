@@ -14,15 +14,14 @@ from urllib.parse import urlsplit
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-STORE_URL = 'ms-windows-store://pdp/?productid=9NGPL705R5Z3'
+# 发行渠道清单：只发布这 6 个端；MSIX、App Pack、Web 包不进入后台版本更新。
 NAMES = {
     'windows': 'seal-office-setup-{version}.exe',
-    'windows-store': 'seal-office-{version}-microsoft-store-x64.msix',
     'linux': 'seal-office-{version}-amd64.deb',
-    'macos': 'seal-office-{version}-macos.dmg',
+    'macos-arm64': 'seal-office-{version}-macos-arm64.dmg',
+    'macos-intel': 'seal-office-{version}-macos-intel.dmg',
     'android': 'seal-office-{version}-android.apk',
     'harmony': 'seal-office-{version}-harmony.hap',
-    'web': 'seal-office-{version}-web.zip',
 }
 
 
@@ -49,10 +48,6 @@ def collect(root, platforms=None):
         raise ValueError('当前项目版本格式错误')
     directory = root / 'release' / ('v' + version)
     sums = read_checksums(directory / 'SHA256SUMS.txt')
-    macos_name = NAMES['macos'].format(version=version)
-    local_checksums = directory / 'SHA256SUMS-local.txt'
-    if macos_name not in sums and local_checksums.is_file():
-        sums[macos_name] = read_checksums(local_checksums).get(macos_name)
     rows = []
     for platform in platforms or NAMES:
         if platform not in NAMES:
@@ -102,8 +97,6 @@ def upload_and_publish(api, rows, version, notes):
         if not item.get('id') or any(item.get(key) != row[key] for key in ['platform', 'filename', 'bytes', 'sha256']):
             raise ValueError('后台上传校验失败：' + row['filename'])
         platform = {'platform': row['platform'], 'assetId': item['id']}
-        if row['platform'] == 'windows-store':
-            platform['url'] = STORE_URL
         if row['platform'] in ['android', 'harmony']:
             major, minor, patch = map(int, version.split('.'))
             platform['versionCode'] = major * 10000 + minor * 100 + patch
@@ -133,8 +126,6 @@ def verify(api, rows, existing, version, previous):
         current = api('GET', '/updates/latest', anonymous=True, params={'platform': row['platform'], 'version': version, 'channel': 'stable'})
         if not old.get('hasUpdate') or old.get('version') != version or old.get('sha256') != row['sha256'] or old.get('bytes') != row['bytes'] or current.get('hasUpdate') is not False:
             raise ValueError('匿名更新查询校验失败：' + row['platform'])
-        if row['platform'] == 'windows-store' and old.get('url') != STORE_URL:
-            raise ValueError('微软商店更新入口不一致')
         checks.append({'platform': row['platform'], 'filename': row['filename'], 'bytes': size, 'sha256': checksum.hexdigest(),
                        'publicDownload': asset['url'], 'oldVersion': previous, 'oldResponse': old, 'currentResponse': current})
         print('发布与匿名下载验证通过：' + row['platform'], flush=True)

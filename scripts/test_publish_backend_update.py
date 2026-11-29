@@ -35,32 +35,28 @@ class 发布测试(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '缺少'):
             publisher.collect(self.root, ['windows'])
 
-    def test_macOS_仅在真实文件与校验值齐全时参与发布(self):
+    def test_macOS_arm64_仅在真实文件与校验值齐全时参与发布(self):
         with self.assertRaisesRegex(ValueError, '缺少'):
-            publisher.collect(self.root, ['macos'])
-        name = 'seal-office-2.7.2-macos.dmg'
+            publisher.collect(self.root, ['macos-arm64'])
+        name = 'seal-office-2.7.2-macos-arm64.dmg'
         (self.directory / name).write_bytes(self.data)
         with (self.directory / 'SHA256SUMS.txt').open('a') as handle:
             handle.write('\n' + self.digest + '  ' + name)
-        _, rows = publisher.collect(self.root, ['macos'])
-        self.assertEqual([row['platform'] for row in rows], ['macos'])
+        _, rows = publisher.collect(self.root, ['macos-arm64'])
+        self.assertEqual([row['platform'] for row in rows], ['macos-arm64'])
         self.assertEqual(rows[0]['filename'], name)
+
+    def test_发布平台只接受发行清单六个端(self):
+        self.assertEqual(list(publisher.NAMES),
+                         ['windows', 'linux', 'macos-arm64', 'macos-intel', 'android', 'harmony'])
+        for platform in ['windows-store', 'macos', 'web']:
+            with self.assertRaisesRegex(ValueError, '平台无效'):
+                publisher.collect(self.root, [platform])
 
     def test_文件在校验后改变则拒绝(self):
         (self.directory / self.name).write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError, '校验'):
             publisher.collect(self.root)
-
-    def test_后台专用通用包可读取本机校验值(self):
-        name = 'seal-office-2.7.2-macos.dmg'
-        (self.directory / name).write_bytes(self.data)
-        (self.directory / 'SHA256SUMS-local.txt').write_text(f'{self.digest}  {name}\n')
-        _, rows = publisher.collect(self.root, ['macos'])
-        self.assertEqual(rows[0]['sha256'], self.digest)
-        with (self.directory / 'SHA256SUMS.txt').open('a') as handle:
-            handle.write(f'\n{"0" * 64}  {name}\n')
-        with self.assertRaisesRegex(ValueError, '校验'):
-            publisher.collect(self.root, ['macos'])
 
     def test_同版本已发包仅字节相同才能复用(self):
         _, rows = publisher.collect(self.root)
@@ -80,21 +76,6 @@ class 发布测试(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '上传校验'):
             publisher.upload_and_publish(api, rows, '2.7.2', '本轮升级')
         self.assertEqual(calls, ['/admin/release-assets'])
-
-    def test_商店保留包并使用商店链接(self):
-        _, rows = publisher.collect(self.root)
-        row = {**rows[0], 'platform': 'windows-store'}
-        payloads = []
-        def api(method, route, **kwargs):
-            if route == '/admin/release-assets':
-                return {'item': {**row, 'id': 'store-file'}}
-            payloads.append(kwargs['json'])
-            return {'items': []}
-        publisher.upload_and_publish(api, [row], '2.7.2', '本轮升级')
-        selected = payloads[0]['platforms']
-        self.assertEqual(len(selected), 1)
-        self.assertEqual(selected[0]['assetId'], 'store-file')
-        self.assertEqual(selected[0]['url'], 'ms-windows-store://pdp/?productid=9NGPL705R5Z3')
 
     def test_凭据只允许无用户信息的安全站点(self):
         self.assertEqual(publisher.base_url('https://seal.xingmasoft.com/'), 'https://seal.xingmasoft.com/api/v1')
