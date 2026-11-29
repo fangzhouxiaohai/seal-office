@@ -38,7 +38,7 @@
 - 脑图、流程图项目卡与多维表格记录行、字段条、页脚改用图标按钮，补齐重命名、云端上传、恢复、永久删除矢量图标与读屏名称。
 - 安卓宿主把状态栏、导航栏与软键盘区域让出 WebView，账号与云空间等弹窗统一按可用高度计算，安卓 15 边到边模式下标题、关闭与底部操作完整可见。
 - 表格编辑器“开始”标签的字号与字体颜色改为单行，窗口变窄时由功能区横向滚动承载；脑图与流程图项目库、演讲者窗口和安卓故障页接入中英文。
-- 各端安装包见 [GitHub 2.8.1 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.1) 与 [GitCode 2.8.1 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.1)；macOS 为临时签名、未公证，首次打开可能需要在系统设置中允许。详见[2.8.1 打包与发布验收](docs/verification/v2.8.1/README.md)。
+- 各端安装包见 [GitHub 2.8.1 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.1) 与 [GitCode 2.8.1 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.1)；macOS 为临时签名、未公证，首次打开可能需要在系统设置中允许。详见[2.8.1 打包与发布验收](docs/verification/v2.8.1/README.md)与[2.8.1 功能特性介绍](docs/release-notes/v2.8.1-功能特性介绍.md)。
 
 ## 2.7.8 桌面更新修复
 
