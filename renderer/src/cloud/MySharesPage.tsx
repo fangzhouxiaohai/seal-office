@@ -102,7 +102,7 @@ export default function MySharesPage({ nodes, onBack }: Props) {
       if (!cleanCount) { message.info(t('没有需要清理的已失效记录', 'No invalid shares to clean up')); return }
     }
     const title = action === 'revoke' ? t('取消所选分享？', 'Revoke selected shares?') : action === 'delete' ? t('删除所选分享记录？', 'Delete selected share records?') : t('清理所有已失效的分享记录？', 'Clean all invalid share records?')
-    const content = action === 'revoke' ? t('分享将立即失效，记录仍会保留。', 'Shares will stop working, while their records remain.') : action === 'delete' ? t('仅移除分享记录，原云文件及其历史版本会保留。有效分享会先被取消。', 'Only share records will be removed. Active shares will be revoked first. Original files and versions remain.') : t(`当前可清理 ${cleanCount} 条记录。执行时将重新核验状态；只移除分享记录，原云文件与历史版本会保留。`, `${cleanCount} invalid records can be cleaned. Their status will be checked again before deletion. Original files and versions remain.`)
+    const content = action === 'revoke' ? t('分享将立即失效，记录仍会保留。', 'Shares will stop working, while their records remain.') : action === 'delete' ? t('仅移除分享记录，原云文件及其旧内容会保留。有效分享会先被取消。', 'Only share records will be removed. Active shares will be revoked first. Original files and 旧内容 remain.') : t(`当前可清理 ${cleanCount} 条记录。执行时将重新核验状态；只移除分享记录，原云文件与旧内容会保留。`, `${cleanCount} invalid records can be cleaned. Their status will be checked again before deletion. Original files and 旧内容 remain.`)
     modal.confirm({ title, centered: true, content, okButtonProps: { danger: action !== 'revoke' }, onOk: () => execute(action) })
   }
   const statusLabel: Record<分享状态, string> = {

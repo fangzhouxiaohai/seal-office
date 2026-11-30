@@ -73,7 +73,7 @@ export function CloudProvider({children}:{children:React.ReactNode}){
           <h3>{tt('云空间','Cloud space')}</h3>
           <p className="seal-account-card__hint">{tt('文件在本机加密后上传，服务器无法读取内容','Files are encrypted on this device before upload; the server cannot read them')}</p>
           {!state.account.enabled?<>
-            <div className="seal-cloud-agreement"><h4>云服务协议与隐私说明</h4><p>{state.account.keyRecovery===1?'云文件和文件名在本机加密后上传。服务器加密保管云空间密钥，登录后设备可自动解锁。绑定手机验证通过后可以重置访问密钥。':'云文件在本机加密后上传。请保管旧版恢复密钥，换设备时用于解锁。'}</p><p>每账号提供 300 MB 配额，文件、历史版本、回收站和公开副本计入用量。公开发布与在线 AI 处理另行授权。清空停用后，备份最多保留 7 天。</p></div>
+            <div className="seal-cloud-agreement"><h4>云服务协议与隐私说明</h4><p>{state.account.keyRecovery===1?'云文件和文件名在本机加密后上传。服务器加密保管云空间密钥，登录后设备可自动解锁。绑定手机验证通过后可以重置访问密钥。':'云文件在本机加密后上传。请保管旧版恢复密钥，换设备时用于解锁。'}</p><p>每账号提供 300 MB 配额，文件、旧内容、回收站和公开副本计入用量。公开发布与在线 AI 处理另行授权。清空停用后，备份最多保留 7 天。</p></div>
             <Checkbox checked={agreed} onChange={e=>setAgreed(e.target.checked)}>我已阅读并同意云服务协议与隐私说明</Checkbox>
             <div className="seal-account-card__actions">{Boolean(state.account.keyRevision)&&<Button disabled={busy} onClick={()=>{setResetCode('');setResetOpen(true)}}>重置云空间密钥</Button>}<Button type="primary" disabled={!agreed} loading={busy} onClick={enable}>开通云空间</Button></div>
           </>:!state.unlocked?state.account.keyRevision?<div className="seal-account-card__actions"><Button disabled={busy} onClick={()=>{setResetCode('');setResetOpen(true)}}>重置云空间密钥</Button><Button type="primary" loading={busy} onClick={()=>run(()=>cloudCall('refresh'))}>重新连接云空间</Button></div>:<>

@@ -56,7 +56,7 @@ export async function 检查更新(通道: 'stable' | 'beta' = 'stable'): Promis
   if (平台 === 'unsupported' || 平台 === 'web') return { 类型: '不支持' }
   let 响应: { 成功: boolean; 数据?: 版本发布; 错误?: string; 状态码?: number; 不支持?: boolean }
   try {
-    if (平台 === 'windows' || 平台 === 'windows-store' || 平台 === 'linux' || 平台 === 'macos') 响应 = await 桥接.update.check(通道)
+    if (平台 === 'windows' || 平台 === 'windows-store' || 平台 === 'linux' || 平台 === 'macos-arm64' || 平台 === 'macos-intel') 响应 = await 桥接.update.check(通道)
     else {
       const 云端 = typeof window !== 'undefined' ? window.electronAPI?.cloud : undefined
       if (!云端) return { 类型: '不支持' }
@@ -211,13 +211,13 @@ export async function 执行更新(发布: 有效发布): Promise<更新执行�
   let 平台: 更新平台
   try { ({ 平台 } = await 读取更新平台()) }
   catch (错误) { return { 成功: false, 错误: 错误 instanceof Error ? 错误.message : '无法读取版本信息' } }
-  if (平台 === 'windows' || 平台 === 'windows-store' || 平台 === 'linux' || 平台 === 'macos') {
+  if (平台 === 'windows' || 平台 === 'windows-store' || 平台 === 'linux' || 平台 === 'macos-arm64' || 平台 === 'macos-intel') {
     const 结果 = await 桥接.update.install(发布)
     if (!结果.成功) return { 成功: false, 错误: 结果.错误 || '更新失败' }
     const 操作已完成 = 平台 === 'windows-store' ? 结果.数据?.已打开商店 === true
-      : 平台 === 'linux' || 平台 === 'macos' ? 结果.数据?.已打开下载 === true : 结果.数据?.已启动安装 === true
+      : 平台 === 'linux' || 平台 === 'macos-arm64' || 平台 === 'macos-intel' ? 结果.数据?.已打开下载 === true : 结果.数据?.已启动安装 === true
     if (!操作已完成) return { 成功: false, 错误: '更新操作未返回有效结果，请重试' }
-    const 下载提示 = 平台 === 'macos' ? '已打开 macOS 安装包下载地址，下载完成后请打开 DMG 并按提示安装'
+    const 下载提示 = 平台 === 'macos-arm64' || 平台 === 'macos-intel' ? '已打开 macOS 安装包下载地址，下载完成后请打开 DMG 并按提示安装'
       : '已在浏览器中打开 DEB 安装包下载地址。下载完成后用系统软件中心打开安装，或在终端执行 sudo apt install ./安装包文件名.deb'
     return { 成功: true, 提示: 结果.数据?.已打开商店 ? '已打开微软商店，请在商店中完成更新' : 结果.数据?.已打开下载 ? 下载提示 : '安装包校验通过，正在启动安装程序，海豹办公即将退出' }
   }

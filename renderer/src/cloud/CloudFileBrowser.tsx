@@ -7,7 +7,7 @@ import {useSettings} from '../store/settingsStore'
 import {原生文档类型} from '../fileFormats'
 
 export interface CloudNode {
-  id:string;parent:string|null;kind:string;deleted:number;version:number;updated:number
+  id:string;parent:string|null;kind:string;deleted:number;updated:number;version:number
   /** 当前版本存储字节数与首个版本时间（2.8.0 起由服务端附带；文件夹为 null） */
   bytes?:number|null;created?:number|null
   meta:{name:string;filename?:string;[key:string]:unknown}
@@ -73,7 +73,7 @@ export default function CloudFileBrowser({nodes,selected,onSelect,onOpen,actions
       </div>
     </div>
     {!nodes.length?emptyDrop?<div className={`seal-drive-empty seal-drive-empty-drop${drag?.拖动目标===dropFolder?(drag?.拖动原因?' is-drop-invalid':' is-drop-target'):''}`} data-drop-target={dropFolder} data-drop-hint="empty"><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={drag?.拖动目标===dropFolder&&drag?.拖动原因?drag.拖动原因:t(`松开移入『${dropFolderName||''}』`,`Release to move into "${dropFolderName||''}"`)}/></div>:<Empty className="seal-drive-empty" image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('此目录暂无文件','This folder is empty')}/>:<>
-      {view==='list'?<div className="seal-drive-list-labels" aria-hidden="true"><span>{t('文件名','Name')}</span><span>{t('大小','Size')}</span><span>{t('修改时间','Modified')}</span><span>{t('版本','Version')}</span></div>:null}
+      {view==='list'?<div className="seal-drive-list-labels" aria-hidden="true"><span>{t('文件名','Name')}</span><span>{t('大小','Size')}</span><span>{t('修改时间','Modified')}</span></div>:null}
       <ul className={`seal-drive-files seal-drive-files--${view}`} aria-label={t('云文件','Cloud files')}>
         {nodes.map(node=><li key={node.id} className={`seal-drive-file${selected.includes(node.id)?' is-selected':''}${drag?drag.状态类(node.id):''}`}
           {...(drag&&!busy?drag.拖动属性(node.id):{})} {...(drag&&isFolder(node)?{'data-drop-target':node.id}:{})}>
@@ -87,7 +87,6 @@ export default function CloudFileBrowser({nodes,selected,onSelect,onOpen,actions
           </button>
           <span className="seal-drive-file-size">{sizeText(node)}</span>
           <span className="seal-drive-file-date">{格式化时间(node.updated,locale)}</span>
-          <span className="seal-drive-file-version">{isFolder(node)?'—':t(`版本 ${node.version}`,`Version ${node.version}`)}</span>
           <Dropdown trigger={['click']} menu={{items:actions(node)}}><Button className="seal-drive-file-more" type="text" disabled={busy} aria-label={t(`更多操作 ${node.meta.name}`,`More actions for ${node.meta.name}`)} icon={<Icon name="more" size={18}/>} /></Dropdown>
         </li>)}
       </ul>

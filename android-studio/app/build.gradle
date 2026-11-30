@@ -20,8 +20,8 @@ android {
         applicationId 'com.sealoffice.mobile'
         minSdk 28
         targetSdk 36
-        versionCode 20801
-        versionName '2.8.1'
+        versionCode 20802
+        versionName '2.8.2'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         manifestPlaceholders = [appLabel: '海豹办公']
     }
@@ -90,7 +90,7 @@ tasks.register('prepareOfficeAssets', Sync) {
         }
         def version = new groovy.json.JsonSlurper().parse(info)
         // 与模块 versionName 比对，避免版本升级时遗漏此处固定版本号。
-        if (version.platform != 'android' || version.desktopVersion != android.defaultConfig.versionName) {
+        if (version.platform.toString() != 'android' || version.desktopVersion.toString() != '2.8.2') {
             throw new GradleException('安卓编辑器资源的平台或版本不匹配')
         }
     }

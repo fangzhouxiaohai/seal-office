@@ -148,7 +148,7 @@ function createService({directory,safeStorage,transport,defaultUrl=DEFAULT_URL,m
       state.statuses[queue.id]=latest.blob===queue.blob?'云端已保存':'离线待同步';if(state.account)state.account.used=result.used
       for(const link of Object.values(state.links))if(link.id===queue.id){link.version=result.version;link.digest=queue.digest;link.created=true}
       persist()
-    }catch(error){state.statuses[queue.id]=error.status===409?'版本冲突':error.status===413?'云空间不足':error.status?'上传失败：'+error.message:'离线待同步';persist();throw error}
+    }catch(error){state.statuses[queue.id]=error.status===409?'文件冲突':error.status===413?'云空间不足':error.status?'上传失败：'+error.message:'离线待同步';persist();throw error}
   }
   async function flush(){
     const errors=[]
@@ -203,7 +203,7 @@ function createService({directory,safeStorage,transport,defaultUrl=DEFAULT_URL,m
       throw error
     }
   }
-  async function download(id,versionId){const nodes=await list(),node=nodes.find(n=>n.id===id);if(!node||node.deleted)throw new Error('文件不存在');const versions=await request(`/v1/nodes/${id}/versions`);const v=versionId?versions.items.find(v=>v.id===versionId):versions.items[0];if(!v)throw new Error('文件还没有已保存的版本');const raw=await request(`/v1/versions/${v.id}`,{binary:true});return {name:node.meta.filename||node.meta.name,data:unseal(keyFor(node),raw,`seal-data:${id}`).toString('base64'),version:v.version}}
+  async function download(id){const nodes=await list(),node=nodes.find(n=>n.id===id);if(!node||node.deleted)throw new Error('文件不存在');const raw=await request(`/v1/nodes/${id}/content`,{binary:true});return {name:node.meta.filename||node.meta.name,data:unseal(keyFor(node),raw,`seal-data:${id}`).toString('base64'),revision:node.revision||node.version}}
   function pending(){return fs.readdirSync(outbox).filter(n=>n.endsWith('.json')).map(filename=>{const q=JSON.parse(fs.readFileSync(path.join(outbox,filename),'utf8')),link=Object.values(state.links).find(l=>l.id===q.id);return {id:q.id,name:link?.meta?.name||'待同步文件',status:state.statuses[q.id]||'离线待同步',automatic:q.automatic}})}
   function queuePath(id){if(typeof id!=='string'||!/^[0-9a-f-]{36}$/.test(id))throw new Error('待同步文件标识无效');return path.join(outbox,id+'.json')}
   function pendingFile(id){const q=JSON.parse(fs.readFileSync(queuePath(id),'utf8')),link=Object.values(state.links).find(l=>l.id===id);if(!link?.meta||!state.root)throw new Error('待同步文件密钥不可用，请保留本机记录并恢复云空间');return {name:link.meta.filename||link.meta.name,data:unseal(keyFor({id,meta:link.meta}),fs.readFileSync(path.join(outbox,q.blob)),`seal-data:${id}`).toString('base64')}}
@@ -327,8 +327,6 @@ function createService({directory,safeStorage,transport,defaultUrl=DEFAULT_URL,m
       catch(error){const failures=error?.data?.failures;if(!Array.isArray(failures)||failures.length<2)throw error;const names=new Map((await list().catch(()=>[])).map(n=>[n.id,n.meta?.name||n.id]));throw Object.assign(new Error(error.message+'：'+failures.map(f=>`${names.get(f.id)||String(f.id).slice(0,8)}（${f.error}）`).join('；')),{status:error.status})}},
     remove:(id,destroy=false)=>request(`/v1/nodes/${id}${destroy?'/destroy':''}`,{method:'DELETE'}),
     restore:id=>request(`/v1/nodes/${id}/restore`,{method:'POST'}),
-    versions:id=>request(`/v1/nodes/${id}/versions`),
-    removeVersion:id=>request(`/v1/versions/${id}`,{method:'DELETE'}),
     async copy(id,parent){await rejectStaleRealtimeBinary(id);const node=(await list()).find(n=>n.id===id);if(!node||['folder','library'].includes(node.kind))throw new Error('请选择文件复制');const file=await download(id),ext=path.extname(file.name),filename=path.basename(file.name,ext)+' 副本'+ext;return save({linkId:randomUUID(),name:node.meta.name+' 副本',filename,data:file.data,kind:node.kind,parent:parent??node.parent,text:node.meta.text,cover:node.meta.cover,template:node.meta.template})},
     async publish(id,kind,consent,category){if(consent!==true)throw new Error('请确认公开授权');await rejectStaleRealtimeBinary(id);const node=(await list()).find(n=>n.id===id),file=await download(id);return request('/v1/publications',{method:'POST',data:{nodeId:id,kind,consent:true,title:node.meta.name,name:file.name,data:file.data,text:node.meta.text||'',cover:node.meta.cover||'',category:category&&category!=='all'?category:node.meta.category||'',description:[node.meta.description,node.meta.license].filter(Boolean).join(' · ')}})}
   }

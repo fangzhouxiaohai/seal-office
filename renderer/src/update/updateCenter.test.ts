@@ -7,7 +7,7 @@ describe('macOS 更新通道', () => {
   beforeEach(() => {
     重置更新状态()
     vi.spyOn(桥接.update, '可用', 'get').mockReturnValue(true)
-    vi.spyOn(桥接.update, 'info').mockResolvedValue({ 成功: true, 平台: 'macos', 版本: '2.7.2' })
+    vi.spyOn(桥接.update, 'info').mockResolvedValue({ 成功: true, 平台: 'macos-arm64', 版本: '2.7.2' })
   })
   afterEach(() => { vi.restoreAllMocks(); 重置更新状态() })
 
@@ -71,7 +71,7 @@ describe('鸿蒙应用市场更新', () => {
 describe('暂存下载路径', () => {
   it('Linux、鸿蒙、商店版与 Web 不走应用内下载', () => {
     for (const 平台 of ['linux', 'harmony', 'windows-store', 'web', 'unsupported'] as const) expect(使用暂存下载(平台)).toBe(false)
-    for (const 平台 of ['windows', 'macos', 'android'] as const) expect(使用暂存下载(平台)).toBe(true)
+    for (const 平台 of ['windows', 'macos-arm64', 'android'] as const) expect(使用暂存下载(平台)).toBe(true)
   })
 })
 

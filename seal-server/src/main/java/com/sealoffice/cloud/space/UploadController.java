@@ -238,8 +238,8 @@ public class UploadController {
                     jdbc.update("INSERT INTO versions(id, node_id, user_id, `version`, `blob`, bytes, created, upload_id) "
                                     + "VALUES(?,?,?,?,?,?,?,?)",
                             blob, node.getId(), userId, newVersion, blob, upload.getTotal(), clock.now(), id);
-                    jdbc.update("UPDATE nodes SET `version` = ?, updated = ? WHERE id = ?",
-                            newVersion, clock.now(), node.getId());
+                    jdbc.update("UPDATE nodes SET `version` = ?, revision = ?, current_blob = ?, current_bytes = ?, content_created = ?, updated = ? WHERE id = ?",
+                            newVersion, newVersion, blob, upload.getTotal(), clock.now(), clock.now(), node.getId());
                     jdbc.update("DELETE FROM uploads WHERE id = ?", id);
                     trimmedBlobs.addAll(retention.trim(node.getId(), newVersion));
                 });

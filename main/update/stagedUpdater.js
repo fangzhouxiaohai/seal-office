@@ -4,7 +4,7 @@ const path = require('path')
 const { createHash, randomUUID } = require('crypto')
 
 const 上限 = 1024 * 1024 * 1024
-const 扩展 = { windows: '.exe', linux: '.deb', macos: '.dmg' }
+const 扩展 = { windows: '.exe', linux: '.deb', 'macos-arm64': '.dmg', 'macos-intel': '.dmg' }
 const 错误 = 文案 => new Error(文案)
 
 function 创建暂存更新({ 平台, 当前版本, 目录, 检查, 请求 = globalThis.fetch, 打开安装包, 通知 = () => {}, 下载超时 = 30 * 60 * 1000 }) {

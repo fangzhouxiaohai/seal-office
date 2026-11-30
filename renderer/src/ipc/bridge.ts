@@ -14,7 +14,7 @@ export interface 最近文档记录 {
   时间?: number
 }
 /** 版本更新：平台取值与服务端发布表一致；unsupported 表示便携版等不支持在线更新的运行方式。 */
-export type 更新平台 = 'windows' | 'windows-store' | 'linux' | 'macos' | 'web' | 'android' | 'harmony' | 'unsupported'
+export type 更新平台 = 'windows' | 'windows-store' | 'linux' | 'macos-arm64' | 'macos-intel' | 'web' | 'android' | 'harmony' | 'unsupported'
 import type { 下载进度 } from '../update/downloadState'
 export interface 版本发布 { hasUpdate: boolean; version?: string; mandatory?: boolean; notes?: string; url?: string | null; sha256?: string | null; bytes?: number | null; publishedAt?: number }
 export interface 更新操作结果<T> { 成功: boolean; 数据?: T; 错误?: string; 状态码?: number; 不支持?: boolean }

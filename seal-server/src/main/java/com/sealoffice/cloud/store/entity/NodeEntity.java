@@ -24,6 +24,10 @@ public class NodeEntity {
     private String meta;
 
     private Long version;
+    private String currentBlob;
+    private Long currentBytes;
+    private Long contentCreated;
+    private Long revision;
 
     private Integer deleted;
 

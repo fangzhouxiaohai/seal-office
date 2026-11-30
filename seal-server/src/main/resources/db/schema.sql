@@ -71,6 +71,10 @@ CREATE TABLE IF NOT EXISTS nodes (
   kind VARCHAR(16) NOT NULL,
   meta MEDIUMTEXT NOT NULL,
   `version` BIGINT NOT NULL DEFAULT 0,
+  current_blob VARCHAR(36),
+  current_bytes BIGINT NOT NULL DEFAULT 0,
+  content_created BIGINT,
+  revision BIGINT NOT NULL DEFAULT 0,
   deleted TINYINT NOT NULL DEFAULT 0,
   updated BIGINT NOT NULL,
   KEY idx_nodes_user (user_id),
@@ -211,6 +215,10 @@ CREATE TABLE IF NOT EXISTS team_nodes (
   kind VARCHAR(16) NOT NULL,
   meta MEDIUMTEXT NOT NULL,
   `version` BIGINT NOT NULL DEFAULT 0,
+  current_blob VARCHAR(36),
+  current_bytes BIGINT NOT NULL DEFAULT 0,
+  content_created BIGINT,
+  revision BIGINT NOT NULL DEFAULT 0,
   updated BIGINT NOT NULL,
   KEY idx_team_nodes_team (team_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,6 +1,6 @@
 import FileUploadButton from '../components/FileUploadButton'
 import {useEffect,useMemo,useRef,useState} from 'react'
-import {App,Button,Dropdown,Input,Modal,Select,Tag,Tooltip,type MenuProps} from 'antd'
+import {App,Button,Dropdown,Input,Select,Tooltip,type MenuProps} from 'antd'
 import {cloudCall,useCloud} from './CloudProvider'
 import {readUpload} from './fileData'
 import {通过路径打开文件} from '../fileOpen'
@@ -20,7 +20,7 @@ import ShareLinkDialog from './ShareLinkDialog'
 import MySharesPage from './MySharesPage'
 import './drive.css'
 export default function CloudFilesPage({trash=false}:{trash?:boolean}){
-  const cloud=useCloud(),store=useAppStore(),{modal,message}=App.useApp(),[nodes,setNodes]=useState<Node[]>([]),[parent,setParent]=useState<string|null>(null),[search,setSearch]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[versions,setVersions]=useState<{node:Node;items:any[]}|null>(null),[pending,setPending]=useState<any[]>([]),[previewing,setPreviewing]=useState<Node|null>(null),[loaded,setLoaded]=useState(false),[sharing,setSharing]=useState<Node|null>(null)
+  const cloud=useCloud(),store=useAppStore(),{modal,message}=App.useApp(),[nodes,setNodes]=useState<Node[]>([]),[parent,setParent]=useState<string|null>(null),[search,setSearch]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState<any[]>([]),[previewing,setPreviewing]=useState<Node|null>(null),[loaded,setLoaded]=useState(false),[sharing,setSharing]=useState<Node|null>(null)
   const {语言}=useSettings(),en=语言==='en-US',t=(zh:string,english:string)=>en?english:zh
   const collaborationFiles=useCollaborationFiles(cloud.state.account?.id||'')
   const [selected,setSelected]=useState<string[]>([]),[sort,setSort]=useState('updated'),[showShares,setShowShares]=useState(false)
@@ -44,7 +44,7 @@ export default function CloudFilesPage({trash=false}:{trash?:boolean}){
     else {setError('');await Promise.resolve(cloud.refresh?.()).catch(()=>{})}
     if(key===context.current&&version===loadVersion.current)setLoaded(true)
   }
-  useEffect(()=>{setNodes([]);setPending([]);setVersions(null);setParent(null);setShowShares(false);setLoaded(false);setPreviewing(null);if(cloud.state.account?.enabled&&cloud.state.unlocked)void load()},[cloud.state.account?.id,cloud.state.account?.enabled,cloud.state.unlocked,trash])
+  useEffect(()=>{setNodes([]);setPending([]);setParent(null);setShowShares(false);setLoaded(false);setPreviewing(null);if(cloud.state.account?.enabled&&cloud.state.unlocked)void load()},[cloud.state.account?.id,cloud.state.account?.enabled,cloud.state.unlocked,trash])
   useEffect(()=>{setSelected([])},[parent,search,trash,cloud.state.account?.id])
   useEffect(()=>{setSelected(previous=>previous.filter(id=>nodes.some(node=>node.id===id&&Boolean(node.deleted)===trash)))},[nodes,trash])
   useEffect(()=>{
@@ -64,11 +64,11 @@ export default function CloudFilesPage({trash=false}:{trash?:boolean}){
         finally{submitting=false;setBusy(false);dialog.update({okButtonProps:{loading:false},cancelButtonProps:{disabled:false}})}})()
     }})
   }
-  const download=(node:Node,open=false,version?:string)=>run(async()=>{
-    const binding=version?null:await cloudCall<SharedFileBinding|null>('realtimeNodeBinding',{id:node.id})
+  const download=(node:Node,open=false)=>run(async()=>{
+    const binding=await cloudCall<SharedFileBinding|null>('realtimeNodeBinding',{id:node.id})
     if(binding){const get=()=>cloudCall('realtimeDownload',{id:node.id});if(open)await collaborationFiles.open(get,binding);else{await collaborationFiles.download(get,binding);message.success('最新协作文件已下载')}return}
-    if(open&&diagramFileType(node.meta.filename||node.meta.name)){await collaborationFiles.open(()=>cloudCall('rawDownload',{id:node.id,version}));return}
-    const r=await cloudCall('download',{id:node.id,version});if(open&&r.path){const opened=await 通过路径打开文件(r.path,message,modal,(type,content,path,warnings,page,fingerprint)=>store.createDoc(type,content,{路径:path,警告:warnings,页面设置:page,文件指纹:fingerprint}));if(opened)store.refreshRecents()}else if(!r.cancelled)message.success('文件已下载')
+    if(open&&diagramFileType(node.meta.filename||node.meta.name)){await collaborationFiles.open(()=>cloudCall('rawDownload',{id:node.id}));return}
+    const r=await cloudCall('download',{id:node.id});if(open&&r.path){const opened=await 通过路径打开文件(r.path,message,modal,(type,content,path,warnings,page,fingerprint)=>store.createDoc(type,content,{路径:path,警告:warnings,页面设置:page,文件指纹:fingerprint}));if(opened)store.refreshRecents()}else if(!r.cancelled)message.success('文件已下载')
   })
   const copy=(node:Node)=>run(async()=>{
     const binding=await cloudCall<SharedFileBinding|null>('realtimeNodeBinding',{id:node.id})
@@ -84,7 +84,7 @@ export default function CloudFilesPage({trash=false}:{trash?:boolean}){
   const isDescendant=(id:string,ancestor:string)=>{const seen=new Set<string>();let current:string|null=id;while(current&&!seen.has(current)){if(current===ancestor)return true;seen.add(current);current=nodes.find(n=>n.id===current)?.parent||null}return false}
   const moveDialog=(ids:string[])=>{let target=parent||'root';modal.confirm({title:t(`移动 ${ids.length} 项到文件夹`,`Move ${ids.length} item${ids.length>1?'s':''} to folder`),centered:true,content:<Select aria-label={t('目标文件夹','Destination folder')} style={{width:'100%'}} defaultValue={target} onChange={v=>target=v} options={[{value:'root',label:t('全部文件','All files')},...nodes.filter(n=>isFolder(n)&&!n.deleted&&!ids.some(id=>isDescendant(n.id,id))).map(n=>({value:n.id,label:n.meta.name}))]}/>,onOk:()=>{const reason=投放检查(target==='root'?根目录:target,ids,nodes,t);if(reason){message.warning(reason);return}return moveMany(ids.filter(id=>(nodes.find(n=>n.id===id)?.parent??null)!==(target==='root'?null:target)),target==='root'?null:target)}})}
   const move=(node:Node)=>{let target:string|null=node.parent;modal.confirm({title:t('移动到文件夹','Move to folder'),centered:true,content:<Select aria-label={t('目标文件夹','Destination folder')} style={{width:'100%'}} defaultValue={node.parent||'root'} onChange={v=>target=v==='root'?null:v} options={[{value:'root',label:t('全部文件','All files')},...nodes.filter(n=>isFolder(n)&&!n.deleted&&!isDescendant(n.id,node.id)).map(n=>({value:n.id,label:n.meta.name}))]}/>,onOk:()=>run(()=>cloudCall('update',{id:node.id,changes:{parent:target}}))})}
-  const remove=(items:Node[],destroy=false)=>modal.confirm({title:destroy?t('彻底删除所选文件？','Permanently delete selected files?'):t('移入回收站？','Move to recycle bin?'),centered:true,content:destroy?t('删除后不能恢复，文件夹内的子项与历史版本也会删除。','Folders, their contents, and version history cannot be recovered.'):t('文件夹内的子项也将移入回收站，可在 30 天内恢复。','Folders and their contents can be restored from the recycle bin for 30 days.'),okButtonProps:{danger:true},onOk:()=>run(async()=>{const roots=items.filter(node=>!items.some(ancestor=>ancestor.id!==node.id&&isDescendant(node.id,ancestor.id)));for(const node of roots)await cloudCall('remove',{id:node.id,...(destroy?{destroy:true}:{})});setSelected([])})})
+  const remove=(items:Node[],destroy=false)=>modal.confirm({title:destroy?t('彻底删除所选文件？','Permanently delete selected files?'):t('移入回收站？','Move to recycle bin?'),centered:true,content:destroy?t('删除后不能恢复，文件夹内的子项与旧内容也会删除。','Folders, their contents, and previous content cannot be recovered.'):t('文件夹内的子项也将移入回收站，可在 30 天内恢复。','Folders and their contents can be restored from the recycle bin for 30 days.'),okButtonProps:{danger:true},onOk:()=>run(async()=>{const roots=items.filter(node=>!items.some(ancestor=>ancestor.id!==node.id&&isDescendant(node.id,ancestor.id)));for(const node of roots)await cloudCall('remove',{id:node.id,...(destroy?{destroy:true}:{})});setSelected([])})})
   const actions=(node:Node):MenuProps['items']=>trash?[
     {key:'restore',label:t('恢复','Restore'),onClick:()=>void run(()=>cloudCall('restore',{id:node.id}))},
     {key:'destroy',label:t('彻底删除','Delete permanently'),danger:true,onClick:()=>remove([node],true)}
@@ -93,7 +93,6 @@ export default function CloudFilesPage({trash=false}:{trash?:boolean}){
     ...(!isFolder(node)?[
       {key:'preview',label:t('预览','Preview'),onClick:()=>setPreviewing(node)},
       {key:'download',label:t('下载','Download'),onClick:()=>void download(node)},
-      {key:'versions',label:t('历史版本','Version history'),onClick:()=>void run(async()=>setVersions({node,items:(await cloudCall('versions',{id:node.id})).items}))},
       {key:'copy',label:t('复制','Copy'),onClick:()=>void copy(node)},
       // 分享链接与「文档共享」是两条独立通道：接收人无需注册，浏览器直接下载。
       {key:'shareLink',label:t('生成分享链接','Create share link'),onClick:()=>setSharing(node)}
@@ -112,23 +111,11 @@ export default function CloudFilesPage({trash=false}:{trash?:boolean}){
     <nav className="seal-drive-path" aria-label={t('文件夹路径','Folder path')}><Button type="text" disabled={!parent||Boolean(search)} aria-label={t('上级目录','Parent folder')} icon={<Icon name="arrow-left" size={16}/>} onClick={()=>setParent(nodes.find(n=>n.id===parent)?.parent||null)}/><button {...(!trash?{'data-drop-target':根目录}:{})} className={drag.拖动目标===根目录?(drag.拖动原因?'is-drop-invalid':'is-drop-target'):undefined} onClick={()=>{setParent(null);setSearch('')}}>{trash?t('回收站','Recycle bin'):t('全部文件','All files')}</button>{search?<><span>/</span><strong>{t('搜索结果','Search results')}</strong></>:ancestors.map(n=><span className="seal-drive-crumb" key={n.id}><span>/</span><button translate="no" data-drop-target={n.id} className={drag.拖动目标===n.id?(drag.拖动原因?'is-drop-invalid':'is-drop-target'):undefined} onClick={()=>setParent(n.id)}>{n.meta.name}</button></span>)}</nav>
     {selected.length?<div className="seal-drive-selection"><span>{t(`已选择 ${selected.length} 项`,`${selected.length} selected`)}</span>{trash?<Button disabled={busy} onClick={()=>void run(async()=>{for(const n of selection)await cloudCall('restore',{id:n.id});setSelected([])})}>{t('恢复','Restore')}</Button>:<Button disabled={busy||!selection.length||selection.some(isFolder)} onClick={()=>void run(async()=>{for(const n of selection)await cloudCall('download',{id:n.id})})}>{t('下载','Download')}</Button>}{!trash?<Button disabled={busy||!selection.length} onClick={()=>moveDialog(selection.map(n=>n.id))}>{t('移动到…','Move to…')}</Button>:null}<Button danger disabled={busy} onClick={()=>remove(selection,trash)}>{trash?t('彻底删除','Delete permanently'):t('删除','Delete')}</Button><Button type="text" onClick={()=>setSelected([])}>{t('取消选择','Clear selection')}</Button></div>:null}
     {error?<p className="seal-cloud-error">{error}</p>:null}
-    {pending.length?<div className="seal-cloud-card seal-cloud-pending"><h2>{t('待同步文件（已在本机加密保留）','Files waiting to sync (encrypted on this device)')}</h2><Button loading={busy} onClick={()=>void run(()=>cloudCall('flush'))}>{t('重试同步','Retry sync')}</Button>{pending.map(p=><p key={p.id}><span className="seal-cloud-pending__name" translate="no">{p.name}</span> · {p.status} <Button onClick={()=>void run(()=>cloudCall('exportPending',{id:p.id}))}>{t('导出本机副本','Export local copy')}</Button>{p.status==='版本冲突'?<Button onClick={()=>void run(()=>cloudCall('keepConflict',{id:p.id}))}>{t('保留为冲突副本','Keep as conflict copy')}</Button>:null}<Button danger onClick={()=>modal.confirm({title:t('清除这条待同步记录？','Clear this pending sync record?'),content:t('此操作会删除本机加密待同步副本。请先导出需要的内容；已保存的云端版本与原本地文件不受影响。','This removes the encrypted pending copy on this device. Export anything needed first. The saved cloud version and original local file are not affected.'),onOk:()=>run(()=>cloudCall('discardPending',{id:p.id}))})}>{t('清除记录','Clear record')}</Button></p>)}</div>:null}
+    {pending.length?<div className="seal-cloud-card seal-cloud-pending"><h2>{t('待同步文件（已在本机加密保留）','Files waiting to sync (encrypted on this device)')}</h2><Button loading={busy} onClick={()=>void run(()=>cloudCall('flush'))}>{t('重试同步','Retry sync')}</Button>{pending.map(p=><p key={p.id}><span className="seal-cloud-pending__name" translate="no">{p.name}</span> · {p.status} <Button onClick={()=>void run(()=>cloudCall('exportPending',{id:p.id}))}>{t('导出本机副本','Export local copy')}</Button>{p.status==='文件冲突'?<Button onClick={()=>void run(()=>cloudCall('keepConflict',{id:p.id}))}>{t('保留为冲突副本','Keep as conflict copy')}</Button>:null}<Button danger onClick={()=>modal.confirm({title:t('清除这条待同步记录？','Clear this pending sync record?'),content:t('此操作会删除本机加密待同步副本。请先导出需要的内容；已保存的云端版本与原本地文件不受影响。','This removes the encrypted pending copy on this device. Export anything needed first. The saved cloud version and original local file are not affected.'),onOk:()=>run(()=>cloudCall('discardPending',{id:p.id}))})}>{t('清除记录','Clear record')}</Button></p>)}</div>:null}
     {!loaded&&!error?<LoadingState 文字={t('正在读取云空间文件…','Loading cloud files…')}/>:<CloudFileBrowser nodes={shown} selected={selected} onSelect={setSelected} busy={busy} onOpen={node=>trash?setSelected([node.id]):isFolder(node)?setParent(node.id):默认打开方式(node.meta.filename||node.meta.name)==='preview'?setPreviewing(node):void download(node,true)} actions={actions} drag={trash?undefined:drag} sizes={sizes} dropFolder={trash||search?undefined:parent??根目录} dropFolderName={parent?nodes.find(n=>n.id===parent)?.meta.name:t('全部文件','All files')}/>}
     {drag.浮层}
     {sharing?<ShareLinkDialog 文件={{id:sharing.id,name:sharing.meta.name}} onClose={()=>setSharing(null)}/>:null}
     {previewing?<CloudPreview 节点={{id:previewing.id,name:previewing.meta.filename||previewing.meta.name}} 大小={typeof previewing.meta.size==='number'?previewing.meta.size:undefined} 引擎={当前预览引擎} onClose={()=>setPreviewing(null)} on下载={()=>void download(previewing)} on用编辑器打开={()=>{const node=previewing;setPreviewing(null);void download(node,true)}}/>:null}
-    <Modal open={Boolean(versions)} centered title={t('历史版本','Version history')} footer={null} onCancel={()=>setVersions(null)}>
-      {versions?.items.map(v=><p key={v.id}>
-        {t('版本','Version')} {v.version} · {new Date(v.created).toLocaleString(en?'en-US':'zh-CN')} · {(v.bytes/1000).toFixed(1)} KB
-        <Button onClick={()=>void download(versions.node,false,v.id)}>{t('下载此版本','Download this version')}</Button>
-        {v.version!==versions.node.version?<Button danger onClick={()=>modal.confirm({
-          title:t('永久删除此历史版本？','Permanently delete this version?'),content:t('删除后释放相应云空间，无法恢复。','Deleting it releases cloud storage and cannot be undone.'),
-          onOk:()=>run(async()=>{
-            await cloudCall('removeVersion',{id:v.id})
-            setVersions({...versions,items:(await cloudCall('versions',{id:versions.node.id})).items})
-          })
-        })}>{t('删除旧版本','Delete old version')}</Button>:<Tag>{t('当前版本','Current version')}</Tag>}
-      </p>)}
-    </Modal>
+
   </section>
 }

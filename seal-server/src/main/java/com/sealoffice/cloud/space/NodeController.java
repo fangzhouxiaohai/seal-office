@@ -133,6 +133,19 @@ public class NodeController {
         return NodeService.nodeRow(nodeService.nodeFor(id, SessionContext.user().id(), false));
     }
 
+    /** 当前内容下载接口；历史版本已下线，旧对象仅作为迁移兼容读取。 */
+    @GetMapping("/v1/nodes/{id}/content")
+    public void content(@PathVariable String id, jakarta.servlet.http.HttpServletResponse response) {
+        validPathId(id);
+        String userId = SessionContext.user().id();
+        nodeService.nodeFor(id, userId, false);
+        String blob = jdbc.query("SELECT COALESCE(current_blob, (SELECT `blob` FROM versions WHERE node_id = n.id AND user_id = ? ORDER BY `version` DESC LIMIT 1)) FROM nodes n WHERE n.id = ? AND n.user_id = ?",
+                rs -> rs.next() ? rs.getString(1) : null, userId, id, userId);
+        if (blob == null) throw ApiException.of(404, "云文件尚未保存内容");
+        response.setContentType("application/octet-stream");
+        storage.streamObject(blob, response);
+    }
+
     /** 重命名/移动：回收站禁改、父级与循环校验、配额重算 */
     @PatchMapping("/v1/nodes/{id}")
     public Map<String, Object> update(@PathVariable String id,
@@ -303,18 +316,7 @@ public class NodeController {
         validPathId(id);
         String userId = SessionContext.user().id();
         nodeService.nodeFor(id, userId, true);
-        List<Map<String, Object>> items = jdbc.query(
-                "SELECT id, `version`, bytes, created FROM versions "
-                        + "WHERE node_id = ? AND user_id = ? ORDER BY `version` DESC",
-                (rs, rowNum) -> {
-                    Map<String, Object> item = new LinkedHashMap<String, Object>();
-                    item.put("id", rs.getString("id"));
-                    item.put("version", rs.getLong("version"));
-                    item.put("bytes", rs.getLong("bytes"));
-                    item.put("created", rs.getLong("created"));
-                    return item;
-                }, id, userId);
-        return Map.of("items", items);
+        return Map.of("items", List.of());
     }
 
     /** 路径标识须与 Node 路由正则一致，否则 404「接口不存在」 */

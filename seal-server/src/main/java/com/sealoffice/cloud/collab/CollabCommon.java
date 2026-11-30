@@ -459,7 +459,7 @@ public class CollabCommon {
                 version.setBytes((long) raw.length);
                 version.setCreated(clock.now());
                 versionMapper.insert(version);
-                jdbc.update("UPDATE nodes SET version = ?, updated = ? WHERE id = ?", next, clock.now(), node.getId());
+                jdbc.update("UPDATE nodes SET version = ?, revision = ?, current_blob = ?, current_bytes = ?, content_created = ?, updated = ? WHERE id = ?", next, next, blobId, raw.length, clock.now(), clock.now(), node.getId());
                 audit.record(actor, "share-save", node.getId());
                 trimmedBlobs.addAll(retention.trim(node.getId(), next));
             });
@@ -494,7 +494,7 @@ public class CollabCommon {
                 version.setCreated(clock.now());
                 version.setActorId(actor);
                 teamVersionMapper.insert(version);
-                teamNodeMapper.updateVersion(node.getId(), next, clock.now());
+                jdbc.update("UPDATE team_nodes SET version = ?, revision = ?, current_blob = ?, current_bytes = ?, content_created = ?, updated = ? WHERE id = ?", next, next, blobId, raw.length, clock.now(), clock.now(), node.getId());
                 audit.record(actor, "team-save", node.getId());
                 trimmedBlobs.addAll(retention.trimTeam(teamId, node.getId(), next));
             });
