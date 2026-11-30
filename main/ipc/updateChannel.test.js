@@ -6,7 +6,8 @@ const { createHash } = require('node:crypto')
 describe('桌面更新 IPC', () => {
   it.each([
     ['windows', '.exe'],
-    ['macos', '.dmg'],
+    ['macos-arm64', '.dmg'],
+    ['macos-intel', '.dmg'],
   ])('%s 更新入口通过真实暂存服务校验并恢复下载', async (平台, 扩展名) => {
     const 目录 = fs.mkdtempSync(path.join(os.tmpdir(), 'seal-update-ipc-'))
     const 内容 = Buffer.from('海豹办公测试安装包')

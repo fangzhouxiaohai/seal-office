@@ -16,8 +16,8 @@ function 环境(平台 = 'linux') {
   return { 目录, 检查, 请求, 打开安装包, 更新, 创建, 清理: () => fs.rmSync(目录, { recursive: true, force: true }) }
 }
 describe('桌面更新暂存', () => {
-  it('苹果系统只打开已校验并持久暂存的磁盘映像', async () => {
-    const e = 环境('macos'); try {
+  it.each(['macos-arm64', 'macos-intel'])('苹果系统 %s 只打开已校验并持久暂存的磁盘映像', async 平台 => {
+    const e = 环境(平台); try {
       const 信息 = { ...发布, url: 'https://example.com/a.dmg' }
       e.检查.mockResolvedValue(信息)
       await e.创建().下载(信息)

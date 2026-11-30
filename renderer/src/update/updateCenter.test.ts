@@ -71,7 +71,7 @@ describe('鸿蒙应用市场更新', () => {
 describe('暂存下载路径', () => {
   it('Linux、鸿蒙、商店版与 Web 不走应用内下载', () => {
     for (const 平台 of ['linux', 'harmony', 'windows-store', 'web', 'unsupported'] as const) expect(使用暂存下载(平台)).toBe(false)
-    for (const 平台 of ['windows', 'macos-arm64', 'android'] as const) expect(使用暂存下载(平台)).toBe(true)
+    for (const 平台 of ['windows', 'macos-arm64', 'macos-intel', 'android'] as const) expect(使用暂存下载(平台)).toBe(true)
   })
 })
 

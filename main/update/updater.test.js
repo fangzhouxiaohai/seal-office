@@ -27,7 +27,8 @@ describe('更新服务', () => {
     expect(判定更新平台({ platform: 'win32', windowsStore: true, env: {} })).toBe('windows-store')
     expect(判定更新平台({ platform: 'win32', windowsStore: false, env: { PORTABLE_EXECUTABLE_DIR: 'D:\\a' } })).toBe('unsupported')
     expect(判定更新平台({ platform: 'linux', windowsStore: false, env: {} })).toBe('linux')
-    expect(判定更新平台({ platform: 'darwin', windowsStore: false, env: {} })).toBe('macos')
+    expect(判定更新平台({ platform: 'darwin', arch: 'arm64', windowsStore: false, env: {} })).toBe('macos-arm64')
+    expect(判定更新平台({ platform: 'darwin', arch: 'x64', windowsStore: false, env: {} })).toBe('macos-intel')
   })
 
   it('查询使用云服务地址、当前平台与版本，并只保留必要字段', async () => {
@@ -92,20 +93,23 @@ describe('更新服务', () => {
     } finally { 环境.清理() }
   })
 
-  it('macOS 查询独立平台并打开 DMG 下载地址，保持当前应用运行', async () => {
-    const 环境 = 准备({ 平台: 'macos' })
+  it.each([
+    ['macos-arm64', 'https://seal.xingmasoft.com/seal-office-2.7.1-macos-arm64.dmg'],
+    ['macos-intel', 'https://seal.xingmasoft.com/seal-office-2.7.1-macos-intel.dmg'],
+  ])('macOS %s 查询对应芯片的独立平台并打开 DMG 下载地址，保持当前应用运行', async (平台, 地址) => {
+    const 环境 = 准备({ 平台 })
     try {
       await 环境.服务.检查()
-      expect(环境.请求.mock.calls[0][0]).toContain('platform=macos')
-      expect(await 环境.服务.安装({ ...新版, url: 'https://seal.xingmasoft.com/seal-office-2.7.1-macos.dmg' })).toEqual({ 已打开下载: true })
-      expect(环境.打开外部).toHaveBeenCalledWith('https://seal.xingmasoft.com/seal-office-2.7.1-macos.dmg')
+      expect(环境.请求.mock.calls[0][0]).toContain(`platform=${平台}`)
+      expect(await 环境.服务.安装({ ...新版, url: 地址 })).toEqual({ 已打开下载: true })
+      expect(环境.打开外部).toHaveBeenCalledWith(地址)
       expect(环境.启动安装程序).not.toHaveBeenCalled()
       expect(环境.退出).not.toHaveBeenCalled()
     } finally { 环境.清理() }
   })
 
-  it('macOS 拒绝其他平台、明文或带凭据的安装包地址', async () => {
-    const 环境 = 准备({ 平台: 'macos' })
+  it.each(['macos-arm64', 'macos-intel'])('macOS %s 拒绝其他平台、明文或带凭据的安装包地址', async 平台 => {
+    const 环境 = 准备({ 平台 })
     try {
       for (const url of [新版.url, 'http://example.com/app.dmg', 'https://admin:password@example.com/app.dmg', 'file:///tmp/app.dmg']) {
         await expect(环境.服务.安装({ ...新版, url })).rejects.toThrow('macOS 更新地址必须指向 DMG 安装包')

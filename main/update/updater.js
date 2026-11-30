@@ -7,10 +7,10 @@ const { createHash, randomUUID } = require('crypto')
 const 必要字段 = ['hasUpdate', 'version', 'mandatory', 'notes', 'url', 'sha256', 'bytes', 'publishedAt']
 const 安装包上限 = 1024 * 1024 * 1024
 
-/** 根据运行环境判定更新平台：商店版走微软商店，Ubuntu 与 macOS 领取各自安装包，便携版不自动安装。 */
-function 判定更新平台({ platform = process.platform, windowsStore = Boolean(process.windowsStore), env = process.env } = {}) {
+/** 根据运行环境判定更新平台：商店版走微软商店，Ubuntu 与 macOS 按芯片领取各自安装包，便携版不自动安装。 */
+function 判定更新平台({ platform = process.platform, arch = process.arch, windowsStore = Boolean(process.windowsStore), env = process.env } = {}) {
   if (platform === 'linux') return 'linux'
-  if (platform === 'darwin') return process.arch === 'arm64' ? 'macos-arm64' : 'macos-intel'
+  if (platform === 'darwin') return arch === 'arm64' ? 'macos-arm64' : 'macos-intel'
   if (platform !== 'win32') return 'unsupported'
   if (windowsStore) return 'windows-store'
   if (env.PORTABLE_EXECUTABLE_DIR) return 'unsupported'
