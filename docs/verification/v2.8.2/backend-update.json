@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "version": "2.8.2",
+  "checks": [
+    {
+      "platform": "windows",
+      "filename": "seal-office-setup-2.8.2.exe",
+      "bytes": 572286557,
+      "sha256": "a8dc9d6c8c55fea80644fc1baf6dd079c06561fe9e6ee030b08d0b7b6f5e5cca",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/d88321bc-daae-43a7-a7d4-bed987bd49b8/seal-office-setup-2.8.2.exe",
+      "oldVersion": "2.8.1",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.2",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.2\n\n- 云空间去掉“历史版本”：文件菜单的历史版本入口、文件列表的“版本”列、版本弹窗与按版本下载全部移除，每个云文件只保留当前内容；彻底删除文件时同时清理旧内容。\n- 服务端为个人云文件与团队文件增加当前内容字段（current_blob、current_bytes、content_created），并新增内容迁移任务，把存量最新内容落到当前内容字段，为后续删除版本表做准备。\n- macOS 客户端按芯片查询更新：Apple 芯片查询 macos-arm64，Intel 芯片查询 macos-intel，两个平台分别下载对应 DMG，不再依赖通用安装包。\n- 云空间配额、注销账号与清空停用说明改为“文件、旧内容、回收站和公开副本计入用量”，英文界面同步修正，不再出现“历史版本”表述。\n- 更新暂存与桌面更新通道按两个芯片平台校验安装包地址，主进程与渲染层测试改为按芯片覆盖 arm64 与 intel 两条链路。\n- 依赖锁文件更新。\n\n已知限制：\n\n- 服务端 versions、team_versions 表与历史版本接口仍在，本轮完成客户端入口移除、当前内容落库与迁移，表结构收尾属于后续阶段。\n- macOS 安装包由隔离构建流程产出并采用临时签名，未做 Apple 开发者签名与公证，首次打开可能需要在系统设置中允许。\n- 部分旧格式转换与原生 PDF 导出仍依赖系统已有的 LibreOffice。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/d88321bc-daae-43a7-a7d4-bed987bd49b8/seal-office-setup-2.8.2.exe",
+        "sha256": "a8dc9d6c8c55fea80644fc1baf6dd079c06561fe9e6ee030b08d0b7b6f5e5cca",
+        "bytes": 572286557,
+        "publishedAt": 1796110250768
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "linux",
+      "filename": "seal-office-2.8.2-amd64.deb",
+      "bytes": 154864744,
+      "sha256": "7cecf7c32fe2feb4501bb09ab27d09c93b0602190829fb981a85418a8b8434d6",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/3c2a0ab9-4208-4bfd-ba8f-e9b42dca85dd/seal-office-2.8.2-amd64.deb",
+      "oldVersion": "2.8.1",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.2",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.2\n\n- 云空间去掉“历史版本”：文件菜单的历史版本入口、文件列表的“版本”列、版本弹窗与按版本下载全部移除，每个云文件只保留当前内容；彻底删除文件时同时清理旧内容。\n- 服务端为个人云文件与团队文件增加当前内容字段（current_blob、current_bytes、content_created），并新增内容迁移任务，把存量最新内容落到当前内容字段，为后续删除版本表做准备。\n- macOS 客户端按芯片查询更新：Apple 芯片查询 macos-arm64，Intel 芯片查询 macos-intel，两个平台分别下载对应 DMG，不再依赖通用安装包。\n- 云空间配额、注销账号与清空停用说明改为“文件、旧内容、回收站和公开副本计入用量”，英文界面同步修正，不再出现“历史版本”表述。\n- 更新暂存与桌面更新通道按两个芯片平台校验安装包地址，主进程与渲染层测试改为按芯片覆盖 arm64 与 intel 两条链路。\n- 依赖锁文件更新。\n\n已知限制：\n\n- 服务端 versions、team_versions 表与历史版本接口仍在，本轮完成客户端入口移除、当前内容落库与迁移，表结构收尾属于后续阶段。\n- macOS 安装包由隔离构建流程产出并采用临时签名，未做 Apple 开发者签名与公证，首次打开可能需要在系统设置中允许。\n- 部分旧格式转换与原生 PDF 导出仍依赖系统已有的 LibreOffice。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/3c2a0ab9-4208-4bfd-ba8f-e9b42dca85dd/seal-office-2.8.2-amd64.deb",
+        "sha256": "7cecf7c32fe2feb4501bb09ab27d09c93b0602190829fb981a85418a8b8434d6",
+        "bytes": 154864744,
+        "publishedAt": 1796110250779
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-arm64",
+      "filename": "seal-office-2.8.2-macos-arm64.dmg",
+      "bytes": 231643739,
+      "sha256": "70bde0ea562bd3097de1eddcec24e080ccb562c39b56d3554078933d408e2eb4",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/ae30bc2f-e694-452a-ba56-df8282268b93/seal-office-2.8.2-macos-arm64.dmg",
+      "oldVersion": "2.8.1",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.2",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.2\n\n- 云空间去掉“历史版本”：文件菜单的历史版本入口、文件列表的“版本”列、版本弹窗与按版本下载全部移除，每个云文件只保留当前内容；彻底删除文件时同时清理旧内容。\n- 服务端为个人云文件与团队文件增加当前内容字段（current_blob、current_bytes、content_created），并新增内容迁移任务，把存量最新内容落到当前内容字段，为后续删除版本表做准备。\n- macOS 客户端按芯片查询更新：Apple 芯片查询 macos-arm64，Intel 芯片查询 macos-intel，两个平台分别下载对应 DMG，不再依赖通用安装包。\n- 云空间配额、注销账号与清空停用说明改为“文件、旧内容、回收站和公开副本计入用量”，英文界面同步修正，不再出现“历史版本”表述。\n- 更新暂存与桌面更新通道按两个芯片平台校验安装包地址，主进程与渲染层测试改为按芯片覆盖 arm64 与 intel 两条链路。\n- 依赖锁文件更新。\n\n已知限制：\n\n- 服务端 versions、team_versions 表与历史版本接口仍在，本轮完成客户端入口移除、当前内容落库与迁移，表结构收尾属于后续阶段。\n- macOS 安装包由隔离构建流程产出并采用临时签名，未做 Apple 开发者签名与公证，首次打开可能需要在系统设置中允许。\n- 部分旧格式转换与原生 PDF 导出仍依赖系统已有的 LibreOffice。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/ae30bc2f-e694-452a-ba56-df8282268b93/seal-office-2.8.2-macos-arm64.dmg",
+        "sha256": "70bde0ea562bd3097de1eddcec24e080ccb562c39b56d3554078933d408e2eb4",
+        "bytes": 231643739,
+        "publishedAt": 1796110250783
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-intel",
+      "filename": "seal-office-2.8.2-macos-intel.dmg",
+      "bytes": 238243524,
+      "sha256": "7d315766301357355af13fa5fbfbd0c1024075b2e44d8cad3daa9f5621531f89",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/782adfbe-863c-4320-b34d-ff3efe5f5849/seal-office-2.8.2-macos-intel.dmg",
+      "oldVersion": "2.8.1",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.2",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.2\n\n- 云空间去掉“历史版本”：文件菜单的历史版本入口、文件列表的“版本”列、版本弹窗与按版本下载全部移除，每个云文件只保留当前内容；彻底删除文件时同时清理旧内容。\n- 服务端为个人云文件与团队文件增加当前内容字段（current_blob、current_bytes、content_created），并新增内容迁移任务，把存量最新内容落到当前内容字段，为后续删除版本表做准备。\n- macOS 客户端按芯片查询更新：Apple 芯片查询 macos-arm64，Intel 芯片查询 macos-intel，两个平台分别下载对应 DMG，不再依赖通用安装包。\n- 云空间配额、注销账号与清空停用说明改为“文件、旧内容、回收站和公开副本计入用量”，英文界面同步修正，不再出现“历史版本”表述。\n- 更新暂存与桌面更新通道按两个芯片平台校验安装包地址，主进程与渲染层测试改为按芯片覆盖 arm64 与 intel 两条链路。\n- 依赖锁文件更新。\n\n已知限制：\n\n- 服务端 versions、team_versions 表与历史版本接口仍在，本轮完成客户端入口移除、当前内容落库与迁移，表结构收尾属于后续阶段。\n- macOS 安装包由隔离构建流程产出并采用临时签名，未做 Apple 开发者签名与公证，首次打开可能需要在系统设置中允许。\n- 部分旧格式转换与原生 PDF 导出仍依赖系统已有的 LibreOffice。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/782adfbe-863c-4320-b34d-ff3efe5f5849/seal-office-2.8.2-macos-intel.dmg",
+        "sha256": "7d315766301357355af13fa5fbfbd0c1024075b2e44d8cad3daa9f5621531f89",
+        "bytes": 238243524,
+        "publishedAt": 1796110250786
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "android",
+      "filename": "seal-office-2.8.2-android.apk",
+      "bytes": 56477913,
+      "sha256": "8be3908fcc0b320e1af0e029ae71087991b41a22736bfc71d7e0328920b92b77",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/6be2ed5d-01b6-4132-8984-ecea65e80825/seal-office-2.8.2-android.apk",
+      "oldVersion": "2.8.1",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.2",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.2\n\n- 云空间去掉“历史版本”：文件菜单的历史版本入口、文件列表的“版本”列、版本弹窗与按版本下载全部移除，每个云文件只保留当前内容；彻底删除文件时同时清理旧内容。\n- 服务端为个人云文件与团队文件增加当前内容字段（current_blob、current_bytes、content_created），并新增内容迁移任务，把存量最新内容落到当前内容字段，为后续删除版本表做准备。\n- macOS 客户端按芯片查询更新：Apple 芯片查询 macos-arm64，Intel 芯片查询 macos-intel，两个平台分别下载对应 DMG，不再依赖通用安装包。\n- 云空间配额、注销账号与清空停用说明改为“文件、旧内容、回收站和公开副本计入用量”，英文界面同步修正，不再出现“历史版本”表述。\n- 更新暂存与桌面更新通道按两个芯片平台校验安装包地址，主进程与渲染层测试改为按芯片覆盖 arm64 与 intel 两条链路。\n- 依赖锁文件更新。\n\n已知限制：\n\n- 服务端 versions、team_versions 表与历史版本接口仍在，本轮完成客户端入口移除、当前内容落库与迁移，表结构收尾属于后续阶段。\n- macOS 安装包由隔离构建流程产出并采用临时签名，未做 Apple 开发者签名与公证，首次打开可能需要在系统设置中允许。\n- 部分旧格式转换与原生 PDF 导出仍依赖系统已有的 LibreOffice。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/6be2ed5d-01b6-4132-8984-ecea65e80825/seal-office-2.8.2-android.apk",
+        "sha256": "8be3908fcc0b320e1af0e029ae71087991b41a22736bfc71d7e0328920b92b77",
+        "bytes": 56477913,
+        "publishedAt": 1796110250788
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "harmony",
+      "filename": "seal-office-2.8.2-harmony.hap",
+      "bytes": 74922291,
+      "sha256": "90880db9ec7246f50e5ae939186c62a92c5d9ea6b64b7835569cb714d33519b8",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/cd726b3c-3a0d-4958-9fab-2dd4b5b49770/seal-office-2.8.2-harmony.hap",
+      "oldVersion": "2.8.1",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.2",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.2\n\n- 云空间去掉“历史版本”：文件菜单的历史版本入口、文件列表的“版本”列、版本弹窗与按版本下载全部移除，每个云文件只保留当前内容；彻底删除文件时同时清理旧内容。\n- 服务端为个人云文件与团队文件增加当前内容字段（current_blob、current_bytes、content_created），并新增内容迁移任务，把存量最新内容落到当前内容字段，为后续删除版本表做准备。\n- macOS 客户端按芯片查询更新：Apple 芯片查询 macos-arm64，Intel 芯片查询 macos-intel，两个平台分别下载对应 DMG，不再依赖通用安装包。\n- 云空间配额、注销账号与清空停用说明改为“文件、旧内容、回收站和公开副本计入用量”，英文界面同步修正，不再出现“历史版本”表述。\n- 更新暂存与桌面更新通道按两个芯片平台校验安装包地址，主进程与渲染层测试改为按芯片覆盖 arm64 与 intel 两条链路。\n- 依赖锁文件更新。\n\n已知限制：\n\n- 服务端 versions、team_versions 表与历史版本接口仍在，本轮完成客户端入口移除、当前内容落库与迁移，表结构收尾属于后续阶段。\n- macOS 安装包由隔离构建流程产出并采用临时签名，未做 Apple 开发者签名与公证，首次打开可能需要在系统设置中允许。\n- 部分旧格式转换与原生 PDF 导出仍依赖系统已有的 LibreOffice。\n- Web 版可直接访问 [海豹办公 Web](https://seal.xingmasoft.com/office/)，由服务器统一更新。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/cd726b3c-3a0d-4958-9fab-2dd4b5b49770/seal-office-2.8.2-harmony.hap",
+        "sha256": "90880db9ec7246f50e5ae939186c62a92c5d9ea6b64b7835569cb714d33519b8",
+        "bytes": 74922291,
+        "publishedAt": 1796110250791
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    }
+  ]
+}

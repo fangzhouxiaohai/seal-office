@@ -1,0 +1,68 @@
+{
+  "version": "2.8.2",
+  "artifacts": [
+    {
+      "platform": "windows",
+      "file": "seal-office-setup-2.8.2.exe",
+      "bytes": 572286557,
+      "sha256": "a8dc9d6c8c55fea80644fc1baf6dd079c06561fe9e6ee030b08d0b7b6f5e5cca",
+      "published": true
+    },
+    {
+      "platform": "linux",
+      "file": "seal-office-2.8.2-amd64.deb",
+      "bytes": 154864744,
+      "sha256": "7cecf7c32fe2feb4501bb09ab27d09c93b0602190829fb981a85418a8b8434d6",
+      "published": true
+    },
+    {
+      "platform": "macos-arm64",
+      "file": "seal-office-2.8.2-macos-arm64.dmg",
+      "bytes": 231643739,
+      "sha256": "70bde0ea562bd3097de1eddcec24e080ccb562c39b56d3554078933d408e2eb4",
+      "published": true
+    },
+    {
+      "platform": "macos-intel",
+      "file": "seal-office-2.8.2-macos-intel.dmg",
+      "bytes": 238243524,
+      "sha256": "7d315766301357355af13fa5fbfbd0c1024075b2e44d8cad3daa9f5621531f89",
+      "published": true
+    },
+    {
+      "platform": "android",
+      "file": "seal-office-2.8.2-android.apk",
+      "bytes": 56477913,
+      "sha256": "8be3908fcc0b320e1af0e029ae71087991b41a22736bfc71d7e0328920b92b77",
+      "published": true
+    },
+    {
+      "platform": "harmony",
+      "file": "seal-office-2.8.2-harmony.hap",
+      "bytes": 74922291,
+      "sha256": "90880db9ec7246f50e5ae939186c62a92c5d9ea6b64b7835569cb714d33519b8",
+      "published": true
+    },
+    {
+      "platform": "windows-store",
+      "file": "seal-office-2.8.2-microsoft-store-x64.msix",
+      "bytes": 806455540,
+      "sha256": "c1d9a318042b1b2c0caf9f8b3b9835ab411eefd0f9ce3e4f0df2659bf769ed08",
+      "published": false
+    },
+    {
+      "platform": "harmony-app-pack",
+      "file": "seal-office-2.8.2-harmony.app",
+      "bytes": 45242553,
+      "sha256": "0fed1a5c7788849786610c5bfe90f85ad0f2631a3b3fad24a9532772c0864581",
+      "published": false
+    },
+    {
+      "platform": "web",
+      "file": "seal-office-2.8.2-web.zip",
+      "bytes": 35181037,
+      "sha256": "a13d4cc400ef83d62d5feb8659c07eba01a7a114c30bba0ea613bad7c715688e",
+      "published": false
+    }
+  ]
+}

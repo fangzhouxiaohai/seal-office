@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "version": "2.8.2",
+  "checks": [
+    {
+      "check": "homepage",
+      "status": 200,
+      "versionShown": true
+    },
+    {
+      "check": "entries",
+      "status": {
+        "/admin/": 200,
+        "/office/": 200,
+        "/share/": 200,
+        "/api/v1/capabilities": 200
+      }
+    }
+  ],
+  "downloads": [
+    {
+      "platform": "windows",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/d88321bc-daae-43a7-a7d4-bed987bd49b8/seal-office-setup-2.8.2.exe",
+      "status": 200,
+      "contentLength": 572286557,
+      "expectedBytes": 572286557,
+      "etag": "a8dc9d6c8c55fea80644fc1baf6dd079c06561fe9e6ee030b08d0b7b6f5e5cca",
+      "expectedSha256": "a8dc9d6c8c55fea80644fc1baf6dd079c06561fe9e6ee030b08d0b7b6f5e5cca",
+      "lengthMatches": true,
+      "etagMatches": true
+    },
+    {
+      "platform": "linux",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/3c2a0ab9-4208-4bfd-ba8f-e9b42dca85dd/seal-office-2.8.2-amd64.deb",
+      "status": 200,
+      "contentLength": 154864744,
+      "expectedBytes": 154864744,
+      "etag": "7cecf7c32fe2feb4501bb09ab27d09c93b0602190829fb981a85418a8b8434d6",
+      "expectedSha256": "7cecf7c32fe2feb4501bb09ab27d09c93b0602190829fb981a85418a8b8434d6",
+      "lengthMatches": true,
+      "etagMatches": true
+    },
+    {
+      "platform": "macos-arm64",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/ae30bc2f-e694-452a-ba56-df8282268b93/seal-office-2.8.2-macos-arm64.dmg",
+      "status": 200,
+      "contentLength": 231643739,
+      "expectedBytes": 231643739,
+      "etag": "70bde0ea562bd3097de1eddcec24e080ccb562c39b56d3554078933d408e2eb4",
+      "expectedSha256": "70bde0ea562bd3097de1eddcec24e080ccb562c39b56d3554078933d408e2eb4",
+      "lengthMatches": true,
+      "etagMatches": true
+    },
+    {
+      "platform": "macos-intel",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/782adfbe-863c-4320-b34d-ff3efe5f5849/seal-office-2.8.2-macos-intel.dmg",
+      "status": 200,
+      "contentLength": 238243524,
+      "expectedBytes": 238243524,
+      "etag": "7d315766301357355af13fa5fbfbd0c1024075b2e44d8cad3daa9f5621531f89",
+      "expectedSha256": "7d315766301357355af13fa5fbfbd0c1024075b2e44d8cad3daa9f5621531f89",
+      "lengthMatches": true,
+      "etagMatches": true
+    },
+    {
+      "platform": "android",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/6be2ed5d-01b6-4132-8984-ecea65e80825/seal-office-2.8.2-android.apk",
+      "status": 200,
+      "contentLength": 56477913,
+      "expectedBytes": 56477913,
+      "etag": "8be3908fcc0b320e1af0e029ae71087991b41a22736bfc71d7e0328920b92b77",
+      "expectedSha256": "8be3908fcc0b320e1af0e029ae71087991b41a22736bfc71d7e0328920b92b77",
+      "lengthMatches": true,
+      "etagMatches": true
+    },
+    {
+      "platform": "harmony",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/cd726b3c-3a0d-4958-9fab-2dd4b5b49770/seal-office-2.8.2-harmony.hap",
+      "status": 200,
+      "contentLength": 74922291,
+      "expectedBytes": 74922291,
+      "etag": "90880db9ec7246f50e5ae939186c62a92c5d9ea6b64b7835569cb714d33519b8",
+      "expectedSha256": "90880db9ec7246f50e5ae939186c62a92c5d9ea6b64b7835569cb714d33519b8",
+      "lengthMatches": true,
+      "etagMatches": true
+    }
+  ]
+}

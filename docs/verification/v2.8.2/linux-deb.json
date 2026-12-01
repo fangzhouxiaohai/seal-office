@@ -1,0 +1,20 @@
+{
+  "version": "2.8.2",
+  "mode": "static-deb-inspection",
+  "package": "seal-office-2.8.2-amd64.deb",
+  "checks": [
+    "Debian ar structure and version",
+    "2.8.2 amd64 control metadata and conversion dependencies",
+    "Root-owned Chromium SUID sandbox fallback and MIME cache updates are installed without disabling renderer sandboxing",
+    "Archived ELF, Chinese desktop name, and app.asar SHA-256 match the inspected unpacked build"
+  ],
+  "limitations": [
+    "No Linux installation or runtime/UI test was performed on this Windows host."
+  ],
+  "appAsarSha256": "7edae45177366d02f51898e64f77821da45c99cec338acc9f85b76b0b045bd85",
+  "executable": "opt/海豹办公/sealoffice",
+  "desktopName": "海豹办公",
+  "sha256": "482fd7f391e6d7f178507a530d2e34666b63873ccc83e41cc0a2dbd43f29c276",
+  "bytes": 154871096,
+  "passed": true
+}

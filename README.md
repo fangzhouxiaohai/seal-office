@@ -8,7 +8,7 @@
 
 主进程按文件、Office、PDF、系统和模型服务拆分 IPC；渲染层统一通过 `renderer/src/ipc/bridge.ts` 类型安全调用。
 
-当前桌面与移动客户端版本为 **2.8.1**，移动构建号为 **20801**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.1 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.1) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.1)，成品校验与限制见[2.8.1 打包与发布验收](docs/verification/v2.8.1/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
+当前桌面与移动客户端版本为 **2.8.2**，移动构建号为 **20802**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.2 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.2) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.2)，成品校验与限制见[2.8.2 打包与发布验收](docs/verification/v2.8.2/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
 
 账号、云空间、PPT 市场与知识库的范围及验收门槛见[云端与知识库升级计划](docs/下一版云端与知识库升级计划.md)。
 
@@ -20,7 +20,7 @@
 
 官网已部署在 [seal.xingmasoft.com](https://seal.xingmasoft.com/)，后台入口为 `/admin/`，在线办公入口仍为 `/office/`。官网源码位于 `website/`，采用独立构建；运行与发布验证见 [官网修改说明](功能修改说明-官网.md)。
 
-官网提供 2.8.1 版 Windows、macOS 两种芯片、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.1.md)。
+官网提供 2.8.2 版 Windows、macOS 两种芯片、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.1.md)。
 
 管理后台版本更新、官网下载入口和 GitHub/GitCode 发行页只发布 Windows 安装版、Ubuntu、macOS arm64、macOS Intel、Android、HarmonyOS 六个端。微软商店 MSIX 与 HarmonyOS App Pack 仍构建并交付对应商店，但不进入这三个渠道；Web 构建包只用于部署网页版。完整规则见 [AGENTS.md](AGENTS.md) 与[打包规范](docs/打包规范.md)。
 
@@ -35,6 +35,14 @@
 云空间文件预览与版本下载的 500 故障已于 2026-11-25 完成纯后端热修复（MySQL 保留字 `blob` 未转义），客户端无需更新，详见[修复说明](功能修改说明-云空间预览与版本下载修复.md)与[验收记录](docs/verification/v2.7.10/preview-download-fix.json)。
 
 云空间版本保留策略已于 2026-11-29 完成纯服务端调整：每个个人云文件和团队文件只保留当前版本，保存新版本时立即删除旧版本，客户端无需更新；存量旧版本已清理，详见[功能修改说明](功能修改说明-云空间只保留当前版本.md)。2.8.2 将彻底去掉云文件的“版本”功能和数据概念，删除版本表并改为节点当前内容，详见 [2.8.2 升级计划](2.8.2升级计划.md)。
+
+## 2.8.2 云文件只保留当前内容与 macOS 按芯片更新
+
+- 云空间去掉“历史版本”：文件菜单入口、列表“版本”列、版本弹窗与按版本下载全部移除，每个云文件只保留当前内容。
+- 服务端为个人与团队文件增加当前内容字段并迁移存量最新内容，历史版本列表接口固定返回空；旧版本行与对象继续按“只保留当前内容”策略清理。
+- macOS 客户端按芯片查询更新：Apple 芯片查询 `macos-arm64`、Intel 查询 `macos-intel` 并分别下载对应 DMG；服务端对旧 `macos` 查询返回 410 与官网引导，后台、官网与发行页同步提供两个平台。
+- 云空间配额、注销与清空停用说明改为“文件、旧内容、回收站和公开副本计入用量”，英文界面同步修正。
+- 各端安装包见 [GitHub 2.8.2 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.2) 与 [GitCode 2.8.2 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.2)；macOS 为临时签名、未公证，首次打开可能需要在系统设置中允许。详见[2.8.2 打包与发布验收](docs/verification/v2.8.2/README.md)与[2.8.2 更新说明](docs/release-notes/v2.8.2.md)。
 
 ## 2.8.1 云空间拖动与手机弹窗安全区
 
