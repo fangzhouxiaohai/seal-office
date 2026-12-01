@@ -36,6 +36,10 @@ public class UpdatesController {
         if (platform == null || !ReleaseService.UPDATE_PLATFORMS.contains(platform)) {
             throw ApiException.of(400, "平台无效");
         }
+        // 2.8.2 起 macOS 客户端按芯片查询 macos-arm64 / macos-intel，旧通用平台不再下发更新。
+        if ("macos".equals(platform)) {
+            throw ApiException.of(410, "macOS 更新已按芯片拆分，请到官网下载对应芯片的安装包");
+        }
         if (Versions.parseVersion(version) == null) {
             throw ApiException.of(400, "版本号无效");
         }

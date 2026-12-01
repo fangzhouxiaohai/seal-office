@@ -270,7 +270,7 @@ class NodeApiTest extends CloudApiTestSupport {
     }
 
     @Test
-    void 版本列表回收站可查且倒序() throws Exception {
+    void 历史版本列表已下线且回收站同样返回空() throws Exception {
         String token = enabled("13800000450");
         String userId = json(get("/v1/me", token)).get("id").asText();
         String file = UUID.randomUUID().toString();
@@ -279,16 +279,12 @@ class NodeApiTest extends CloudApiTestSupport {
             jdbc.update("INSERT INTO versions(id, node_id, user_id, `version`, blob, bytes, created) VALUES(?,?,?,?,?,?,?)",
                     UUID.randomUUID().toString(), file, userId, v, UUID.randomUUID().toString(), 28L, time.get() + v);
         }
-        JsonNode items = json(get("/v1/nodes/" + file + "/versions", token)).get("items");
-        assertEquals(2, items.size());
-        assertEquals(2, items.get(0).get("version").asInt());
-        assertEquals(1, items.get(1).get("version").asInt());
-        assertEquals(28, items.get(0).get("bytes").asInt());
-        assertTrue(items.get(0).get("created").asLong() > 0);
-        // 回收后仍可查（Node nodeFor 放行已删除）
+        // 2.8.2 起客户端不再展示历史版本，接口保留通道但固定返回空列表
+        assertEquals(0, json(get("/v1/nodes/" + file + "/versions", token)).get("items").size());
+        assertEquals(2L, jdbc.queryForObject("SELECT COUNT(*) FROM versions WHERE node_id = ?", Long.class, file));
+        // 回收后同样为空，不因节点已删除而报错
         delete("/v1/nodes/" + file, token);
-        assertEquals(2, json(get("/v1/nodes/" + file + "/versions", token)).get("items").size());
-        // 未保存过版本的文件为空表
+        assertEquals(0, json(get("/v1/nodes/" + file + "/versions", token)).get("items").size());
         String empty = UUID.randomUUID().toString();
         createNode(token, empty, "file", null, "encrypted");
         assertEquals(0, json(get("/v1/nodes/" + empty + "/versions", token)).get("items").size());

@@ -304,8 +304,8 @@ class UploadApiTest extends CloudApiTestSupport {
         assertFalse(Files.exists(dataDir().resolve("objects").resolve(firstBlob)));
         assertEquals(404, get("/v1/versions/" + firstBlob, token).getResponse().getStatus());
         JsonNode items = json(get("/v1/nodes/" + file + "/versions", token)).get("items");
-        assertEquals(1, items.size());
-        assertEquals(7, items.get(0).get("version").asInt());
+        // 历史版本列表已下线：接口返回空，当前内容由 nodes 的当前内容字段承载
+        assertEquals(0, items.size());
         // 再保存一次：只剩版本 8
         byte[] next = new byte[36];
         JsonNode upload = createUpload(token, file, 7, next.length);

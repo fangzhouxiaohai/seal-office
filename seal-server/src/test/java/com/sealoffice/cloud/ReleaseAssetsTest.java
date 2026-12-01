@@ -408,10 +408,9 @@ class ReleaseAssetsTest extends AdminTestSupport {
         MvcResult published = post("/v1/admin/releases/batch", Map.of("version", "2.7.2",
                 "platforms", List.of(Map.of("platform", "macos", "assetId", asset))), root, ip);
         assertEquals(200, published.getResponse().getStatus());
-        JsonNode latest = body(get("/v1/updates/latest?platform=macos&version=2.7.1", null, ip));
-        assertEquals("2.7.2", latest.get("version").asText());
-        assertEquals(bytes.length, latest.get("bytes").asInt());
-        assertEquals(sha256Hex(bytes), latest.get("sha256").asText());
+        MvcResult legacy = get("/v1/updates/latest?platform=macos&version=2.7.1", null, ip);
+        assertEquals(410, legacy.getResponse().getStatus());
+        assertEquals("macOS 更新已按芯片拆分，请到官网下载对应芯片的安装包", body(legacy).get("error").asText());
         for (String platform : List.of("windows", "windows-store", "linux", "web", "android", "harmony")) {
             assertFalse(body(get("/v1/updates/latest?platform=" + platform + "&version=2.7.1", null, ip))
                     .get("hasUpdate").asBoolean(), platform);
@@ -421,7 +420,7 @@ class ReleaseAssetsTest extends AdminTestSupport {
     }
 
     @Test
-    void macOS芯片包可单独补发与替换且仅通用包用于客户端更新() throws Exception {
+    void macOS芯片包可单独补发与替换且按芯片下发更新() throws Exception {
         String root = rootLogin();
         String version = "2.7.2";
         byte[] dmg = diskImage();
@@ -449,12 +448,16 @@ class ReleaseAssetsTest extends AdminTestSupport {
             String nextPath = downloadPath(body(updated).get("item").get("asset"));
             assertArrayEquals(replacement, get(nextPath, null, ip).getResponse().getContentAsByteArray());
             assertEquals(404, get(originalPath, null, ip).getResponse().getStatus());
-            assertEquals(400, get("/v1/updates/latest?platform=" + platform + "&version=2.7.1", null, ip)
-                    .getResponse().getStatus());
+            JsonNode chipLatest = body(get("/v1/updates/latest?platform=" + platform + "&version=2.7.1", null, ip));
+            assertEquals(version, chipLatest.get("version").asText(), platform);
+            assertTrue(chipLatest.get("hasUpdate").asBoolean(), platform);
+            assertEquals(sha256Hex(replacement), chipLatest.get("sha256").asText(), platform);
         }
 
-        String latest = body(get("/v1/updates/latest?platform=macos&version=2.7.1", null, ip)).get("url").asText();
-        assertTrue(latest.endsWith("/" + universal + "/seal-office-2.7.2-macos.dmg"));
+        MvcResult legacyLatest = get("/v1/updates/latest?platform=macos&version=2.7.1", null, ip);
+        assertEquals(410, legacyLatest.getResponse().getStatus());
+        assertEquals("macOS 更新已按芯片拆分，请到官网下载对应芯片的安装包", body(legacyLatest).get("error").asText());
+        assertTrue(universal != null);
     }
 
     @Test

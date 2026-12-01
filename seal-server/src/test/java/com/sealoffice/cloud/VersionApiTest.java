@@ -57,6 +57,12 @@ class VersionApiTest extends CloudApiTestSupport {
         return json(get("/v1/nodes/" + nodeId + "/versions", token)).get("items");
     }
 
+    /** 历史版本列表已下线，当前版本行直接从存储层读取用于校验下载与删除接口 */
+    private String currentVersionId(String nodeId) {
+        return jdbc.queryForObject(
+                "SELECT id FROM versions WHERE node_id = ? ORDER BY `version` DESC LIMIT 1", String.class, nodeId);
+    }
+
     private Path objectsDir() {
         return Path.of(System.getProperty("java.io.tmpdir"), "seal-server-test-data", "objects");
     }
@@ -69,14 +75,14 @@ class VersionApiTest extends CloudApiTestSupport {
         byte[] first = "第一版加密内容0123456789abcdef".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         byte[] second = "第二版加密内容0123456789abcdefgh".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         commitVersion(token, file, 0, first);
-        String v1 = versions(token, file).get(0).get("id").asText();
+        String v1 = currentVersionId(file);
         commitVersion(token, file, 1, second);
 
-        // 只保留当前版本：版本 1 在版本 2 写入时删除
-        JsonNode items = versions(token, file);
-        assertEquals(1, items.size());
-        String v2 = items.get(0).get("id").asText();
-        assertEquals(2, items.get(0).get("version").asInt());
+        // 只保留当前版本：版本 1 在版本 2 写入时删除，列表接口固定返回空
+        assertEquals(0, versions(token, file).size());
+        String v2 = currentVersionId(file);
+        assertEquals(1L, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM versions WHERE node_id = ? AND `version` = 2", Long.class, file));
 
         // 流式下载当前版本：octet-stream + X-Seal-Version 头 + 内容逐字节一致
         MvcResult download = get("/v1/versions/" + v2, token);
@@ -114,7 +120,7 @@ class VersionApiTest extends CloudApiTestSupport {
         assertTrue(json(removed).get("deleted").asBoolean());
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM versions WHERE id = ?", Long.class, oldBlob));
         assertFalse(Files.exists(objectsDir().resolve(oldBlob)), "删除版本必须一并删除对象文件");
-        assertEquals(1, versions(token, file).size());
+        assertEquals(0, versions(token, file).size());
 
         // 跨用户不可见
         String other = enabled("13800000601");
@@ -128,7 +134,7 @@ class VersionApiTest extends CloudApiTestSupport {
         String token = enabled("13800000610");
         String file = createFile(token);
         commitVersion(token, file, 0, "回收前版本内容0123456789abcdef".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        String v1 = versions(token, file).get(0).get("id").asText();
+        String v1 = currentVersionId(file);
         delete("/v1/nodes/" + file, token);
         MvcResult download = get("/v1/versions/" + v1, token);
         assertEquals(404, download.getResponse().getStatus());

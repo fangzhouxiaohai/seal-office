@@ -29,10 +29,9 @@ import java.util.regex.Pattern;
 public class ReleaseService {
 
     public static final List<String> UPDATE_PLATFORMS =
-            List.of("windows", "windows-store", "macos", "linux", "web", "android", "harmony");
+            List.of("windows", "windows-store", "macos", "linux", "web", "android", "harmony", "macos-arm64", "macos-intel");
     private static final Set<String> MACOS_PACKAGES = Set.of("macos", "macos-arm64", "macos-intel");
-    private static final List<String> PLATFORMS =
-            java.util.stream.Stream.concat(UPDATE_PLATFORMS.stream(), java.util.stream.Stream.of("macos-arm64", "macos-intel")).toList();
+    private static final List<String> PLATFORMS = UPDATE_PLATFORMS;
     public static final List<String> CHANNELS = List.of("stable", "beta");
 
     private static final Pattern SHA_PATTERN = Pattern.compile("^[a-f0-9]{64}$");
