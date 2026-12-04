@@ -214,7 +214,7 @@ function registerFiles() {
     const parsed = new URL(url); if (!['http:', 'https:', 'mailto:'].includes(parsed.protocol)) throw new Error('链接格式不受支持')
     const opened = window.open(url, '_blank', 'noopener,noreferrer'); void opened; return success()
   })
-  handle('app.getInfo', () => ({ 名称: '海豹办公', 英文名称: 'Seal Office', 版本: __APP_VERSION__, 作者: '饮风一笑', 邮箱: '24519660@qq.com', 说明: '永久免费开源', 开源地址: 'https://github.com/fangzhouxiaohai/seal-office', 专业服务: '专业应用开发服务' }))
+  handle('app.getInfo', () => ({ 名称: '海豹办公', 英文名称: 'Seal Office', 版本: __APP_VERSION__, 作者: '饮风一笑', 邮箱: '24519660@qq.com', 说明: '官方软件免费下载使用', 开源地址: 'https://github.com/fangzhouxiaohai/seal-office', 专业服务: '专业应用开发服务' }))
   handle('system.checkIntegrity', () => ({ 成功: true, 完整: true, 检查文件数: 0 }))
   window.addEventListener('beforeunload', (event) => { if (unsaved) { event.preventDefault(); event.returnValue = '' } })
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) platform.sender.send('system.slideshowEnded', 'web-slideshow') })

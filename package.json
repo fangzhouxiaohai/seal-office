@@ -5,7 +5,7 @@
   "homepage": "https://github.com/fangzhouxiaohai/seal-office",
   "main": "main/main.js",
   "author": "饮风一笑",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "start": "concurrently -k \"npm run dev\" \"npm run electron:dev\"",
     "dev": "vite",
@@ -116,6 +116,7 @@
       "main/**/*",
       "dist/**/*",
       "package.json",
+      "LICENSE",
       "!main/**/*.test.js",
       "!main/**/*.spec.js",
       "!main/main-test.js",
