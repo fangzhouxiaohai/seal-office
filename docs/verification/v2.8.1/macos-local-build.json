@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "version": "2.8.1",
+  "sourceCommit": "5ad9f360e82c63d571d0d062ac4a302155ffedca",
+  "buildHost": "macOS arm64",
+  "checks": [
+    {
+      "filename": "seal-office-2.8.1-macos-arm64.dmg",
+      "bytes": 228524934,
+      "sha256": "703b535a36df81cd959c51196a97929f2f011921fc776b8bd78b0ddf26584dea",
+      "hdiutilVerify": true,
+      "mountedApp": "海豹办公.app",
+      "applicationsAlias": "/Applications"
+    },
+    {
+      "filename": "seal-office-2.8.1-macos-intel.dmg",
+      "bytes": 236568901,
+      "sha256": "40f8d1bf35d188066f3f5f091fc7aebd37bae532fc7f6de57309e03851f99747",
+      "hdiutilVerify": true,
+      "mountedApp": "海豹办公.app",
+      "applicationsAlias": "/Applications"
+    }
+  ],
+  "notes": [
+    "标准 DMG 布局：海豹办公.app + /Applications 拖入别名",
+    "应用使用 build/icon.png 生成的 seal-office.icns",
+    "两个发行页已替换；后台 macOS 平台记录仍为历史附件，匿名更新接口不接受独立平台查询，未强行改写"
+  ]
+}
