@@ -146,8 +146,9 @@ async function submit() {
 .brand-panel {
   flex: 1 1 46%;
   min-width: 320px;
-  color: #fff;
-  background: var(--text-1);
+  color: var(--text-1);
+  background: var(--brand-soft);
+  border-right: 1px solid #ddd8ff;
 }
 
 .brand-inner {
@@ -184,13 +185,13 @@ async function submit() {
   line-height: 1.35;
 
   strong {
-    color: #fff;
+    color: var(--text-1);
     font-size: 16px;
     font-weight: 600;
   }
 
   span {
-    color: rgba(255, 255, 255, 0.58);
+    color: var(--text-3);
     font-size: 12px;
   }
 }
@@ -210,7 +211,7 @@ async function submit() {
   p {
     max-width: 34ch;
     margin: 0;
-    color: rgba(255, 255, 255, 0.68);
+    color: var(--text-2);
     font-size: 15px;
     line-height: 1.8;
   }
@@ -218,8 +219,8 @@ async function submit() {
 
 .brand-foot {
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.48);
+  border-top: 1px solid #d8d2ff;
+  color: var(--text-3);
   font-size: 12px;
 }
 
