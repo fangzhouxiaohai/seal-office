@@ -34,6 +34,9 @@
         </div>
 
         <div class="header-right">
+          <button type="button" class="header-icon-button" aria-label="刷新当前页" @click="reloadPage">
+            <el-icon><Refresh /></el-icon>
+          </button>
           <el-dropdown trigger="click" @command="handleCommand">
             <button type="button" class="user-info" aria-label="账号菜单">
               <el-avatar :size="28" class="avatar">{{ initials }}</el-avatar>
@@ -115,7 +118,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
-import { ArrowDown, Close, Lock, Menu as MenuIcon, SwitchButton } from '@element-plus/icons-vue'
+import { ArrowDown, Close, Lock, Menu as MenuIcon, Refresh, SwitchButton } from '@element-plus/icons-vue'
 import AppNav from '@/components/AppNav.vue'
 import ChangePasswordDialog from '@/components/ChangePasswordDialog.vue'
 import { useUserStore } from '@/stores/user'
@@ -151,6 +154,10 @@ function handleCommand(command: string) {
   } else if (command === 'logout') {
     doLogout()
   }
+}
+
+function reloadPage() {
+  window.location.reload()
 }
 
 async function doLogout() {
@@ -308,6 +315,31 @@ async function doLogout() {
   white-space: nowrap;
 }
 
+.header-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 18px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-muted);
+    color: var(--text-1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
 .user-info {
   display: flex;
   align-items: center;
@@ -461,7 +493,7 @@ async function doLogout() {
   }
 
   .mobile-header-title {
-    display: none;
+    display: block;
   }
 
   .desktop-breadcrumb {
@@ -471,7 +503,6 @@ async function doLogout() {
   .username {
     display: none;
   }
-
   .user-info {
     padding: 0 6px;
   }
@@ -483,7 +514,7 @@ async function doLogout() {
   }
 
   .mobile-header-title {
-    display: none;
+    display: block;
   }
 }
 </style>

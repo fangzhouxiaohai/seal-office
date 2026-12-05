@@ -1,14 +1,6 @@
 <template>
   <div class="page-container">
-    <header class="page-heading">
-      <div>
-        <h1>数据概览</h1>
-        <p v-if="stats">更新于 {{ stamp(stats.generated) }}</p>
-      </div>
-      <div class="page-actions">
-        <el-button :loading="busy" :icon="Refresh" aria-label="刷新" @click="refresh">刷新</el-button>
-      </div>
-    </header>
+    <h1 class="sr-only">数据概览</h1>
 
     <el-skeleton v-if="!stats && busy" :rows="12" animated />
 
@@ -146,7 +138,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Lock, Refresh } from '@element-plus/icons-vue'
+import { Lock } from '@element-plus/icons-vue'
 import ChartCard from '@/components/ChartCard.vue'
 import { fetchDashboardStats } from '@/api/admin'
 import { runTask } from '@/utils/run'
@@ -200,13 +192,13 @@ const userTrend = computed(() =>
     { name: '新增注册', data: t.value.newUsers, color: SERIES[1] }
   ])
 )
-const totalTrend = computed(() => lineOption(t.value.days, [{ name: '累计用户', data: t.value.totalUsers, color: SERIES[6], area: true }]))
+const totalTrend = computed(() => lineOption(t.value.days, [{ name: '累计用户', data: t.value.totalUsers, color: SERIES[7], area: true }]))
 const uploadBar = computed(() => barOption(t.value.days, [{ name: '上传版本', data: t.value.uploads, color: SERIES[2] }]))
 
 const hours = Array.from({ length: 24 }, (_, i) => `${i}时`)
 const hourlyBar = computed(() => barOption(hours, [{ name: '操作次数', data: stats.value!.hourly, color: SERIES[0] }]))
 const weekdayBar = computed(() =>
-  barOption(['周一', '周二', '周三', '周四', '周五', '周六', '周日'], [{ name: '操作次数', data: stats.value!.weekday, color: SERIES[6] }])
+  barOption(['周一', '周二', '周三', '周四', '周五', '周六', '周日'], [{ name: '操作次数', data: stats.value!.weekday, color: SERIES[3] }])
 )
 const actionBar = computed(() => {
   const rows = stats.value!.actions.slice(0, 8)
@@ -243,7 +235,7 @@ const spacePie = computed(() =>
       { name: '已开通', value: k.value.spaceUsers },
       { name: '未开通', value: Math.max(0, k.value.users - k.value.spaceUsers) }
     ],
-    [SERIES[0], SERIES[5]]
+    [SERIES[0], '#c9ced5']
   )
 )
 const storageBar = computed(() => {
@@ -257,7 +249,7 @@ const storageBar = computed(() => {
 const bucketPie = computed(() =>
   pieOption(
     stats.value!.storage.buckets.map((row) => ({ name: String(row.label), value: row.count })),
-    [SERIES[5], SERIES[0], SERIES[2], SERIES[3], SERIES[1]]
+    ['#c9ced5', SERIES[0], SERIES[2], SERIES[3], SERIES[1]]
   )
 )
 

@@ -14,10 +14,10 @@
   --border: #e3e6e9;
   --border-strong: #cfd4da;
   --rule: #eceef0;
-  --bg-page: #f5f6f7;
+  --bg-page: #f7f7fb;
   --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --active: #eceef0;
+  --surface-muted: #f7f8fc;
+  --active: #efedff;
 
   --positive: #247b50;
   --negative: #b4232b;
@@ -1186,4 +1186,27 @@ select {
   .record-card__fact[style*="grid-column"] {
     grid-column: auto !important;
   }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.section-heading h2::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+  vertical-align: 3px;
 }

@@ -1,15 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <header class="page-heading">
-      <div>
-        <h1>{{ title }}</h1>
-        <p>{{ subtitle }}</p>
-      </div>
-      <div class="page-actions hide-mobile">
-        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新数据</el-button>
-        <el-button v-if="canWrite" type="primary" :disabled="busy" @click="create">{{ createLabel }}</el-button>
-      </div>
-    </header>
+    <h1 class="sr-only">{{ title }}</h1>
 
     <el-card shadow="never">
       <FilterBar
@@ -17,7 +8,11 @@
         :placeholder="searchPlaceholder"
         :count-text="`共 ${visibleRows.length} 条`"
         :show-filter="false"
-      />
+      >
+        <template #inline>
+          <el-button v-if="canWrite" type="primary" :disabled="busy" @click="create">{{ createLabel }}</el-button>
+        </template>
+      </FilterBar>
 
       <!-- 管理员 -->
       <el-table v-if="scope === 'admins'" v-loading="busy" :data="pagedRows" row-key="id" class="desktop-table">
@@ -277,7 +272,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
 import FilterBar from '@/components/FilterBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
 import MobileActionBar from '@/components/MobileActionBar.vue'

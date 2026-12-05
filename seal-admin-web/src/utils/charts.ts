@@ -7,7 +7,7 @@ import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/compon
 use([CanvasRenderer, BarChart, LineChart, PieChart, GridComponent, LegendComponent, TooltipComponent])
 
 // 分类色固定顺序：品牌紫、深灰、中灰、浅灰；同一条数据不随排名换色。
-export const SERIES = ['#6a5cf5', '#4f5862', '#8a8f98', '#b6bbc2', '#a99ff8', '#c9ced5', '#7d6ff0', '#d9dde2']
+export const SERIES = ['#6a5cf5', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6']
 // 状态色只表达成功/失败，配合文字标签使用
 export const STATUS = { good: '#247b50', critical: '#b4232b' }
 
@@ -71,11 +71,18 @@ export function lineOption(days: string[], series: LineSeries[], formatter?: (va
       name: item.name,
       type: 'line',
       data: item.data,
-      smooth: false,
+      smooth: 0.25,
       showSymbol: false,
       symbolSize: 8,
       lineStyle: { width: 2 },
-      areaStyle: item.area ? { color: item.color + '18' } : undefined
+      areaStyle: item.area
+        ? {
+            color: {
+              type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [{ offset: 0, color: item.color + '55' }, { offset: 1, color: item.color + '00' }]
+            }
+          }
+        : undefined
     }))
   }
 }
@@ -115,7 +122,7 @@ export function barOption(
       barMaxWidth: horizontal ? 14 : 18,
       barGap: '20%',
       itemStyle: {
-        borderRadius: 0,
+        borderRadius: horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0],
         borderColor: '#ffffff',
         borderWidth: stack ? 1 : 0
       },
@@ -148,7 +155,7 @@ export function pieOption(items: PieItem[], colors: string[] = SERIES, formatter
         radius: ['38%', '58%'],
         center: ['50%', '45%'],
         avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#ffffff', borderWidth: 1 },
+        itemStyle: { borderColor: '#ffffff', borderWidth: 2, borderRadius: 4 },
         label: { color: INK.secondary, fontSize: 11, lineHeight: 16, formatter: '{b}\n{d}%' },
         labelLine: { length: 6, length2: 6, lineStyle: { color: INK.axis } },
         data: total === 0 ? [] : items.filter((item) => item.value > 0)

@@ -1,13 +1,6 @@
 <template>
   <div class="page-container">
-    <header class="page-heading">
-      <div>
-        <h1>用户管理</h1>
-      </div>
-      <div class="page-actions">
-        <el-button :loading="busy" :icon="Refresh" aria-label="刷新" @click="refresh">刷新</el-button>
-      </div>
-    </header>
+    <h1 class="sr-only">用户管理</h1>
 
     <el-card shadow="never">
       <FilterBar
@@ -82,7 +75,6 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Refresh } from '@element-plus/icons-vue'
 import FilterBar from '@/components/FilterBar.vue'
 import ClickText from '@/components/ClickText.vue'
 import { fetchOverview } from '@/api/admin'

@@ -1,23 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <header class="page-heading">
-      <div>
-        <h1>文档转换</h1>
-        <p>手机格式转换、访问令牌与任务记录</p>
-      </div>
-      <div class="page-actions hide-mobile">
-        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新状态</el-button>
-        <el-button
-          v-if="canWrite"
-          type="primary"
-          plain
-          :disabled="busy || !state?.engine?.ready || state?.testing"
-          @click="test"
-        >
-          测试真实文档转换
-        </el-button>
-      </div>
-    </header>
+    <h1 class="sr-only">文档转换</h1>
 
     <template v-if="state">
       <div class="stat-row">
@@ -60,7 +43,19 @@
         </el-card>
 
         <el-card shadow="never">
-          <template #header>运行配置</template>
+          <template #header>
+            <div class="panel-head">
+              <span>运行配置</span>
+              <el-button
+                v-if="canWrite"
+                class="hide-mobile"
+                :disabled="busy || !state?.engine?.ready || state?.testing"
+                @click="test"
+              >
+                测试真实文档转换
+              </el-button>
+            </div>
+          </template>
           <el-form label-position="top" @submit.prevent>
             <el-form-item label="接收新的转换请求">
               <el-switch v-model="enabled" :disabled="busy || !canWrite" />
@@ -201,7 +196,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
 import FilterBar from '@/components/FilterBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
 import MobileActionBar from '@/components/MobileActionBar.vue'
@@ -319,6 +313,14 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .stat-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

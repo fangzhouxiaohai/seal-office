@@ -1,15 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <header class="page-heading">
-      <div>
-        <h1>版本管理</h1>
-        <p>按版本与平台查看发布状态</p>
-      </div>
-      <div class="page-actions hide-mobile">
-        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新列表</el-button>
-        <el-button v-if="canWrite" type="primary" :disabled="busy" @click="openComposer()">发布版本</el-button>
-      </div>
-    </header>
+    <h1 class="sr-only">版本管理</h1>
 
     <el-card shadow="never">
       <FilterBar
@@ -41,6 +32,7 @@
           </el-select>
           <el-button type="primary" plain @click="applyQuery">应用筛选</el-button>
           <el-button @click="resetQuery">清除筛选</el-button>
+          <el-button v-if="canWrite" type="primary" :disabled="busy" @click="openComposer()">发布版本</el-button>
         </template>
       </FilterBar>
 
@@ -85,7 +77,7 @@
               <dd>{{ row.items.map((item: ReleaseItem) => label(item.platform)).join('、') }}</dd>
             </div>
             <div class="record-card__fact"><dt>通道</dt><dd>{{ row.channel === 'beta' ? '测试版' : '稳定版' }}</dd></div>
-            <div class="record-card__fact"><dt>发布时间</dt><dd>{{ stamp(row.publishedAt) }}</dd></div>
+            <div class="record-card__fact" style="grid-column: 1 / -1"><dt>发布时间</dt><dd>{{ stamp(row.publishedAt) }}</dd></div>
           </dl>
           <div class="record-card__actions">
             <el-button @click="detail = row">{{ canWrite ? '编辑' : '查看' }}</el-button>
@@ -319,7 +311,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
 import FilterBar from '@/components/FilterBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
 import MobileActionBar from '@/components/MobileActionBar.vue'

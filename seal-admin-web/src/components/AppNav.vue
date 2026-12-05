@@ -166,9 +166,9 @@ watch(() => route.path, syncOpenGroups, { immediate: true })
   }
 
   &.is-active {
-    background: var(--active);
-    color: var(--text-1);
-    font-weight: 500;
+    background: var(--brand-soft);
+    color: var(--brand-active);
+    font-weight: 600;
   }
 
   &.is-active .app-nav__icon {

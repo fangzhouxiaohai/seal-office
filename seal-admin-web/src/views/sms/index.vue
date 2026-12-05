@@ -1,14 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <header class="page-heading">
-      <div>
-        <h1>短信服务</h1>
-        <p>通道配置、发送统计与发送记录</p>
-      </div>
-      <div class="page-actions hide-mobile">
-        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新数据</el-button>
-      </div>
-    </header>
+    <h1 class="sr-only">短信服务</h1>
 
     <el-skeleton v-if="!data && busy" :rows="10" animated />
 
@@ -241,7 +233,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
 import ChartCard from '@/components/ChartCard.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
