@@ -1,49 +1,58 @@
 <template>
-  <div class="page-container">
+  <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
     <header class="page-heading">
       <div>
         <h1>版本管理</h1>
-        <p>按版本和平台查看发布状态，未选择的平台不会发布</p>
+        <p>按版本与平台查看发布状态</p>
       </div>
-      <div class="page-actions">
-        <el-button :loading="busy" @click="refresh">刷新列表</el-button>
+      <div class="page-actions hide-mobile">
+        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新列表</el-button>
         <el-button v-if="canWrite" type="primary" :disabled="busy" @click="openComposer()">发布版本</el-button>
       </div>
     </header>
 
     <el-card shadow="never">
-      <div class="table-toolbar">
-        <div class="toolbar-left">
-          <div class="segment-tabs">
+      <FilterBar
+        v-model="search"
+        placeholder="筛选版本号"
+        :count-text="`共 ${rows.length} 个版本`"
+        :active-filters="activeFilters"
+        @search="applyQuery"
+        @open="filterOpen = true"
+        @remove="removeFilter"
+      >
+        <template #inline>
+          <div class="segment-tabs" role="tablist" aria-label="发布状态">
             <button
               v-for="item in filters"
               :key="item.key"
               type="button"
               :class="{ active: filter === item.key }"
+              :aria-selected="filter === item.key"
+              role="tab"
               @click="filter = item.key"
             >
               {{ item.label }} <span>{{ statistics[item.key] }}</span>
             </button>
           </div>
-        </div>
-        <div class="toolbar-right">
-          <el-input v-model="search" placeholder="筛选版本号" clearable style="width: 180px" @keyup.enter="applyQuery" />
-          <el-select v-model="platformFilter" placeholder="全部平台" style="width: 170px">
+          <el-select v-model="platformFilter" placeholder="全部平台" aria-label="平台筛选" style="width: 170px">
             <el-option label="全部平台" value="" />
             <el-option v-for="p in platforms" :key="p.key" :label="p.label" :value="p.key" />
           </el-select>
-          <el-button type="primary" plain @click="applyQuery">查询</el-button>
-          <el-button @click="resetQuery">重置</el-button>
-        </div>
-      </div>
+          <el-button type="primary" plain @click="applyQuery">应用筛选</el-button>
+          <el-button @click="resetQuery">清除筛选</el-button>
+        </template>
+      </FilterBar>
 
-      <el-table v-loading="busy" :data="pagedRows" row-key="key" stripe>
+      <el-table v-loading="busy" :data="pagedRows" row-key="key" class="desktop-table">
         <el-table-column prop="version" label="版本" min-width="110" />
         <el-table-column label="通道" width="90" align="center">
           <template #default="{ row }">{{ row.channel === 'beta' ? '测试版' : '稳定版' }}</template>
         </el-table-column>
-        <el-table-column label="已发布平台" min-width="260" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.items.map((item: ReleaseItem) => label(item.platform)).join('、') }}</template>
+        <el-table-column label="已发布平台" min-width="260">
+          <template #default="{ row }">
+            <ClickText :text="row.items.map((item: ReleaseItem) => label(item.platform)).join('、')" />
+          </template>
         </el-table-column>
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
@@ -61,6 +70,32 @@
         </el-table-column>
       </el-table>
 
+      <div v-if="pagedRows.length" class="mobile-record-list">
+        <article v-for="row in pagedRows" :key="row.key" class="record-card">
+          <div class="record-card__head">
+            <div>
+              <div class="record-card__title">{{ row.version }}</div>
+              <div class="record-card__meta">{{ row.channel === 'beta' ? '测试版' : '稳定版' }}，{{ stamp(row.publishedAt) }}</div>
+            </div>
+            <el-tag :type="row.published ? 'success' : 'danger'" effect="light">{{ row.published ? '已上架' : '已下架' }}</el-tag>
+          </div>
+          <dl class="record-card__facts">
+            <div class="record-card__fact" style="grid-column: 1 / -1">
+              <dt>已发布平台</dt>
+              <dd>{{ row.items.map((item: ReleaseItem) => label(item.platform)).join('、') }}</dd>
+            </div>
+            <div class="record-card__fact"><dt>通道</dt><dd>{{ row.channel === 'beta' ? '测试版' : '稳定版' }}</dd></div>
+            <div class="record-card__fact"><dt>发布时间</dt><dd>{{ stamp(row.publishedAt) }}</dd></div>
+          </dl>
+          <div class="record-card__actions">
+            <el-button @click="detail = row">{{ canWrite ? '编辑' : '查看' }}</el-button>
+            <el-button v-if="canWrite" type="danger" plain @click="pendingVersionDelete = row">删除</el-button>
+          </div>
+        </article>
+      </div>
+
+      <div v-if="!pagedRows.length" class="mobile-empty">暂无匹配的版本</div>
+
       <div class="pagination-bar">
         <el-pagination
           v-model:current-page="page"
@@ -72,6 +107,38 @@
       </div>
     </el-card>
 
+    <MobileActionBar v-if="canWrite">
+      <el-button type="primary" :disabled="busy" @click="openComposer()">发布版本</el-button>
+      <el-button @click="moreOpen = true">更多</el-button>
+    </MobileActionBar>
+
+    <BottomSheet v-model="filterOpen" title="筛选版本">
+      <el-form label-position="top">
+        <el-form-item label="发布状态">
+          <el-select v-model="filter" style="width: 100%">
+            <el-option v-for="item in filters" :key="item.key" :label="item.label" :value="item.key" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="平台">
+          <el-select v-model="platformFilter" style="width: 100%">
+            <el-option label="全部平台" value="" />
+            <el-option v-for="p in platforms" :key="p.key" :label="p.label" :value="p.key" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="resetFilters">重置</el-button>
+        <el-button type="primary" @click="applyFilters">应用筛选</el-button>
+      </template>
+    </BottomSheet>
+
+    <BottomSheet v-model="moreOpen" title="更多操作">
+      <div class="bottom-sheet__actions">
+        <el-button :loading="busy" @click="refresh(); moreOpen = false">刷新列表</el-button>
+        <el-button @click="resetFilters(); moreOpen = false">清除筛选</el-button>
+      </div>
+    </BottomSheet>
+
     <!-- 发布版本弹窗 -->
     <el-dialog
       v-model="composing"
@@ -82,7 +149,7 @@
       class="release-dialog"
     >
       <div class="release-scroll">
-        <p class="text-muted">填写一份更新说明，按需选择平台并分别上传附件。未选择的平台不发布。</p>
+        <p class="text-muted">未选择的平台不发布。</p>
         <el-form label-position="top" class="release-fields">
           <el-form-item label="版本号">
             <el-input v-model="form.version" :disabled="busy || hasAssets || supplementing" placeholder="例如 2.7.2" />
@@ -95,7 +162,7 @@
             </el-select>
           </el-form-item>
           <el-form-item v-if="!replacing" label="更新说明" class="span-all">
-            <el-input v-model="form.notes" type="textarea" :rows="4" placeholder="逐条说明本次更新内容" />
+            <el-input v-model="form.notes" type="textarea" :rows="4" />
           </el-form-item>
           <el-form-item v-if="!replacing" label="最低可用版本">
             <el-input v-model="form.minVersion" placeholder="低于此版本时强制更新" />
@@ -145,7 +212,7 @@
                 class="upload-progress"
               />
               <div v-if="selections[p.key].asset" class="asset-info">
-                <p>上传完成：{{ selections[p.key].asset?.filename }} · {{ fileSize(selections[p.key].asset?.bytes ?? 0) }}</p>
+                <p>上传完成：{{ selections[p.key].asset?.filename }}（{{ fileSize(selections[p.key].asset?.bytes ?? 0) }}）</p>
                 <p class="text-muted">SHA-256：{{ selections[p.key].asset?.sha256 }}</p>
               </div>
             </template>
@@ -180,40 +247,39 @@
       @close="detail = null"
     >
       <div class="release-scroll">
-      <section v-for="row in detail?.items || []" :key="row.id" class="detail-platform">
-        <h3>
-          {{ label(row.platform) }}
-          <el-tag :type="row.withdrawn ? 'danger' : 'success'" effect="light" size="small">
-            {{ row.withdrawn ? '已下架' : '已上架' }}
-          </el-tag>
-          <el-tag v-if="row.mandatory" type="warning" effect="light" size="small">强制更新</el-tag>
-        </h3>
-        <p>{{ row.notes || '未填写更新说明' }}</p>
-        <p class="text-muted">
-          <a v-if="row.asset && !row.withdrawn" :href="row.asset.url">{{ row.asset.filename }}</a>
-          <template v-else>{{ row.asset?.filename || row.url || '无附件' }}</template>
-          <template v-if="row.asset?.bytes">，{{ fileSize(row.asset.bytes) }}</template>
-        </p>
-        <div v-if="canWrite" class="detail-actions">
-          <el-button v-if="platforms.some((p) => p.key === row.platform)" size="small" :disabled="busy" @click="openComposer(detail, row)">
-            {{ row.asset ? '替换附件' : '上传附件' }}
-          </el-button>
-          <el-button size="small" :disabled="busy" @click="requestMandatory(row)">
-            {{ row.mandatory ? '取消强制' : '设为强制' }}
-          </el-button>
-          <el-button size="small" :disabled="busy" @click="setWithdrawn(row, !row.withdrawn)">
-            {{ row.withdrawn ? '重新上架' : '下架' }}
-          </el-button>
-          <el-button size="small" type="danger" plain :disabled="busy" @click="pendingDelete = row">删除</el-button>
-        </div>
-      </section>
+        <section v-for="row in detail?.items || []" :key="row.id" class="detail-platform">
+          <h3>
+            {{ label(row.platform) }}
+            <el-tag :type="row.withdrawn ? 'danger' : 'success'" effect="light" size="small">
+              {{ row.withdrawn ? '已下架' : '已上架' }}
+            </el-tag>
+            <el-tag v-if="row.mandatory" type="warning" effect="light" size="small">强制更新</el-tag>
+          </h3>
+          <p>{{ row.notes || '未填写更新说明' }}</p>
+          <p class="text-muted">
+            <a v-if="row.asset && !row.withdrawn" :href="row.asset.url">{{ row.asset.filename }}</a>
+            <template v-else>{{ row.asset?.filename || row.url || '无附件' }}</template>
+            <template v-if="row.asset?.bytes">，{{ fileSize(row.asset.bytes) }}</template>
+          </p>
+          <div v-if="canWrite" class="detail-actions">
+            <el-button v-if="platforms.some((p) => p.key === row.platform)" size="small" :disabled="busy" @click="openComposer(detail, row)">
+              {{ row.asset ? '替换附件' : '上传附件' }}
+            </el-button>
+            <el-button size="small" :disabled="busy" @click="requestMandatory(row)">
+              {{ row.mandatory ? '取消强制' : '设为强制' }}
+            </el-button>
+            <el-button size="small" :disabled="busy" @click="setWithdrawn(row, !row.withdrawn)">
+              {{ row.withdrawn ? '重新上架' : '下架' }}
+            </el-button>
+            <el-button size="small" type="danger" plain :disabled="busy" @click="pendingDelete = row">删除</el-button>
+          </div>
+        </section>
       </div>
       <template #footer>
         <el-button v-if="canWrite && detail && missingPlatforms(detail).length" type="primary" :disabled="busy" @click="openComposer(detail)">补发平台</el-button>
       </template>
     </el-dialog>
 
-    <!-- 各类确认弹窗 -->
     <el-dialog v-model="confirmMandatory" title="确认开启强制更新" width="420px">
       <span>开启后低于此版本的用户无法跳过更新。请确认安装包与发布内容已经验收。</span>
       <template #footer>
@@ -250,10 +316,14 @@
     </el-dialog>
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Refresh } from '@element-plus/icons-vue'
+import FilterBar from '@/components/FilterBar.vue'
+import BottomSheet from '@/components/BottomSheet.vue'
+import MobileActionBar from '@/components/MobileActionBar.vue'
+import ClickText from '@/components/ClickText.vue'
 import {
   batchRelease,
   deleteRelease,
@@ -338,6 +408,17 @@ const filters = [
   { key: 'published', label: '已上架' },
   { key: 'withdrawn', label: '已下架' }
 ] as const
+
+const filterOpen = ref(false)
+const moreOpen = ref(false)
+const activeFilters = computed(() => {
+  const list: { key: string; label: string }[] = []
+  if (filter.value !== 'all') {
+    list.push({ key: 'status', label: filter.value === 'published' ? '已上架' : '已下架' })
+  }
+  if (platformFilter.value) list.push({ key: 'platform', label: label(platformFilter.value) })
+  return list
+})
 
 const fileInputs = new Map<string, HTMLInputElement>()
 let disposed = false
@@ -588,6 +669,22 @@ function resetQuery() {
   applyQuery()
 }
 
+function removeFilter(key: string) {
+  if (key === 'status') filter.value = 'all'
+  if (key === 'platform') platformFilter.value = ''
+  applyQuery()
+}
+
+function applyFilters() {
+  applyQuery()
+  filterOpen.value = false
+}
+
+function resetFilters() {
+  resetQuery()
+  filterOpen.value = false
+}
+
 onMounted(() => {
   refresh()
   window.addEventListener('beforeunload', protectUpload)
@@ -688,7 +785,7 @@ onUnmounted(() => {
 }
 
 .close-hint {
-  color: #e6a23c;
+  color: var(--warning);
   font-size: 12px;
   margin-right: auto;
 }
@@ -727,6 +824,47 @@ onUnmounted(() => {
 
   .release-fields .span-all {
     grid-column: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .release-scroll {
+    max-height: none;
+    padding-right: 0;
+  }
+
+  .file-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .file-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .release-footer {
+    align-items: stretch;
+  }
+
+  .release-footer > .text-muted,
+  .release-footer .close-hint {
+    width: 100%;
+  }
+
+  .release-footer .el-button {
+    flex: 1 1 calc(50% - 5px);
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .release-footer .el-button--primary {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .release-footer .el-button:not(.el-button--primary) {
+    order: 1;
   }
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <el-container class="layout">
-    <el-aside width="220px" class="aside">
+    <el-aside width="232px" class="aside desktop-only">
       <div class="logo">
         <img :src="logoUrl" alt="海豹办公" class="logo-img" />
         <div class="logo-text">
@@ -9,37 +9,37 @@
         </div>
       </div>
       <el-scrollbar class="menu-scroll">
-        <el-menu
-          :default-active="activeMenu"
-          router
-          background-color="#001529"
-          text-color="#b7c0cd"
-          active-text-color="#ffffff"
-        >
-          <el-menu-item v-for="menu in menus" :key="menuKey(menu)" :index="'/' + menuKey(menu)">
-            <el-icon><component :is="menuIcon(menu.icon)" /></el-icon>
-            <template #title>{{ menu.title }}</template>
-          </el-menu-item>
-        </el-menu>
+        <AppNav :menus="menus" />
       </el-scrollbar>
+      <div class="aside-foot">云端管理后台</div>
     </el-aside>
 
     <el-container class="right-wrap">
       <el-header class="header">
         <div class="header-left">
-          <el-breadcrumb separator="/">
+          <button
+            type="button"
+            class="mobile-menu-button"
+            aria-label="打开导航菜单"
+            :aria-expanded="drawerOpen"
+            @click="drawerOpen = true"
+          >
+            <el-icon><MenuIcon /></el-icon>
+          </button>
+          <el-breadcrumb separator="/" class="desktop-breadcrumb">
             <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
             <el-breadcrumb-item v-if="route.meta.title">{{ route.meta.title }}</el-breadcrumb-item>
           </el-breadcrumb>
+          <span class="mobile-header-title">{{ route.meta.title }}</span>
         </div>
 
         <div class="header-right">
           <el-dropdown trigger="click" @command="handleCommand">
-            <span class="user-info">
+            <button type="button" class="user-info" aria-label="账号菜单">
               <el-avatar :size="28" class="avatar">{{ initials }}</el-avatar>
               <span class="username">{{ displayName }}</span>
-              <el-icon><ArrowDown /></el-icon>
-            </span>
+              <el-icon class="user-chevron" aria-hidden="true"><ArrowDown /></el-icon>
+            </button>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item disabled>
@@ -59,24 +59,66 @@
 
       <el-main class="main">
         <router-view v-slot="{ Component, route: childRoute }">
-          <transition name="fade" mode="out-in">
-            <component :is="Component" :key="childRoute.fullPath" />
-          </transition>
+          <component :is="Component" :key="childRoute.fullPath" />
         </router-view>
       </el-main>
     </el-container>
+
+    <el-drawer
+      v-model="drawerOpen"
+      direction="ltr"
+      size="min(86vw, 320px)"
+      :with-header="false"
+      title="导航菜单"
+      append-to-body
+      class="mobile-drawer"
+    >
+      <div class="drawer-shell">
+        <div class="drawer-head">
+          <div class="logo">
+            <img :src="logoUrl" alt="海豹办公" class="logo-img" />
+            <div class="logo-text">
+              <strong>海豹办公</strong>
+              <span>云端管理</span>
+            </div>
+          </div>
+          <button type="button" class="drawer-close" aria-label="关闭导航菜单" @click="drawerOpen = false">
+            <el-icon><Close /></el-icon>
+          </button>
+        </div>
+        <el-scrollbar class="drawer-scroll">
+          <AppNav :menus="menus" mobile @navigate="drawerOpen = false" />
+        </el-scrollbar>
+        <div class="drawer-foot">
+          <div class="drawer-user">
+            <el-avatar :size="32" class="avatar">{{ initials }}</el-avatar>
+            <div>
+              <strong>{{ displayName }}</strong>
+              <span>{{ roleText }}</span>
+            </div>
+          </div>
+          <el-button class="drawer-action" @click="drawerOpen = false; passwordVisible = true">
+            <el-icon><Lock /></el-icon> 修改密码
+          </el-button>
+          <el-button class="drawer-action" @click="drawerOpen = false; doLogout()">
+            <el-icon><SwitchButton /></el-icon> 退出登录
+          </el-button>
+        </div>
+      </div>
+    </el-drawer>
+
     <ChangePasswordDialog v-model="passwordVisible" />
   </el-container>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
-import { ArrowDown, Lock, SwitchButton } from '@element-plus/icons-vue'
+import { ArrowDown, Close, Lock, Menu as MenuIcon, SwitchButton } from '@element-plus/icons-vue'
+import AppNav from '@/components/AppNav.vue'
 import ChangePasswordDialog from '@/components/ChangePasswordDialog.vue'
-import { menuKey, useUserStore } from '@/stores/user'
-import { menuIcon } from '@/utils/icons'
+import { useUserStore } from '@/stores/user'
 import { clearDynamicRoutes } from '@/router'
 
 const route = useRoute()
@@ -87,14 +129,21 @@ const userStore = useUserStore()
 const logoUrl = import.meta.env.BASE_URL + 'seal-logo.png'
 
 const menus = computed(() => userStore.menus)
-const activeMenu = computed(() => route.path)
 const displayName = computed(() => userStore.displayName)
 const initials = computed(() => (displayName.value || 'U').charAt(0).toUpperCase())
 const roleText = computed(() =>
   userStore.user?.is_super ? '超级管理员' : userStore.roles.map((role) => role.name).join('、') || '未分配角色'
 )
 
+const drawerOpen = ref(false)
 const passwordVisible = ref(false)
+
+watch(
+  () => route.path,
+  () => {
+    drawerOpen.value = false
+  }
+)
 
 function handleCommand(command: string) {
   if (command === 'password') {
@@ -119,103 +168,187 @@ async function doLogout() {
 <style scoped lang="scss">
 .layout {
   height: 100%;
+  background: var(--bg-page);
 }
 
 .aside {
-  background-color: #001529;
   display: flex;
   flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
   overflow: hidden;
 }
 
 .logo {
-  height: 56px;
   display: flex;
   align-items: center;
   gap: 10px;
+  height: 64px;
   padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
 .logo-img {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 7px;
+  object-fit: contain;
 }
 
 .logo-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.3;
 
   strong {
-    color: #fff;
+    color: var(--text-1);
     font-size: 15px;
-    letter-spacing: 0.5px;
+    font-weight: 600;
   }
 
   span {
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--text-3);
     font-size: 11px;
-    letter-spacing: 1.5px;
   }
 }
 
 .menu-scroll {
   flex: 1;
+  padding: 12px 8px;
 }
 
-:deep(.el-menu) {
-  border-right: none;
-}
-
-:deep(.el-menu-item.is-active) {
-  background-color: var(--brand) !important;
-}
-
-:deep(.el-menu-item:hover) {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+.aside-foot {
+  flex: none;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 11px;
 }
 
 .right-wrap {
+  min-width: 0;
   overflow: hidden;
 }
 
 .header {
   height: 56px;
-  background: #fff;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  gap: 16px;
   z-index: 10;
 }
 
+.header-left,
 .header-right {
   display: flex;
   align-items: center;
-  gap: 20px;
+  min-width: 0;
+}
+
+.header-left {
+  gap: 12px;
+}
+
+.header-right {
+  gap: 12px;
+}
+
+.desktop-breadcrumb {
+  min-width: 0;
+
+  :deep(.el-breadcrumb__inner) {
+    color: var(--text-3);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+    color: var(--text-1);
+  }
+}
+
+.mobile-menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-1);
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+.mobile-header-title {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-info {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-1);
   cursor: pointer;
-  outline: none;
+
+  &:hover {
+    background: var(--surface-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
 }
 
 .avatar {
-  background: var(--brand);
-  color: #fff;
-  font-size: 13px;
+  background: var(--brand-soft);
+  color: var(--brand-active);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .username {
-  font-size: 14px;
-  color: #303133;
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-chevron {
+  color: var(--text-3);
+  font-size: 12px;
 }
 
 .role-text {
@@ -224,18 +357,133 @@ async function doLogout() {
 }
 
 .main {
-  background: var(--bg-page);
+  min-width: 0;
   padding: 0;
   overflow-y: auto;
+  background: var(--bg-page);
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.15s ease;
+.drawer-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  border-bottom: 1px solid var(--border);
+
+  .logo {
+    border-bottom: 0;
+  }
+}
+
+.drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 20px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+.drawer-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 8px;
+}
+
+.drawer-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+
+.drawer-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 0 8px;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  strong {
+    color: var(--text-1);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  span {
+    color: var(--text-3);
+    font-size: 12px;
+  }
+}
+
+.drawer-action {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+
+@media (max-width: 1024px) {
+  .header {
+    height: 52px;
+    padding: 0 8px 0 4px;
+  }
+
+  .mobile-menu-button {
+    display: inline-flex;
+  }
+
+  .mobile-header-title {
+    display: none;
+  }
+
+  .desktop-breadcrumb {
+    display: none;
+  }
+
+  .username {
+    display: none;
+  }
+
+  .user-info {
+    padding: 0 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding-right: 4px;
+  }
+
+  .mobile-header-title {
+    display: none;
+  }
 }
 </style>

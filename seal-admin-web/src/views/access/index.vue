@@ -1,37 +1,33 @@
 <template>
-  <div class="page-container">
+  <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
     <header class="page-heading">
       <div>
         <h1>{{ title }}</h1>
         <p>{{ subtitle }}</p>
       </div>
-      <div class="page-actions">
-        <el-button :loading="busy" @click="refresh">刷新数据</el-button>
+      <div class="page-actions hide-mobile">
+        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新数据</el-button>
       </div>
     </header>
 
     <el-card shadow="never">
-      <div class="table-toolbar">
-        <div class="toolbar-left">
-          <el-input v-model="query" clearable :placeholder="'搜索' + title" style="width: 280px" />
-        </div>
-        <div class="toolbar-right">
-          <el-button v-if="canWrite" type="primary" @click="create">
-            {{ scope === 'admins' ? '新增管理员' : scope === 'roles' ? '新增角色' : '新增菜单' }}
-          </el-button>
-        </div>
-      </div>
+      <FilterBar
+        v-model="query"
+        :placeholder="searchPlaceholder"
+        :count-text="`共 ${visibleRows.length} 条`"
+        :show-filter="false"
+      />
 
       <!-- 管理员 -->
-      <el-table v-if="scope === 'admins'" v-loading="busy" :data="pagedRows" row-key="id" stripe>
+      <el-table v-if="scope === 'admins'" v-loading="busy" :data="pagedRows" row-key="id" class="desktop-table">
         <el-table-column label="账号" min-width="150">
           <template #default="{ row }">
             {{ row.username }}
             <el-tag v-if="row.builtin" type="primary" effect="light" size="small" class="ml4">内置超管</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="角色" min-width="180" show-overflow-tooltip>
-          <template #default="{ row }">{{ roleNames(row) }}</template>
+        <el-table-column label="角色" min-width="180">
+          <template #default="{ row }"><ClickText :text="roleNames(row)" /></template>
         </el-table-column>
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
@@ -53,11 +49,11 @@
       </el-table>
 
       <!-- 角色 -->
-      <el-table v-else-if="scope === 'roles'" v-loading="busy" :data="pagedRows" row-key="id" stripe>
+      <el-table v-else-if="scope === 'roles'" v-loading="busy" :data="pagedRows" row-key="id" class="desktop-table">
         <el-table-column prop="name" label="角色名称" min-width="140" />
-        <el-table-column label="权限" min-width="320" show-overflow-tooltip>
+        <el-table-column label="权限" min-width="320">
           <template #default="{ row }">
-            {{ row.permissions.map((p: string) => permissionLabel(p)).join('、') || '未分配权限' }}
+            <ClickText :text="row.permissions.map((p: string) => permissionLabel(p)).join('、') || '未分配权限'" />
           </template>
         </el-table-column>
         <el-table-column label="创建时间" width="170">
@@ -75,7 +71,7 @@
       </el-table>
 
       <!-- 菜单 -->
-      <el-table v-else v-loading="busy" :data="pagedRows" row-key="key" stripe>
+      <el-table v-else v-loading="busy" :data="pagedRows" row-key="key" class="desktop-table">
         <el-table-column prop="title" label="菜单名称" min-width="130" />
         <el-table-column prop="path" label="路由" min-width="130" />
         <el-table-column label="查看权限" min-width="130">
@@ -100,6 +96,67 @@
         </el-table-column>
       </el-table>
 
+      <div v-if="pagedRows.length" class="mobile-record-list">
+        <template v-if="scope === 'admins'">
+          <article v-for="row in pagedRows" :key="row.id" class="record-card">
+            <div class="record-card__head">
+              <div>
+                <div class="record-card__title">{{ row.username }}</div>
+                <div class="record-card__meta">{{ row.builtin ? '内置超管' : '管理员' }}</div>
+              </div>
+              <el-tag :type="row.enabled ? 'success' : 'danger'" effect="light">{{ row.enabled ? '启用' : '禁用' }}</el-tag>
+            </div>
+            <dl class="record-card__facts">
+              <div class="record-card__fact" style="grid-column: 1 / -1"><dt>角色</dt><dd>{{ roleNames(row) }}</dd></div>
+              <div class="record-card__fact" style="grid-column: 1 / -1"><dt>创建时间</dt><dd>{{ row.created ? stamp(row.created) : '—' }}</dd></div>
+            </dl>
+            <div v-if="canWrite && !row.builtin" class="record-card__actions">
+              <el-button @click="edit(row)">编辑</el-button>
+              <el-button type="danger" plain :disabled="busy" @click="confirmDelete(row)">删除</el-button>
+            </div>
+          </article>
+        </template>
+        <template v-else-if="scope === 'roles'">
+          <article v-for="row in pagedRows" :key="row.id" class="record-card">
+            <div class="record-card__head">
+              <div class="record-card__title">{{ row.name }}</div>
+            </div>
+            <dl class="record-card__facts">
+              <div class="record-card__fact" style="grid-column: 1 / -1">
+                <dt>权限</dt>
+                <dd>{{ row.permissions.map((p: string) => permissionLabel(p)).join('、') || '未分配权限' }}</dd>
+              </div>
+              <div class="record-card__fact" style="grid-column: 1 / -1"><dt>创建时间</dt><dd>{{ row.created ? stamp(row.created) : '—' }}</dd></div>
+            </dl>
+            <div v-if="canWrite" class="record-card__actions">
+              <el-button @click="edit(row)">编辑</el-button>
+              <el-button type="danger" plain :disabled="busy" @click="confirmDelete(row)">删除</el-button>
+            </div>
+          </article>
+        </template>
+        <template v-else>
+          <article v-for="row in pagedRows" :key="row.key" class="record-card">
+            <div class="record-card__head">
+              <div>
+                <div class="record-card__title">{{ row.title }}</div>
+                <div class="record-card__meta mono">{{ row.path }}</div>
+              </div>
+              <el-tag :type="row.enabled ? 'success' : 'danger'" effect="light">{{ row.enabled ? '启用' : '停用' }}</el-tag>
+            </div>
+            <dl class="record-card__facts">
+              <div class="record-card__fact"><dt>查看权限</dt><dd>{{ permissionLabel(row.readPermission) }}</dd></div>
+              <div class="record-card__fact"><dt>导航显示</dt><dd>{{ row.visible ? '显示' : '隐藏' }}</dd></div>
+              <div class="record-card__fact"><dt>排序</dt><dd>{{ row.sort }}</dd></div>
+            </dl>
+            <div v-if="canWrite" class="record-card__actions">
+              <el-button @click="edit(row)">编辑</el-button>
+            </div>
+          </article>
+        </template>
+      </div>
+
+      <div v-if="!pagedRows.length" class="mobile-empty">暂无匹配的记录</div>
+
       <div class="pagination-bar">
         <el-pagination
           v-model:current-page="page"
@@ -110,6 +167,17 @@
         />
       </div>
     </el-card>
+
+    <MobileActionBar v-if="canWrite">
+      <el-button type="primary" @click="create">{{ createLabel }}</el-button>
+      <el-button @click="moreOpen = true">更多</el-button>
+    </MobileActionBar>
+
+    <BottomSheet v-model="moreOpen" title="更多操作">
+      <div class="bottom-sheet__actions">
+        <el-button :loading="busy" @click="refresh(); moreOpen = false">刷新数据</el-button>
+      </div>
+    </BottomSheet>
 
     <!-- 编辑 / 新增弹窗 -->
     <el-dialog
@@ -122,13 +190,14 @@
       <!-- 管理员表单 -->
       <el-form v-if="scope === 'admins'" label-position="top">
         <el-form-item label="管理员账号">
-          <el-input v-model="adminForm.username" :disabled="!!editing" placeholder="请输入登录账号" />
+          <el-input v-model="adminForm.username" :disabled="!!editing" />
         </el-form-item>
         <el-form-item :label="editing ? '重置密码（留空不修改）' : '管理员密码'">
-          <el-input v-model="adminForm.password" type="password" show-password autocomplete="new-password" placeholder="请输入密码，8 至 128 个字符" />
+          <el-input v-model="adminForm.password" type="password" show-password autocomplete="new-password" maxlength="128" />
+          <div class="field-hint">8 至 128 个字符</div>
         </el-form-item>
         <el-form-item label="分配角色">
-          <el-select v-model="adminForm.roleIds" multiple clearable placeholder="请选择角色" style="width: 100%">
+          <el-select v-model="adminForm.roleIds" multiple clearable style="width: 100%">
             <el-option v-for="item in roles" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -140,7 +209,7 @@
       <!-- 角色表单 -->
       <el-form v-else-if="scope === 'roles'" label-position="top">
         <el-form-item label="角色名称">
-          <el-input v-model="roleForm.name" placeholder="请输入角色名称" />
+          <el-input v-model="roleForm.name" />
         </el-form-item>
         <el-form-item label="角色权限">
           <div class="permission-box">
@@ -162,7 +231,7 @@
       <!-- 菜单编辑表单 -->
       <el-form v-else-if="editing" label-position="top">
         <el-form-item label="菜单名称">
-          <el-input v-model="menuForm.title" placeholder="请输入名称" />
+          <el-input v-model="menuForm.title" />
         </el-form-item>
         <el-form-item label="导航显示">
           <el-switch v-model="menuForm.visible" :disabled="systemMenus.includes(editing)" />
@@ -181,7 +250,7 @@
         <p class="text-muted">仅可添加系统已注册但当前停用的业务页面，不能添加任意路由。</p>
         <el-form v-if="candidates.length" label-position="top">
           <el-form-item label="选择业务页面">
-            <el-select v-model="candidate" placeholder="请选择业务页面" style="width: 100%">
+            <el-select v-model="candidate" style="width: 100%">
               <el-option v-for="item in candidates" :key="item.key" :label="item.title" :value="item.key" />
             </el-select>
           </el-form-item>
@@ -197,7 +266,7 @@
           :disabled="busy || (scope === 'menus' && !editing && !candidate)"
           @click="save"
         >
-          保存
+          {{ saveLabel }}
         </el-button>
       </template>
     </el-dialog>
@@ -207,6 +276,11 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Refresh } from '@element-plus/icons-vue'
+import FilterBar from '@/components/FilterBar.vue'
+import BottomSheet from '@/components/BottomSheet.vue'
+import MobileActionBar from '@/components/MobileActionBar.vue'
+import ClickText from '@/components/ClickText.vue'
 import {
   createAccess,
   deleteAccess,
@@ -232,6 +306,15 @@ const titles: Record<AccessScope, [string, string]> = {
 const title = computed(() => titles[props.scope][0])
 const subtitle = computed(() => titles[props.scope][1])
 const canWrite = computed(() => userStore.hasPerm(props.scope + ':write'))
+const searchPlaceholder = computed(
+  () => (props.scope === 'admins' ? '搜索账号或角色' : props.scope === 'roles' ? '搜索角色或权限' : '搜索菜单名称或路由')
+)
+const createLabel = computed(
+  () => (props.scope === 'admins' ? '新增管理员' : props.scope === 'roles' ? '新增角色' : '新增菜单')
+)
+const saveLabel = computed(
+  () => (props.scope === 'admins' ? '保存管理员' : props.scope === 'roles' ? '保存角色' : '保存菜单')
+)
 
 // 系统管理入口不允许隐藏或停用
 const systemMenus = ['admins', 'roles', 'menus']
@@ -246,6 +329,7 @@ const page = ref(1)
 const pageSize = 20
 const candidates = ref<MenuRow[]>([])
 const candidate = ref('')
+const moreOpen = ref(false)
 
 const adminForm = reactive({ username: '', password: '', roleIds: [] as string[], enabled: true })
 const roleForm = reactive({ name: '', permissions: [] as string[] })
@@ -356,7 +440,7 @@ function save() {
     }
     dialog.value = false
     await load()
-    ElMessage.success('保存成功')
+    ElMessage.success('已保存')
   })
 }
 
@@ -375,7 +459,7 @@ async function confirmDelete(item: any) {
     const result = await deleteAccess(props.scope, item.id)
     if (result.deleted !== true) throw new Error('管理服务未确认删除结果')
     await load()
-    ElMessage.success('删除成功')
+    ElMessage.success('已删除')
   })
 }
 
@@ -387,11 +471,18 @@ onMounted(refresh)
   margin-left: 4px;
 }
 
+.field-hint {
+  margin-top: 4px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .permission-box {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 
   :deep(.el-checkbox-group) {
     display: grid;

@@ -3,156 +3,155 @@
     <header class="page-heading">
       <div>
         <h1>数据概览</h1>
-        <p>用户增长、云空间使用、内容审核与服务运行的整体情况{{ stats ? ' · 更新于 ' + stamp(stats.generated) : '' }}</p>
+        <p v-if="stats">更新于 {{ stamp(stats.generated) }}</p>
       </div>
       <div class="page-actions">
-        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新数据</el-button>
+        <el-button :loading="busy" :icon="Refresh" aria-label="刷新" @click="refresh">刷新</el-button>
       </div>
     </header>
 
     <el-skeleton v-if="!stats && busy" :rows="12" animated />
 
     <template v-if="stats">
-      <!-- 核心指标 -->
-      <div class="kpi-row">
-        <div v-for="item in kpis" :key="item.label" class="kpi-card">
-          <span class="kpi-icon" :class="`is-${item.tint}`">
-            <el-icon :size="20"><component :is="item.icon" /></el-icon>
-          </span>
-          <div class="kpi-meta">
-            <span class="kpi-label">{{ item.label }}</span>
-            <strong class="kpi-value">{{ item.value }}</strong>
-            <span class="kpi-hint">{{ item.hint }}</span>
-          </div>
+      <div class="kpi-strip" aria-label="核心指标">
+        <div v-for="item in kpis" :key="item.label" class="kpi-cell">
+          <span class="kpi-label">{{ item.label }}</span>
+          <strong class="kpi-value">{{ item.value }}</strong>
+          <span v-if="item.hint" class="kpi-hint">{{ item.hint }}</span>
         </div>
       </div>
 
-      <!-- 用户趋势 + 云空间开通 -->
-      <div class="grid grid-2-1">
-        <ChartCard title="用户趋势" subtitle="近 30 天每日新增注册与活跃用户" :option="userTrend" :height="300" />
-        <ChartCard title="云空间开通" subtitle="已注册账号中开通云空间的比例" :option="spacePie" :height="300" :empty="!k.users" />
-      </div>
+      <section class="overview-section" aria-labelledby="overview-users">
+        <header class="section-heading">
+          <h2 id="overview-users">用户与空间</h2>
+          <span>近 30 天</span>
+        </header>
+        <div class="grid grid-2-1">
+          <ChartCard title="用户趋势" subtitle="每日新增注册与活跃用户" :option="userTrend" :height="300" />
+          <ChartCard title="云空间开通" subtitle="已注册账号中开通云空间的比例" :option="spacePie" :height="300" :empty="!k.users" />
+        </div>
+      </section>
 
-      <!-- 累计用户 + 上传量 -->
-      <div class="grid grid-1-1">
-        <ChartCard title="累计用户" subtitle="近 30 天注册账号总数" :option="totalTrend" :height="260" />
-        <ChartCard title="云端上传" subtitle="近 30 天每日保存的文件版本数" :option="uploadBar" :height="260" />
-      </div>
+      <section class="overview-section" aria-labelledby="overview-growth">
+        <header class="section-heading">
+          <h2 id="overview-growth">增长与上传</h2>
+        </header>
+        <div class="grid grid-1-1">
+          <ChartCard title="累计用户" subtitle="近 30 天注册账号总数" :option="totalTrend" :height="260" />
+          <ChartCard title="云端上传" subtitle="每日保存的文件版本数" :option="uploadBar" :height="260" />
+        </div>
+      </section>
 
-      <!-- 活跃时段 / 操作排行 / 上传容量 -->
-      <div class="grid grid-3">
-        <ChartCard title="活跃时段" subtitle="近 7 天各小时操作次数" :option="hourlyBar" :height="260" />
-        <ChartCard title="一周分布" subtitle="近 7 天按星期统计操作次数" :option="weekdayBar" :height="260" />
-        <ChartCard title="操作类型排行" subtitle="近 30 天" :option="actionBar" :height="260" :empty="!stats.actions.length" />
-      </div>
+      <section class="overview-section" aria-labelledby="overview-activity">
+        <header class="section-heading">
+          <h2 id="overview-activity">活跃与操作</h2>
+          <span>近 7 天</span>
+        </header>
+        <div class="grid grid-3">
+          <ChartCard title="活跃时段" subtitle="各小时操作次数" :option="hourlyBar" :height="260" />
+          <ChartCard title="一周分布" subtitle="按星期统计操作次数" :option="weekdayBar" :height="260" />
+          <ChartCard title="操作类型排行" subtitle="近 30 天" :option="actionBar" :height="260" :empty="!stats.actions.length" />
+        </div>
+      </section>
 
-      <!-- 公开内容 -->
-      <div class="grid grid-3">
-        <ChartCard title="公开内容类型" subtitle="演示模板、知识与皮肤" :option="kindPie" :height="260" :empty="!k.publications" />
-        <ChartCard title="审核状态" subtitle="全部公开申请" :option="statusPie" :height="260" :empty="!k.publications" />
-        <ChartCard title="在架版本" subtitle="按平台统计未下架的发布" :option="releasePie" :height="260" :empty="!k.releases" />
-      </div>
+      <section class="overview-section" aria-labelledby="overview-content">
+        <header class="section-heading">
+          <h2 id="overview-content">内容与发布</h2>
+        </header>
+        <div class="grid grid-3">
+          <ChartCard title="公开内容类型" subtitle="演示模板、知识与皮肤" :option="kindPie" :height="260" :empty="!k.publications" />
+          <ChartCard title="审核状态" subtitle="全部公开申请" :option="statusPie" :height="260" :empty="!k.publications" />
+          <ChartCard title="在架版本" subtitle="按平台统计未下架的发布" :option="releasePie" :height="260" :empty="!k.releases" />
+        </div>
+      </section>
 
-      <!-- 存储 -->
-      <div class="grid grid-2-1">
-        <ChartCard title="存储占用排行" subtitle="占用最多的 10 个账号（含历史版本与回收站）" :option="storageBar" :height="300" :empty="!stats.storage.top.length" />
-        <ChartCard title="账号存储分布" subtitle="按单个账号占用分段" :option="bucketPie" :height="300" :empty="!k.users" />
-      </div>
+      <section class="overview-section" aria-labelledby="overview-storage">
+        <header class="section-heading">
+          <h2 id="overview-storage">存储</h2>
+        </header>
+        <div class="grid grid-2-1">
+          <ChartCard title="存储占用排行" subtitle="占用最多的 10 个账号，含历史版本与回收站" :option="storageBar" :height="300" :empty="!stats.storage.top.length" />
+          <ChartCard title="账号存储分布" subtitle="按单个账号占用分段" :option="bucketPie" :height="300" :empty="!k.users" />
+        </div>
+      </section>
 
-      <!-- 协作与运行 -->
-      <div class="grid grid-1-1">
-        <el-card shadow="never">
-          <template #header>
-            <div class="panel-head"><span class="panel-title">协作与终端</span></div>
-          </template>
-          <div class="mini-grid">
-            <div v-for="item in collaboration" :key="item.label" class="mini">
-              <span>{{ item.label }}</span>
-              <strong>{{ item.value }}</strong>
+      <section class="overview-section" aria-labelledby="overview-runtime">
+        <header class="section-heading">
+          <h2 id="overview-runtime">运行状态</h2>
+        </header>
+        <div class="grid grid-1-1">
+          <el-card shadow="never">
+            <template #header>
+              <div class="panel-head"><span class="panel-title">协作与终端</span></div>
+            </template>
+            <div class="mini-grid">
+              <div v-for="item in collaboration" :key="item.label" class="mini">
+                <span>{{ item.label }}</span>
+                <strong>{{ item.value }}</strong>
+              </div>
             </div>
-          </div>
-        </el-card>
+          </el-card>
 
-        <el-card shadow="never">
-          <template #header>
-            <div class="panel-head">
-              <span class="panel-title">服务运行</span>
-              <el-tag type="success" effect="light" round>
-                <el-icon class="tag-icon"><CircleCheckFilled /></el-icon>运行中
-              </el-tag>
+          <el-card shadow="never">
+            <template #header>
+              <div class="panel-head"><span class="panel-title">服务运行</span></div>
+            </template>
+            <div class="meter">
+              <div class="meter-head">
+                <span>数据磁盘</span>
+                <span>已用 {{ bytes(diskUsed) }} / 共 {{ bytes(runtime.diskTotal) }}</span>
+              </div>
+              <el-progress :percentage="diskPercent" :stroke-width="8" :show-text="false" :color="diskPercent >= 85 ? 'var(--negative)' : 'var(--brand)'" />
+              <span class="meter-foot">剩余 {{ bytes(runtime.diskFree) }}{{ diskPercent >= 85 ? '，空间偏紧，请及时清理' : '' }}</span>
             </div>
-          </template>
-          <div class="meter">
-            <div class="meter-head">
-              <span>数据磁盘</span>
-              <span>已用 {{ bytes(diskUsed) }} / 共 {{ bytes(runtime.diskTotal) }}</span>
+            <div class="mini-grid compact">
+              <div class="mini">
+                <span>进程内存</span>
+                <strong>{{ bytes(runtime.memory) }}</strong>
+              </div>
+              <div class="mini">
+                <span>连续运行</span>
+                <strong>{{ uptime(runtime.uptime) }}</strong>
+              </div>
+              <div class="mini">
+                <span>待提交上传</span>
+                <strong>{{ runtime.pendingUploads }}</strong>
+              </div>
+              <div class="mini">
+                <span>每账号配额</span>
+                <strong>{{ bytes(k.quota) }}</strong>
+              </div>
             </div>
-            <el-progress :percentage="diskPercent" :stroke-width="10" :show-text="false" :color="diskPercent >= 85 ? '#dc3c3d' : '#257de0'" />
-            <span class="meter-foot">剩余 {{ bytes(runtime.diskFree) }}{{ diskPercent >= 85 ? ' · 空间偏紧，请及时清理' : '' }}</span>
-          </div>
-          <div class="mini-grid compact">
-            <div class="mini">
-              <span>进程内存</span>
-              <strong>{{ bytes(runtime.memory) }}</strong>
+            <div class="privacy-note">
+              <el-icon><Lock /></el-icon>
+              <span>私有文档保持客户端加密，统计只含数量与容量，管理后台不提供解密入口。</span>
             </div>
-            <div class="mini">
-              <span>连续运行</span>
-              <strong>{{ uptime(runtime.uptime) }}</strong>
-            </div>
-            <div class="mini">
-              <span>待提交上传</span>
-              <strong>{{ runtime.pendingUploads }}</strong>
-            </div>
-            <div class="mini">
-              <span>每账号配额</span>
-              <strong>{{ bytes(k.quota) }}</strong>
-            </div>
-          </div>
-          <div class="privacy-note">
-            <el-icon><Lock /></el-icon>
-            <span>私有文档保持客户端加密，统计只含数量与容量，管理后台不提供解密入口。</span>
-          </div>
-        </el-card>
-      </div>
+          </el-card>
+        </div>
+      </section>
 
-      <el-card v-if="shortcuts.length" shadow="never">
-        <template #header>
-          <div class="panel-head">
-            <span class="panel-title">常用功能 <small class="text-muted">快速访问业务管理</small></span>
-          </div>
-        </template>
+      <section v-if="shortcuts.length" class="overview-section" aria-labelledby="overview-shortcuts">
+        <header class="section-heading">
+          <h2 id="overview-shortcuts">常用入口</h2>
+        </header>
         <div class="shortcut-grid">
           <router-link v-for="item in shortcuts" :key="item.key" :to="'/' + item.key" class="shortcut">
-            <span class="shortcut-icon">
-              <el-icon :size="18"><component :is="menuIcon(item.icon)" /></el-icon>
-            </span>
-            <span>{{ item.title }}</span>
+            {{ item.title }}
           </router-link>
         </div>
-      </el-card>
+      </section>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import {
-  CircleCheckFilled,
-  Document,
-  Folder,
-  Lock,
-  Refresh,
-  Stamp,
-  TrendCharts,
-  User,
-  UserFilled
-} from '@element-plus/icons-vue'
+import { Lock, Refresh } from '@element-plus/icons-vue'
 import ChartCard from '@/components/ChartCard.vue'
 import { fetchDashboardStats } from '@/api/admin'
 import { runTask } from '@/utils/run'
 import { stamp } from '@/utils/format'
 import { actionLabels } from '@/utils/auditText'
-import { menuIcon } from '@/utils/icons'
 import { SERIES, barOption, bytes, lineOption, pieOption, uptime } from '@/utils/charts'
 import { menuKey, useUserStore } from '@/stores/user'
 import type { CountItem, DashboardStats } from '@/types'
@@ -168,12 +167,12 @@ const percent = (part: number, whole: number) => (whole ? Math.round((part / who
 const kpis = computed(() => {
   const v = k.value
   return [
-    { label: '注册用户', value: v.users.toLocaleString(), hint: `今日新增 ${v.newUsersToday} · 近 7 天 ${v.newUsers7d}`, icon: User, tint: 'blue' },
-    { label: '7 日活跃', value: v.activeUsers7d.toLocaleString(), hint: `占注册用户 ${percent(v.activeUsers7d, v.users)}%`, icon: TrendCharts, tint: 'green' },
-    { label: '云空间开通', value: v.spaceUsers.toLocaleString(), hint: `开通率 ${percent(v.spaceUsers, v.users)}%`, icon: UserFilled, tint: 'purple' },
-    { label: '存储占用', value: bytes(v.storageUsed), hint: '含历史版本与回收站', icon: Folder, tint: 'orange' },
-    { label: '云端文件', value: v.files.toLocaleString(), hint: `${v.versions.toLocaleString()} 个版本 · 今日上传 ${v.uploadsToday}`, icon: Document, tint: 'aqua' },
-    { label: '待审核', value: v.pendingReviews.toLocaleString(), hint: `公开内容共 ${v.publications}`, icon: Stamp, tint: v.pendingReviews ? 'red' : 'gray' }
+    { label: '注册用户', value: v.users.toLocaleString(), hint: `今日新增 ${v.newUsersToday}，近 7 天 ${v.newUsers7d}` },
+    { label: '7 日活跃', value: v.activeUsers7d.toLocaleString(), hint: '' },
+    { label: '云空间开通', value: v.spaceUsers.toLocaleString(), hint: '' },
+    { label: '存储占用', value: bytes(v.storageUsed), hint: '含历史版本与回收站' },
+    { label: '云端文件', value: v.files.toLocaleString(), hint: `${v.versions.toLocaleString()} 个版本` },
+    { label: '待审核', value: v.pendingReviews.toLocaleString(), hint: `公开内容共 ${v.publications}` }
   ]
 })
 
@@ -244,7 +243,7 @@ const spacePie = computed(() =>
       { name: '已开通', value: k.value.spaceUsers },
       { name: '未开通', value: Math.max(0, k.value.users - k.value.spaceUsers) }
     ],
-    [SERIES[0], '#c9d2de']
+    [SERIES[0], SERIES[5]]
   )
 )
 const storageBar = computed(() => {
@@ -258,14 +257,14 @@ const storageBar = computed(() => {
 const bucketPie = computed(() =>
   pieOption(
     stats.value!.storage.buckets.map((row) => ({ name: String(row.label), value: row.count })),
-    ['#c9d2de', SERIES[0], SERIES[2], SERIES[3], SERIES[1]]
+    [SERIES[5], SERIES[0], SERIES[2], SERIES[3], SERIES[1]]
   )
 )
 
 // 快捷入口取会话菜单，排除概览自身
 const shortcuts = computed(() =>
   userStore.menus
-    .map((menu) => ({ key: menuKey(menu), title: menu.title, icon: menu.icon }))
+    .map((menu) => ({ key: menuKey(menu), title: menu.title }))
     .filter((item) => item.key && item.key !== 'overview')
 )
 
@@ -279,71 +278,34 @@ onMounted(refresh)
 </script>
 
 <style scoped lang="scss">
-.kpi-row {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
+.overview-section {
+  margin-bottom: 24px;
 }
 
-.kpi-card {
+.section-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 12px;
-  min-width: 0;
-  padding: 18px 16px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-}
+  margin-bottom: 12px;
 
-.kpi-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  h2 {
+    margin: 0;
+    color: var(--text-1);
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
 
-  &.is-blue { color: #257de0; background: rgba(37, 125, 224, 0.1); }
-  &.is-green { color: #0a8f1f; background: rgba(10, 172, 35, 0.1); }
-  &.is-purple { color: #6a5cf5; background: rgba(106, 92, 245, 0.12); }
-  &.is-orange { color: #d65a1a; background: rgba(244, 114, 48, 0.12); }
-  &.is-aqua { color: #00937a; background: rgba(0, 184, 148, 0.12); }
-  &.is-red { color: #dc3c3d; background: rgba(220, 60, 61, 0.1); }
-  &.is-gray { color: #8c9bab; background: #f1f4f8; }
-}
-
-.kpi-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.kpi-label {
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.kpi-value {
-  font-size: 24px;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.kpi-hint {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-3);
+  span {
+    color: var(--text-3);
+    font-size: 12px;
+  }
 }
 
 .grid {
   display: grid;
   gap: 16px;
-  margin-bottom: 16px;
 }
 
 .grid-2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
@@ -360,11 +322,6 @@ onMounted(refresh)
   font-weight: 600;
 }
 
-.tag-icon {
-  margin-right: 4px;
-  vertical-align: -2px;
-}
-
 .mini-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -378,18 +335,19 @@ onMounted(refresh)
 .mini {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  background: #f7f8fb;
-  border-radius: 8px;
+  gap: 4px;
   min-width: 0;
+  padding: 14px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
 
   span {
+    color: var(--text-3);
     font-size: 12px;
-    color: var(--text-2);
   }
 
   strong {
+    color: var(--text-1);
     font-size: 20px;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
@@ -406,85 +364,84 @@ onMounted(refresh)
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  color: var(--text-3);
   font-size: 13px;
-  color: var(--text-2);
 
   span:first-child {
-    font-weight: 600;
     color: var(--text-1);
+    font-weight: 500;
   }
 }
 
 .meter-foot {
-  font-size: 12px;
   color: var(--text-3);
+  font-size: 12px;
 }
 
 .privacy-note {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
-  font-size: 12px;
+  padding: 12px;
   color: var(--text-2);
-  background: var(--brand-soft);
-  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 
   .el-icon {
-    color: var(--brand);
+    flex: none;
+    margin-top: 1px;
+    color: var(--text-3);
   }
 }
 
 .shortcut-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .shortcut {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 14px 16px;
+  min-height: 44px;
+  padding: 0 14px;
   color: var(--text-1);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  transition: background 0.15s, border-color 0.15s;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 13px;
+  transition: background 0.15s ease;
 
   &:hover {
-    background: #f8f7ff;
-    border-color: #cfc7fb;
+    background: var(--surface-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
   }
 }
 
-.shortcut-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  color: var(--brand);
-  background: var(--brand-soft);
-  border-radius: 8px;
-}
-
-@media (max-width: 1500px) {
-  .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (max-width: 1100px) {
-  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1200px) {
   .grid-2-1,
   .grid-1-1,
-  .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .shortcut-grid,
-  .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
-  .kpi-row,
-  .shortcut-grid { grid-template-columns: minmax(0, 1fr); }
+  .shortcut-grid,
+  .mini-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

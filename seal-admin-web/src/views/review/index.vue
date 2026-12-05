@@ -3,24 +3,22 @@
     <header class="page-heading">
       <div>
         <h1>{{ title }}</h1>
-        <p>{{ subtitle }}</p>
       </div>
       <div class="page-actions">
-        <el-button :loading="busy" @click="refresh">刷新数据</el-button>
+        <el-button :loading="busy" :icon="Refresh" aria-label="刷新" @click="refresh">刷新</el-button>
       </div>
     </header>
 
     <el-card shadow="never">
-      <div class="table-toolbar">
-        <div class="toolbar-left">
-          <el-input
-            v-model="query"
-            clearable
-            placeholder="搜索标题、分类或说明"
-            style="width: 280px"
-          />
-        </div>
-        <div class="toolbar-right">
+      <FilterBar
+        v-model="query"
+        placeholder="搜索标题、分类或说明"
+        :count-text="`共 ${filtered.length} 条`"
+        :active-filters="activeFilters"
+        @open="filterOpen = true"
+        @remove="removeFilter"
+      >
+        <template #inline>
           <div class="segment-tabs" role="tablist" aria-label="审核状态">
             <button
               v-for="tab in statusTabs"
@@ -34,14 +32,17 @@
               {{ tab.label }} <span>{{ tab.count }}</span>
             </button>
           </div>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <div v-if="!filtered.length" class="review-empty" v-loading="busy">暂无匹配的公开内容</div>
       <div v-else class="review-grid" v-loading="busy">
-        <el-card v-for="item in pagedRows" :key="item.id" shadow="hover" class="review-card">
-          <div class="review-card__title" :title="item.title">{{ item.title }}</div>
-          <p class="text-muted">{{ item.category || '未分类' }} · {{ statusLabels[item.status] || item.status }}</p>
+        <el-card v-for="item in pagedRows" :key="item.id" shadow="never" class="review-card">
+          <div class="review-card__title">{{ item.title }}</div>
+          <div class="review-card__meta">
+            <span>{{ item.category || '未分类' }}</span>
+            <el-tag effect="light" size="small">{{ statusLabels[item.status] || item.status }}</el-tag>
+          </div>
           <p v-if="item.description" class="review-card__desc">{{ item.description }}</p>
           <el-button :disabled="busy" @click="openReview(item.id)">查看资料并审核</el-button>
         </el-card>
@@ -58,6 +59,27 @@
       </div>
     </el-card>
 
+    <BottomSheet v-model="filterOpen" title="筛选审核状态">
+      <div class="filter-status-list" role="tablist" aria-label="审核状态">
+        <button
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          type="button"
+          role="tab"
+          :aria-selected="status === tab.value"
+          :class="{ active: status === tab.value }"
+          @click="status = tab.value"
+        >
+          <span>{{ tab.label }}</span>
+          <span>{{ tab.count }}</span>
+        </button>
+      </div>
+      <template #footer>
+        <el-button @click="resetFilters">重置</el-button>
+        <el-button type="primary" @click="filterOpen = false">应用筛选</el-button>
+      </template>
+    </BottomSheet>
+
     <el-dialog
       :model-value="Boolean(review)"
       title="公开内容审核"
@@ -67,12 +89,12 @@
     >
       <template v-if="review">
         <h2 class="review-dialog__title">{{ review.title }}</h2>
-        <p>状态：{{ statusLabels[review.status] || review.status }}</p>
-        <p class="text-muted">仅显示用户主动发布的公开资料，请检查原文件后决定是否发布。</p>
+        <p class="review-dialog__status">状态：{{ statusLabels[review.status] || review.status }}</p>
+        <p class="text-muted">仅显示用户主动公开的资料。</p>
         <div class="review-dialog__actions">
           <el-button :disabled="busy || review.status === 'withdrawn'" @click="download">下载公开原文件检查</el-button>
         </div>
-        <pre class="review-dialog__text">{{ review.text || '暂无文字预览，请下载公开文件检查。' }}</pre>
+        <pre class="review-dialog__text">{{ review.text || '没有文字预览，请下载原文件。' }}</pre>
       </template>
       <template #footer>
         <template v-if="review && canReview">
@@ -103,6 +125,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessageBox } from 'element-plus'
+import { Refresh } from '@element-plus/icons-vue'
+import FilterBar from '@/components/FilterBar.vue'
+import BottomSheet from '@/components/BottomSheet.vue'
 import { downloadPublication, fetchOverview, fetchPublication, reviewPublication } from '@/api/admin'
 import { runTask } from '@/utils/run'
 import { useUserStore } from '@/stores/user'
@@ -111,13 +136,12 @@ import type { Publication, PublicationDetail } from '@/types'
 const props = defineProps<{ section: 'template' | 'knowledge' | 'skin' }>()
 const userStore = useUserStore()
 
-const titles: Record<string, [string, string]> = {
-  template: ['演示模板审核', '审核用户主动发布的演示模板'],
-  knowledge: ['知识内容审核', '审核用户主动发布的知识资料'],
-  skin: ['皮肤审核', '审核用户主动发布的界面皮肤']
+const titles: Record<string, string> = {
+  template: '演示模板审核',
+  knowledge: '知识内容审核',
+  skin: '皮肤审核'
 }
-const title = computed(() => titles[props.section][0])
-const subtitle = computed(() => titles[props.section][1])
+const title = computed(() => titles[props.section])
 
 const statusLabels: Record<string, string> = {
   pending: '待审核',
@@ -132,11 +156,17 @@ const query = ref('')
 const status = ref('all')
 const page = ref(1)
 const pageSize = 12
+const filterOpen = ref(false)
 const review = ref<(Publication & Partial<PublicationDetail>) | null>(null)
 // 防止详情请求在组件卸载或会话变更后回填
 let reviewEpoch = 0
 
 const canReview = computed(() => userStore.hasPerm(`${props.section}:review`))
+
+const activeFilters = computed(() => {
+  if (status.value === 'all') return []
+  return [{ key: 'status', label: statusLabels[status.value] || status.value }]
+})
 
 // 状态页签带上当前分类下的数量
 const statusTabs = computed(() =>
@@ -165,6 +195,17 @@ const pagedRows = computed(() => filtered.value.slice((page.value - 1) * pageSiz
 watch([query, status], () => {
   page.value = 1
 })
+
+function removeFilter() {
+  status.value = 'all'
+}
+
+function resetFilters() {
+  query.value = ''
+  status.value = 'all'
+  page.value = 1
+  filterOpen.value = false
+}
 
 function refresh() {
   void runTask(busy, async () => {
@@ -228,38 +269,76 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .review-empty {
-  padding: 48px;
-  text-align: center;
+  padding: 48px 16px;
   color: var(--text-3);
+  text-align: center;
 }
 
 .review-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.review-card {
+  min-width: 0;
+
+  :deep(.el-card__body) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 10px;
+  }
+
+  .el-button {
+    margin-top: auto;
+    align-self: flex-start;
+  }
 }
 
 .review-card__title {
-  font-weight: 600;
-  font-size: 15px;
-  white-space: nowrap;
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.review-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--text-3);
+  font-size: 12px;
 }
 
 .review-card__desc {
+  display: -webkit-box;
+  min-height: 34px;
+  margin: 0;
+  overflow: hidden;
   color: var(--text-2);
   font-size: 12px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
+  line-height: 1.55;
   -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: 34px;
+  -webkit-line-clamp: 2;
 }
 
 .review-dialog__title {
   margin: 0 0 8px;
+  color: var(--text-1);
   font-size: 18px;
+  line-height: 1.4;
+}
+
+.review-dialog__status {
+  margin: 0 0 4px;
+  color: var(--text-2);
+  font-size: 13px;
 }
 
 .review-dialog__actions {
@@ -267,14 +346,69 @@ onUnmounted(() => {
 }
 
 .review-dialog__text {
-  white-space: pre-wrap;
   max-height: 40vh;
-  overflow: auto;
-  padding: 16px;
-  background: #f7f8fb;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
   margin: 0;
+  padding: 16px;
+  overflow: auto;
+  color: var(--text-1);
+  font-family: inherit;
   font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.filter-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-1);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  button.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-active);
+    font-weight: 500;
+  }
+
+  button span:last-child {
+    color: var(--text-3);
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .review-card :deep(.el-card__body) {
+    gap: 12px;
+  }
+
+  .review-card .el-button {
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .review-dialog__text {
+    max-height: none;
+  }
 }
 </style>

@@ -1,4 +1,4 @@
-// 图表统一配置：按需注册 ECharts 模块，颜色按固定分类顺序取用（已通过色觉辨识校验）
+// 图表统一配置：数据色收敛为品牌紫与中性灰，状态色只表达成功/失败。
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
@@ -6,39 +6,49 @@ import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/compon
 
 use([CanvasRenderer, BarChart, LineChart, PieChart, GridComponent, LegendComponent, TooltipComponent])
 
-// 分类色固定顺序：蓝、橙、青、黄、品红、绿、紫、红；颜色跟随实体，不随排名变化
-export const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
+// 分类色固定顺序：品牌紫、深灰、中灰、浅灰；同一条数据不随排名换色。
+export const SERIES = ['#6a5cf5', '#4f5862', '#8a8f98', '#b6bbc2', '#a99ff8', '#c9ced5', '#7d6ff0', '#d9dde2']
 // 状态色只表达成功/失败，配合文字标签使用
-export const STATUS = { good: '#0aac23', critical: '#dc3c3d' }
+export const STATUS = { good: '#247b50', critical: '#b4232b' }
 
-const INK = { primary: '#1f2d3d', secondary: '#5a6b80', muted: '#8c9bab', grid: '#eef1f6', axis: '#dfe4ec' }
+const INK = { primary: '#17191c', secondary: '#4f5862', muted: '#646d78', grid: '#eceef0', axis: '#e3e6e9' }
 
 const tooltip = {
   backgroundColor: '#ffffff',
-  borderColor: '#e8edf5',
+  borderColor: '#e3e6e9',
   borderWidth: 1,
   padding: [8, 12],
   textStyle: { color: INK.primary, fontSize: 12 },
-  extraCssText: 'box-shadow:0 4px 16px rgba(16,24,40,.08);border-radius:8px;'
+  extraCssText: 'box-shadow:0 1px 2px rgba(23,25,28,.06);border-radius:6px;',
+  triggerOn: 'click' as const
 }
 
 const categoryAxis = (data: string[], extra: Record<string, unknown> = {}) => ({
   type: 'category',
   data,
-  axisLine: { lineStyle: { color: INK.axis } },
+  axisLine: { show: false },
   axisTick: { show: false },
-  axisLabel: { color: INK.muted, fontSize: 11 },
+  axisLabel: { color: INK.muted, fontSize: 12 },
   ...extra
 })
 
 const valueAxis = (formatter?: (value: number) => string) => ({
   type: 'value',
   minInterval: 1,
+  axisLine: { show: false },
+  axisTick: { show: false },
   splitLine: { lineStyle: { color: INK.grid } },
-  axisLabel: { color: INK.muted, fontSize: 11, formatter }
+  axisLabel: { color: INK.muted, fontSize: 12, formatter }
 })
 
-const legend = { top: 0, right: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 4, textStyle: { color: INK.secondary } }
+const legend = {
+  top: 0,
+  right: 0,
+  icon: 'roundRect',
+  itemWidth: 10,
+  itemHeight: 4,
+  textStyle: { color: INK.secondary, fontSize: 12 }
+}
 
 export interface LineSeries {
   name: string
@@ -47,32 +57,25 @@ export interface LineSeries {
   area?: boolean
 }
 
-/** 折线图：多条同量纲序列共用一根纵轴，悬停出十字准线提示 */
+/** 折线图：多条同量纲序列共用一根纵轴，线尾直接标注序列名 */
 export function lineOption(days: string[], series: LineSeries[], formatter?: (value: number) => string) {
   return {
+    animation: false,
     color: series.map((item) => item.color),
     tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: INK.axis } }, valueFormatter: formatter },
     legend: series.length > 1 ? legend : undefined,
-    grid: { left: 8, right: 16, top: series.length > 1 ? 36 : 16, bottom: 4, containLabel: true },
+    grid: { left: 8, right: 24, top: series.length > 1 ? 32 : 18, bottom: 4, containLabel: true },
     xAxis: categoryAxis(days, { boundaryGap: false }),
     yAxis: valueAxis(formatter),
     series: series.map((item) => ({
       name: item.name,
       type: 'line',
       data: item.data,
-      smooth: 0.3,
+      smooth: false,
       showSymbol: false,
       symbolSize: 8,
       lineStyle: { width: 2 },
-      emphasis: { focus: 'series' },
-      areaStyle: item.area
-        ? {
-            color: {
-              type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [{ offset: 0, color: item.color + '33' }, { offset: 1, color: item.color + '00' }]
-            }
-          }
-        : undefined
+      areaStyle: item.area ? { color: item.color + '18' } : undefined
     }))
   }
 }
@@ -83,7 +86,7 @@ export interface BarSeries {
   color: string
 }
 
-/** 柱状图：圆角朝外、贴合基线；horizontal 时用于排行 */
+/** 柱状图：直角柱形，横向排行把数值放条形末端 */
 export function barOption(
   labels: string[],
   series: BarSeries[],
@@ -94,17 +97,17 @@ export function barOption(
     labelWidth = 96
   }: { horizontal?: boolean; stack?: boolean; formatter?: (v: number) => string; labelWidth?: number } = {}
 ) {
-  const radius = horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]
   const category = categoryAxis(labels, horizontal ? { inverse: true, axisLabel: { color: INK.secondary, fontSize: 12, width: labelWidth, overflow: 'truncate' } } : {})
   const value = valueAxis(formatter)
   return {
+    animation: false,
     color: series.map((item) => item.color),
-    tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(106,92,245,.06)' } }, valueFormatter: formatter },
+    tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(23,25,28,.04)' } }, valueFormatter: formatter },
     legend: series.length > 1 ? legend : undefined,
-    grid: { left: 8, right: horizontal ? 48 : 16, top: series.length > 1 ? 36 : 16, bottom: 4, containLabel: true },
-    xAxis: horizontal ? value : category,
+    grid: { left: 8, right: horizontal ? 60 : 54, top: series.length > 1 ? 32 : 18, bottom: 4, containLabel: true },
+    xAxis: horizontal ? { ...value, axisLabel: { show: false }, splitLine: { show: false } } : category,
     yAxis: horizontal ? category : value,
-    series: series.map((item, index) => ({
+    series: series.map((item) => ({
       name: item.name,
       type: 'bar',
       data: item.data,
@@ -112,8 +115,7 @@ export function barOption(
       barMaxWidth: horizontal ? 14 : 18,
       barGap: '20%',
       itemStyle: {
-        // 堆叠时只给顶层圆角，层间留 2px 表面色缝隙
-        borderRadius: stack && index < series.length - 1 ? 0 : radius,
+        borderRadius: 0,
         borderColor: '#ffffff',
         borderWidth: stack ? 1 : 0
       },
@@ -129,27 +131,26 @@ export interface PieItem {
   value: number
 }
 
-/** 环形图：扇区之间 2px 表面色缝隙，直接标注名称与占比 */
+/** 环形图：直接标注名称与占比，不再叠加图例 */
 export function pieOption(items: PieItem[], colors: string[] = SERIES, formatter?: (v: number) => string) {
   const total = items.reduce((sum, item) => sum + item.value, 0)
   return {
+    animation: false,
     color: colors,
     tooltip: {
       ...tooltip,
       trigger: 'item',
-      formatter: (p: any) => `${p.marker}${p.name}<br/><b>${formatter ? formatter(p.value) : p.value}</b> · ${p.percent}%`
+      formatter: (p: any) => `${p.marker}${p.name}<br/><b>${formatter ? formatter(p.value) : p.value}</b> ${p.percent}%`
     },
-    // 图例单行滚动，避免多分类时折行压到扇区标注
-    legend: { ...legend, type: 'scroll', top: 'auto', bottom: 0, right: 'center', left: 'center', pageIconSize: 10 },
     series: [
       {
         type: 'pie',
-        radius: ['40%', '60%'],
+        radius: ['38%', '58%'],
         center: ['50%', '45%'],
         avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#ffffff', borderWidth: 2, borderRadius: 4 },
-        label: { color: INK.secondary, fontSize: 11, formatter: '{b}\n{d}%' },
-        labelLine: { length: 8, length2: 8, lineStyle: { color: INK.axis } },
+        itemStyle: { borderColor: '#ffffff', borderWidth: 1 },
+        label: { color: INK.secondary, fontSize: 11, lineHeight: 16, formatter: '{b}\n{d}%' },
+        labelLine: { length: 6, length2: 6, lineStyle: { color: INK.axis } },
         data: total === 0 ? [] : items.filter((item) => item.value > 0)
       }
     ]

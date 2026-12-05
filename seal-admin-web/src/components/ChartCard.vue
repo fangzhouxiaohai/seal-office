@@ -2,7 +2,7 @@
   <el-card shadow="never" class="chart-card">
     <template #header>
       <div class="chart-head">
-        <div>
+        <div class="chart-head__text">
           <span class="chart-title">{{ title }}</span>
           <span v-if="subtitle" class="chart-subtitle">{{ subtitle }}</span>
         </div>
@@ -10,7 +10,6 @@
       </div>
     </template>
     <div v-if="empty" class="chart-empty" :style="{ height: height + 'px' }">
-      <el-icon :size="28"><DataAnalysis /></el-icon>
       <span>{{ emptyText }}</span>
     </div>
     <v-chart v-else-if="option" class="chart-body" :style="{ height: height + 'px' }" :option="option" autoresize />
@@ -20,7 +19,6 @@
 
 <script setup lang="ts">
 import VChart from 'vue-echarts'
-import { DataAnalysis } from '@element-plus/icons-vue'
 import '@/utils/charts'
 
 withDefaults(
@@ -44,20 +42,28 @@ withDefaults(
 
 .chart-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
 
+.chart-head__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .chart-title {
-  font-weight: 600;
   color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .chart-subtitle {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-top: 2px;
   color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .chart-body {
@@ -66,11 +72,18 @@ withDefaults(
 
 .chart-empty {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   color: var(--text-3);
   font-size: 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+@media (max-width: 768px) {
+  .chart-body,
+  .chart-empty {
+    height: 180px !important;
+  }
 }
 </style>

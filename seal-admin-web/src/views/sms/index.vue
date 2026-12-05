@@ -1,11 +1,11 @@
 <template>
-  <div class="page-container">
+  <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
     <header class="page-heading">
       <div>
         <h1>短信服务</h1>
-        <p>验证码短信通道配置、发送统计与发送记录</p>
+        <p>通道配置、发送统计与发送记录</p>
       </div>
-      <div class="page-actions">
+      <div class="page-actions hide-mobile">
         <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新数据</el-button>
       </div>
     </header>
@@ -19,34 +19,32 @@
         show-icon
         :closable="false"
         class="config-alert"
-        title="短信通道未配置访问密钥：用户暂时无法收到登录验证码。请在服务器环境文件中设置 ALIYUN_ACCESS_KEY_ID 与 ALIYUN_ACCESS_KEY_SECRET 后重启服务。"
+        title="短信通道未配置：用户无法收到登录验证码。请在服务器环境变量中设置 ALIYUN_ACCESS_KEY_ID 与 ALIYUN_ACCESS_KEY_SECRET 后重启服务。"
       />
 
-      <!-- 指标 -->
-      <div class="kpi-row">
-        <div v-for="item in kpis" :key="item.label" class="kpi-card">
+      <div class="kpi-strip kpi-strip--five" aria-label="短信指标">
+        <div v-for="item in kpis" :key="item.label" class="kpi-cell">
           <span class="kpi-label">{{ item.label }}</span>
           <strong class="kpi-value">{{ item.value }}</strong>
-          <span class="kpi-hint">{{ item.hint }}</span>
+          <span v-if="item.hint" class="kpi-hint">{{ item.hint }}</span>
         </div>
       </div>
 
       <div class="grid grid-2-1">
-        <ChartCard title="发送趋势" subtitle="近 30 天每日发送成功与失败条数" :option="trendBar" :height="300" />
+        <ChartCard title="发送趋势" subtitle="每日发送成功与失败条数" :option="trendBar" :height="300" />
 
-        <!-- 通道配置 -->
         <el-card shadow="never">
           <template #header>
             <div class="panel-head">
               <span class="panel-title">通道配置</span>
-              <el-tag :type="data.config.configured ? 'success' : 'warning'" effect="light" round>
-                <el-icon class="tag-icon"><component :is="data.config.configured ? CircleCheckFilled : WarningFilled" /></el-icon>
+              <el-tag :type="data.config.configured ? 'success' : 'warning'" effect="light">
                 {{ data.config.configured ? '已配置' : '未配置' }}
               </el-tag>
             </div>
           </template>
           <dl class="config-list">
-            <div><dt>服务商</dt><dd>{{ data.config.provider }} · {{ data.config.region }}</dd></div>
+            <div><dt>服务商</dt><dd>{{ data.config.provider }}</dd></div>
+            <div><dt>区域</dt><dd>{{ data.config.region }}</dd></div>
             <div><dt>访问密钥</dt><dd class="mono">{{ data.config.accessKey || '未设置' }}</dd></div>
             <div>
               <dt>短信签名</dt>
@@ -59,15 +57,15 @@
             <div v-if="data.config.updated"><dt>最近修改</dt><dd>{{ stamp(data.config.updated) }}</dd></div>
           </dl>
           <div v-if="canWrite" class="config-actions">
-            <el-button type="primary" plain :icon="EditPen" @click="openSettings">修改签名模板</el-button>
-            <el-button :icon="Promotion" :disabled="!data.config.configured" @click="testVisible = true">测试发送</el-button>
+            <el-button type="primary" plain @click="openSettings">修改签名模板</el-button>
+            <el-button :disabled="!data.config.configured" @click="testVisible = true">测试发送</el-button>
           </div>
           <p class="config-tip">访问密钥只从服务器环境文件读取，后台仅显示脱敏标识，不提供修改与回显。</p>
         </el-card>
       </div>
 
       <div class="grid grid-3">
-        <ChartCard title="发送结果" subtitle="近 30 天" :option="resultPie" :height="260" :empty="!data.stats.monthSent && !data.stats.monthFailed" />
+        <ChartCard title="发送成功与失败" subtitle="近 30 天" :option="resultPie" :height="260" :empty="!data.stats.monthSent && !data.stats.monthFailed" />
         <ChartCard title="发送时段" subtitle="近 24 小时各小时发送条数" :option="hourlyBar" :height="260" />
         <ChartCard title="验证码用途" subtitle="近 30 天" :option="purposePie" :height="260" :empty="!data.purposes.length" />
       </div>
@@ -96,22 +94,32 @@
         </el-card>
       </div>
 
-      <!-- 发送记录 -->
       <el-card shadow="never">
         <template #header>
           <div class="panel-head">
-            <span class="panel-title">发送记录 <small class="text-muted">保留 {{ data.limits.retentionDays }} 天，手机号与 IP 已脱敏</small></span>
-            <div class="log-filters">
-              <el-input v-model="phone" placeholder="按手机号筛选" clearable style="width: 170px" @change="search" @clear="search" />
-              <el-select v-model="status" style="width: 120px" @change="search">
-                <el-option label="全部结果" value="all" />
-                <el-option label="发送成功" value="sent" />
-                <el-option label="发送失败" value="failed" />
-              </el-select>
-            </div>
+            <span class="panel-title">发送记录</span>
+            <span class="text-muted">保留 {{ data.limits.retentionDays }} 天，手机号与 IP 已脱敏</span>
           </div>
         </template>
-        <el-table v-loading="logBusy" :data="logs" empty-text="暂无发送记录">
+        <FilterBar
+          v-model="phone"
+          placeholder="按手机号筛选"
+          :count-text="`共 ${total} 条`"
+          :active-filters="activeFilters"
+          @search="search"
+          @open="filterOpen = true"
+          @remove="removeFilter"
+        >
+          <template #inline>
+            <el-select v-model="status" aria-label="发送结果筛选" style="width: 120px" @change="search">
+              <el-option label="全部结果" value="all" />
+              <el-option label="发送成功" value="sent" />
+              <el-option label="发送失败" value="failed" />
+            </el-select>
+          </template>
+        </FilterBar>
+
+        <el-table v-loading="logBusy" :data="logs" class="desktop-table" empty-text="暂无发送记录">
           <el-table-column label="时间" min-width="170">
             <template #default="{ row }">{{ stamp(row.time) }}</template>
           </el-table-column>
@@ -127,14 +135,36 @@
           </el-table-column>
           <el-table-column label="结果" min-width="200">
             <template #default="{ row }">
-              <span class="status" :class="row.status">
-                <el-icon><component :is="row.status === 'sent' ? CircleCheckFilled : CircleCloseFilled" /></el-icon>
-                {{ row.status === 'sent' ? '发送成功' : '发送失败' }}
-              </span>
+              <span class="status" :class="row.status">{{ row.status === 'sent' ? '发送成功' : '发送失败' }}</span>
               <span v-if="row.error" class="error-text">{{ row.error }}</span>
             </template>
           </el-table-column>
         </el-table>
+
+        <div v-if="logs.length" class="mobile-record-list">
+          <article v-for="row in logs" :key="row.id" class="record-card">
+            <div class="record-card__head">
+              <div>
+                <div class="record-card__title">{{ row.phone }}</div>
+                <div class="record-card__meta">{{ stamp(row.time) }}</div>
+              </div>
+              <el-tag :type="row.status === 'sent' ? 'success' : 'danger'" effect="light">
+                {{ row.status === 'sent' ? '发送成功' : '发送失败' }}
+              </el-tag>
+            </div>
+            <dl class="record-card__facts">
+              <div class="record-card__fact"><dt>用途</dt><dd>{{ purposeName(row.purpose) }}</dd></div>
+              <div class="record-card__fact"><dt>来源</dt><dd>{{ row.source === 'admin' ? '后台测试' : '用户请求' }}</dd></div>
+              <div class="record-card__fact"><dt>IP</dt><dd class="mono">{{ row.ip || '—' }}</dd></div>
+              <div class="record-card__fact" style="grid-column: 1 / -1">
+                <dt>失败原因</dt><dd>{{ row.error || '—' }}</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <div v-if="!logs.length" class="mobile-empty">暂无发送记录</div>
+
         <div class="pager">
           <el-pagination
             v-model:current-page="page"
@@ -148,8 +178,36 @@
       </el-card>
     </template>
 
+    <MobileActionBar v-if="canWrite">
+      <el-button type="primary" :disabled="!data?.config.configured" @click="testVisible = true">测试发送</el-button>
+      <el-button @click="moreOpen = true">更多</el-button>
+    </MobileActionBar>
+
+    <BottomSheet v-model="moreOpen" title="更多操作">
+      <div class="bottom-sheet__actions">
+        <el-button @click="moreOpen = false; openSettings()">修改签名模板</el-button>
+        <el-button :loading="busy" @click="refresh(); moreOpen = false">刷新数据</el-button>
+      </div>
+    </BottomSheet>
+
+    <BottomSheet v-model="filterOpen" title="筛选发送记录">
+      <el-form label-position="top">
+        <el-form-item label="发送结果">
+          <el-select v-model="status" style="width: 100%">
+            <el-option label="全部结果" value="all" />
+            <el-option label="发送成功" value="sent" />
+            <el-option label="发送失败" value="failed" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="resetFilters">重置</el-button>
+        <el-button type="primary" @click="applyFilters">应用筛选</el-button>
+      </template>
+    </BottomSheet>
+
     <el-dialog v-model="settingsVisible" title="修改签名与模板" width="460px">
-      <el-form label-width="96px" @submit.prevent>
+      <el-form label-position="top" @submit.prevent>
         <el-form-item label="短信签名">
           <el-input v-model="form.sign" maxlength="30" show-word-limit />
         </el-form-item>
@@ -161,20 +219,20 @@
       <template #footer>
         <el-button @click="restoreDefault">恢复默认</el-button>
         <el-button @click="settingsVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="saveSettings">保存</el-button>
+        <el-button type="primary" :loading="saving" @click="saveSettings">保存签名与模板</el-button>
       </template>
     </el-dialog>
 
     <el-dialog v-model="testVisible" title="测试发送" width="420px">
-      <el-form label-width="80px" @submit.prevent>
+      <el-form label-position="top" @submit.prevent>
         <el-form-item label="手机号">
-          <el-input v-model="testPhone" maxlength="11" placeholder="接收测试短信的手机号" />
+          <el-input v-model="testPhone" maxlength="11" />
         </el-form-item>
       </el-form>
       <p class="dialog-tip">将用当前签名和模板发送一条随机验证码，产生一条真实短信计费；每 60 秒最多测试一次。</p>
       <template #footer>
         <el-button @click="testVisible = false">取消</el-button>
-        <el-button type="primary" :loading="testing" @click="sendTest">发送</el-button>
+        <el-button type="primary" :loading="testing" @click="sendTest">发送测试短信</el-button>
       </template>
     </el-dialog>
   </div>
@@ -183,8 +241,11 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { CircleCheckFilled, CircleCloseFilled, EditPen, Promotion, Refresh, WarningFilled } from '@element-plus/icons-vue'
+import { Refresh } from '@element-plus/icons-vue'
 import ChartCard from '@/components/ChartCard.vue'
+import FilterBar from '@/components/FilterBar.vue'
+import BottomSheet from '@/components/BottomSheet.vue'
+import MobileActionBar from '@/components/MobileActionBar.vue'
 import { fetchSmsLogs, fetchSmsSummary, sendSmsTest, updateSmsSettings } from '@/api/admin'
 import { runTask } from '@/utils/run'
 import { stamp } from '@/utils/format'
@@ -268,6 +329,14 @@ const size = 15
 const total = ref(0)
 const status = ref('all')
 const phone = ref('')
+const filterOpen = ref(false)
+const moreOpen = ref(false)
+
+const statusNames: Record<string, string> = { sent: '发送成功', failed: '发送失败' }
+const activeFilters = computed(() => {
+  if (status.value === 'all') return []
+  return [{ key: 'status', label: statusNames[status.value] || status.value }]
+})
 
 function loadLogs() {
   void runTask(logBusy, async () => {
@@ -280,6 +349,24 @@ function loadLogs() {
 function search() {
   page.value = 1
   loadLogs()
+}
+
+function removeFilter() {
+  status.value = 'all'
+  search()
+}
+
+function resetFilters() {
+  phone.value = ''
+  status.value = 'all'
+  page.value = 1
+  filterOpen.value = false
+  loadLogs()
+}
+
+function applyFilters() {
+  filterOpen.value = false
+  search()
 }
 
 function refresh() {
@@ -337,41 +424,6 @@ onMounted(refresh)
   margin-bottom: 16px;
 }
 
-.kpi-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.kpi-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 18px 20px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-}
-
-.kpi-label {
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.kpi-value {
-  font-size: 26px;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-
-.kpi-hint {
-  font-size: 12px;
-  color: var(--text-3);
-}
-
 .grid {
   display: grid;
   gap: 16px;
@@ -394,11 +446,6 @@ onMounted(refresh)
   font-weight: 600;
 }
 
-.tag-icon {
-  margin-right: 4px;
-  vertical-align: -2px;
-}
-
 .config-list {
   margin: 0;
 
@@ -407,7 +454,7 @@ onMounted(refresh)
     justify-content: space-between;
     gap: 12px;
     padding: 10px 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--rule);
   }
 
   div:last-child {
@@ -416,8 +463,8 @@ onMounted(refresh)
 
   dt {
     flex: 0 0 auto;
+    color: var(--text-3);
     font-size: 13px;
-    color: var(--text-2);
   }
 
   dd {
@@ -429,7 +476,7 @@ onMounted(refresh)
 
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .config-actions {
@@ -441,31 +488,32 @@ onMounted(refresh)
 .config-tip,
 .dialog-tip {
   margin: 12px 0 0;
-  font-size: 12px;
   color: var(--text-3);
+  font-size: 12px;
   line-height: 1.6;
 }
 
 .limit-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .limit {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  background: #f7f8fb;
-  border-radius: 8px;
+  gap: 4px;
+  padding: 12px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
 
   span {
+    color: var(--text-3);
     font-size: 12px;
-    color: var(--text-2);
   }
 
   strong {
+    color: var(--text-1);
     font-size: 18px;
     font-variant-numeric: tabular-nums;
   }
@@ -478,8 +526,8 @@ onMounted(refresh)
 .ip-title {
   display: block;
   margin-bottom: 6px;
+  color: var(--text-3);
   font-size: 12px;
-  color: var(--text-2);
 }
 
 .ip-row {
@@ -487,27 +535,21 @@ onMounted(refresh)
   justify-content: space-between;
   padding: 6px 0;
   font-size: 13px;
-  border-bottom: 1px dashed var(--border);
-}
-
-.log-filters {
-  display: flex;
-  gap: 8px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
 
-  &.sent { color: #0a8f1f; }
-  &.failed { color: #dc3c3d; }
+  &.sent { color: var(--positive); }
+  &.failed { color: var(--negative); }
 }
 
 .error-text {
   display: block;
-  font-size: 12px;
   color: var(--text-3);
+  font-size: 12px;
 }
 
 .pager {
@@ -516,19 +558,31 @@ onMounted(refresh)
   margin-top: 16px;
 }
 
-@media (max-width: 1300px) {
-  .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
 @media (max-width: 1100px) {
-  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2-1,
   .grid-1-1,
-  .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-@media (max-width: 600px) {
-  .kpi-row,
-  .limit-grid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 768px) {
+  .limit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .config-actions {
+    display: none;
+  }
+
+  .pager {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .limit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

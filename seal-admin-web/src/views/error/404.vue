@@ -14,7 +14,7 @@ const router = useRouter()
 
 <style scoped>
 .error-page {
-  height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -24,10 +24,10 @@ const router = useRouter()
 }
 
 .error-code {
-  font-size: 72px;
-  font-weight: 700;
+  font-size: 40px;
+  font-weight: 600;
   color: var(--brand);
-  letter-spacing: 4px;
+  letter-spacing: -0.02em;
 }
 
 .error-text {

@@ -1,12 +1,12 @@
 <template>
-  <div class="page-container">
+  <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
     <header class="page-heading">
       <div>
         <h1>文档转换</h1>
-        <p>管理手机兼容格式转换、访问令牌与任务状态</p>
+        <p>手机格式转换、访问令牌与任务记录</p>
       </div>
-      <div class="page-actions">
-        <el-button :loading="busy" @click="refresh">刷新状态</el-button>
+      <div class="page-actions hide-mobile">
+        <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新状态</el-button>
         <el-button
           v-if="canWrite"
           type="primary"
@@ -34,7 +34,7 @@
         <el-card shadow="never">
           <div class="stat-title">本次启动成功 / 失败</div>
           <strong class="stat-value">{{ state.statistics?.succeeded ?? '暂无数据' }} / {{ state.statistics?.failed ?? '暂无数据' }}</strong>
-          <p class="text-muted">服务重启后此统计重新计数</p>
+          <p class="text-muted">服务重启后重新计数</p>
         </el-card>
       </div>
 
@@ -49,7 +49,10 @@
               </div>
             </el-form-item>
           </el-form>
-          <p>访问令牌：{{ state.config.tokenConfigured ? '已配置 · 指纹 ' + state.config.tokenFingerprint : '尚未生成' }}</p>
+          <div class="token-status">
+            <p>访问令牌{{ state.config.tokenConfigured ? '已配置' : '尚未生成' }}</p>
+            <p v-if="state.config.tokenConfigured" class="mono token-fingerprint">指纹 {{ state.config.tokenFingerprint }}</p>
+          </div>
           <p class="text-muted">手机设置 → 文档格式兼容，填写此地址和访问令牌。每次上传正文前由用户确认。</p>
           <el-button v-if="canWrite" type="primary" plain :disabled="busy || !state.connected" @click="confirmReset = true">
             {{ state.config.tokenConfigured ? '重置访问令牌' : '生成访问令牌' }}
@@ -69,23 +72,22 @@
               </el-radio-group>
             </el-form-item>
           </el-form>
-          <p class="text-muted">单文件限制 / 转换超时：20 MiB / 90 秒</p>
-          <p class="text-muted">
-            最后真实转换测试：{{ lastTestText }}
-          </p>
+          <p class="text-muted">单文件 20 MiB，超时 90 秒</p>
+          <p class="text-muted">最后真实转换测试：{{ lastTestText }}</p>
           <p class="text-muted">暂停会拒绝新请求，已开始的任务继续完成。设置与令牌重置记入操作记录。</p>
-          <el-button v-if="canWrite" type="primary" :loading="busy" @click="save">保存转换配置</el-button>
+          <el-button v-if="canWrite" class="config-save" type="primary" :loading="busy" @click="save">保存转换配置</el-button>
         </el-card>
       </div>
 
       <el-card shadow="never">
         <template #header>近期转换任务</template>
-        <div class="table-toolbar">
-          <div class="toolbar-left">
-            <el-input v-model="search" clearable placeholder="搜索格式、结果或失败原因" style="width: 280px" />
-          </div>
-        </div>
-        <el-table :data="pagedJobs" stripe>
+        <FilterBar
+          v-model="search"
+          placeholder="搜索格式、结果或失败原因"
+          :count-text="`共 ${jobs.length} 条`"
+          :show-filter="false"
+        />
+        <el-table :data="pagedJobs" class="desktop-table">
           <el-table-column label="开始时间" width="170">
             <template #default="{ row }">{{ new Date(row.startedAt).toLocaleString('zh-CN', { hour12: false }) }}</template>
           </el-table-column>
@@ -105,10 +107,37 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="error" label="原因" min-width="180" show-overflow-tooltip>
-            <template #default="{ row }">{{ row.error || '—' }}</template>
+          <el-table-column label="原因" min-width="180">
+            <template #default="{ row }">
+              <ClickText v-if="row.error" :text="row.error" />
+              <span v-else class="text-muted">—</span>
+            </template>
           </el-table-column>
         </el-table>
+
+        <div v-if="pagedJobs.length" class="mobile-record-list">
+          <article v-for="(row, index) in pagedJobs" :key="`${row.startedAt}-${index}`" class="record-card">
+            <div class="record-card__head">
+              <div>
+                <div class="record-card__title">{{ row.inputFormat.toUpperCase() }} → {{ row.outputFormat.toUpperCase() }}</div>
+                <div class="record-card__meta">{{ new Date(row.startedAt).toLocaleString('zh-CN', { hour12: false }) }}</div>
+              </div>
+              <el-tag :type="row.status === 'succeeded' ? 'success' : 'danger'" effect="light">
+                {{ row.status === 'succeeded' ? '成功' : '失败' }}
+              </el-tag>
+            </div>
+            <dl class="record-card__facts">
+              <div class="record-card__fact"><dt>文件大小</dt><dd>{{ (row.inputBytes / 1048576).toFixed(2) }} MiB</dd></div>
+              <div class="record-card__fact"><dt>用时</dt><dd>{{ (row.milliseconds / 1000).toFixed(2) }} 秒</dd></div>
+              <div class="record-card__fact" style="grid-column: 1 / -1">
+                <dt>原因</dt><dd>{{ row.error || '—' }}</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <div v-if="!pagedJobs.length" class="mobile-empty">暂无匹配的转换任务</div>
+
         <div class="pagination-bar">
           <el-pagination
             v-model:current-page="jobPage"
@@ -122,6 +151,23 @@
       </el-card>
     </template>
 
+    <MobileActionBar v-if="canWrite">
+      <el-button type="primary" :loading="busy" @click="save">保存转换配置</el-button>
+      <el-button @click="moreOpen = true">更多</el-button>
+    </MobileActionBar>
+
+    <BottomSheet v-model="moreOpen" title="更多操作">
+      <div class="bottom-sheet__actions">
+        <el-button :loading="busy" @click="refresh(); moreOpen = false">刷新状态</el-button>
+        <el-button :disabled="busy || !state?.engine?.ready || state?.testing" @click="test(); moreOpen = false">
+          测试真实文档转换
+        </el-button>
+        <el-button :disabled="busy || !state?.connected" @click="moreOpen = false; confirmReset = true">
+          {{ state?.config.tokenConfigured ? '重置访问令牌' : '生成访问令牌' }}
+        </el-button>
+      </div>
+    </BottomSheet>
+
     <el-dialog
       v-model="confirmReset"
       :title="state?.config.tokenConfigured ? '重置访问令牌' : '生成访问令牌'"
@@ -130,7 +176,7 @@
       <span>{{ state?.config.tokenConfigured ? '重置后手机原令牌失效，正在运行的任务会继续完成。' : '令牌只在生成后显示一次。' }}</span>
       <template #footer>
         <el-button @click="confirmReset = false">取消</el-button>
-        <el-button type="primary" :loading="busy" @click="rotate">确定</el-button>
+        <el-button type="primary" :loading="busy" @click="rotate">{{ state?.config.tokenConfigured ? '重置令牌' : '生成令牌' }}</el-button>
       </template>
     </el-dialog>
 
@@ -146,7 +192,7 @@
       <el-input :model-value="issuedToken" type="password" show-password readonly />
       <template #footer>
         <el-button type="primary" @click="copy(issuedToken)">复制访问令牌</el-button>
-        <el-button @click="issuedToken = ''">已保存，关闭</el-button>
+        <el-button @click="issuedToken = ''">关闭</el-button>
       </template>
     </el-dialog>
   </div>
@@ -155,6 +201,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Refresh } from '@element-plus/icons-vue'
+import FilterBar from '@/components/FilterBar.vue'
+import BottomSheet from '@/components/BottomSheet.vue'
+import MobileActionBar from '@/components/MobileActionBar.vue'
+import ClickText from '@/components/ClickText.vue'
 import { fetchConverter, resetConverterToken, saveConverter, testConverter } from '@/api/admin'
 import { runTask } from '@/utils/run'
 import { useUserStore } from '@/stores/user'
@@ -172,12 +223,13 @@ const jobPage = ref(1)
 const jobPageSize = 10
 const confirmReset = ref(false)
 const issuedToken = ref('')
+const moreOpen = ref(false)
 let disposed = false
 
 const lastTestText = computed(() => {
   const last = state.value?.lastTest
   if (!last) return '尚未运行'
-  return (last.passed ? '通过' : '失败') + ' · ' + new Date(last.finishedAt).toLocaleString('zh-CN', { hour12: false })
+  return (last.passed ? '通过' : '失败') + '，' + new Date(last.finishedAt).toLocaleString('zh-CN', { hour12: false })
 })
 
 const jobs = computed(() => {
@@ -275,12 +327,13 @@ onUnmounted(() => {
 }
 
 .stat-title {
-  font-size: 13px;
-  color: var(--text-2);
   margin-bottom: 8px;
+  color: var(--text-3);
+  font-size: 12px;
 }
 
 .stat-value {
+  color: var(--text-1);
   font-size: 24px;
   line-height: 1.35;
 }
@@ -294,14 +347,40 @@ onUnmounted(() => {
 
 .endpoint-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
+}
+
+.token-status {
+  margin: 0 0 8px;
+
+  p {
+    margin: 0;
+    color: var(--text-1);
+    font-size: 13px;
+  }
+}
+
+.token-fingerprint {
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 12px;
 }
 
 @media (max-width: 900px) {
   .stat-row,
   .converter-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .endpoint-row {
+    flex-direction: column;
+  }
+
+  .config-save {
+    display: none;
   }
 }
 </style>
