@@ -7,6 +7,7 @@
       </div>
       <div class="page-actions hide-mobile">
         <el-button :loading="busy" :icon="Refresh" @click="refresh">刷新数据</el-button>
+        <el-button v-if="canWrite" type="primary" :disabled="busy" @click="create">{{ createLabel }}</el-button>
       </div>
     </header>
 
@@ -43,7 +44,7 @@
               <el-button link type="primary" @click="edit(row)">编辑</el-button>
               <el-button link type="danger" :disabled="busy" @click="confirmDelete(row)">删除</el-button>
             </template>
-            <span v-else class="text-muted">只读</span>
+            <span v-else class="text-muted">{{ row.builtin ? '内置账号不可修改' : '只读' }}</span>
           </template>
         </el-table-column>
       </el-table>
@@ -65,7 +66,7 @@
               <el-button link type="primary" @click="edit(row)">编辑</el-button>
               <el-button link type="danger" :disabled="busy" @click="confirmDelete(row)">删除</el-button>
             </template>
-            <span v-else class="text-muted">只读</span>
+            <span v-else class="text-muted">{{ row.builtin ? '内置账号不可修改' : '只读' }}</span>
           </template>
         </el-table-column>
       </el-table>
@@ -91,7 +92,7 @@
         <el-table-column label="操作" width="80" fixed="right">
           <template #default="{ row }">
             <el-button v-if="canWrite" link type="primary" @click="edit(row)">编辑</el-button>
-            <span v-else class="text-muted">只读</span>
+            <span v-else class="text-muted">{{ row.builtin ? '内置账号不可修改' : '只读' }}</span>
           </template>
         </el-table-column>
       </el-table>
@@ -102,7 +103,7 @@
             <div class="record-card__head">
               <div>
                 <div class="record-card__title">{{ row.username }}</div>
-                <div class="record-card__meta">{{ row.builtin ? '内置超管' : '管理员' }}</div>
+                <div class="record-card__meta">{{ row.builtin ? '内置超管，不可修改' : '管理员' }}</div>
               </div>
               <el-tag :type="row.enabled ? 'success' : 'danger'" effect="light">{{ row.enabled ? '启用' : '禁用' }}</el-tag>
             </div>
