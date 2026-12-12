@@ -21,6 +21,18 @@ const outputs = path.join(directory, 'unpackage/dist/build/app-harmony')
 const appFile = path.join(outputs, 'build/outputs/release/app-harmony-release-signed.app')
 const hapFile = path.join(outputs, 'entry/build/release/outputs/default/entry-default-signed.hap')
 
+export function releaseProfilePath(environment = process.env, platform = process.platform) {
+  const signingRoot = environment.SEAL_SIGNING_ROOT || (platform === 'win32' ? 'D:/seal-office-signing' : '')
+  if (!signingRoot) throw new Error('请将 SEAL_SIGNING_ROOT 指向当前主体的签名目录')
+  return path.join(signingRoot, 'harmony', 'seal-office-release-20261023Release.p7b')
+}
+
+export function assertReleaseProfile(expected, extracted) {
+  if (!expected.length || !expected.equals(extracted)) {
+    throw new Error('包内发布 Profile 与当前主体不一致，已停止归档。请核对 HBuilderX 发布签名配置。')
+  }
+}
+
 async function signTool() {
   const defaults = process.platform === 'darwin'
     ? ['/Applications/DevEco-Studio.app']
@@ -35,12 +47,18 @@ async function signTool() {
   return null
 }
 
-function verify(tool, file, temporary) {
-  const output = execFileSync(tool.java, ['-jar', tool.jar, 'verify-app', '-inFile', file, '-outCertChain', path.join(temporary, 'chain.cer'), '-outProfile', path.join(temporary, 'profile.p7b')], { encoding: 'utf8', windowsHide: true })
+async function verify(tool, file, temporary, expectedProfile) {
+  const profile = path.join(temporary, path.basename(file) + '.p7b')
+  const chain = path.join(temporary, path.basename(file) + '.cer')
+  const output = execFileSync(tool.java, ['-jar', tool.jar, 'verify-app', '-inFile', file, '-outCertChain', chain, '-outProfile', profile], { encoding: 'utf8', windowsHide: true })
   if (!/verify-app success/.test(output)) throw new Error('鸿蒙签名校验失败：' + path.basename(file))
+  assertReleaseProfile(expectedProfile, await fs.readFile(profile))
 }
 
 export async function packHarmony() {
+  const expectedProfile = await fs.readFile(releaseProfilePath()).catch(() => {
+    throw new Error('找不到当前主体的鸿蒙发布 Profile，请检查签名目录')
+  })
   const manifest = JSON.parse(await fs.readFile(path.join(directory, 'manifest.json'), 'utf8'))
   const version = manifest.versionName
   const tool = await signTool()
@@ -54,8 +72,8 @@ export async function packHarmony() {
   try {
     await verifyReleaseApi(await JSZip.loadAsync(await fs.readFile(appFile)), false)
     await verifyReleaseApi(await JSZip.loadAsync(await fs.readFile(hapFile)), true)
-    verify(tool, appFile, temporary)
-    verify(tool, hapFile, temporary)
+    await verify(tool, appFile, temporary, expectedProfile)
+    await verify(tool, hapFile, temporary, expectedProfile)
   } finally {
     await fs.rm(temporary, { recursive: true, force: true })
   }
@@ -67,6 +85,9 @@ export async function packHarmony() {
     await fs.writeFile(path.join(target, name), bytes)
     result.files.push({ name, bytes: bytes.length, sha256: sha256(bytes) })
   }
+  const storeDirectory = path.join(target, 'appgallery')
+  await fs.mkdir(storeDirectory, { recursive: true })
+  await fs.copyFile(appFile, path.join(storeDirectory, path.basename(appFile)))
   console.log(JSON.stringify(result, null, 2))
   console.log('HAP 使用 manifest 中的签名配置：Release Profile 只能经 AppGallery（含测试渠道）安装；直接用 hdc 安装到手机需要包含该手机 UDID 的调试 Profile。')
 }

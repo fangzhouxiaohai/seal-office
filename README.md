@@ -879,4 +879,4 @@ renderer/src/
 官网下载区直接使用服务器后台发布附件地址：Windows、macOS、Linux、安卓、鸿蒙分别指向 `https://seal.xingmasoft.com/api/v1/release-assets/<附件ID>/<文件名>`，版本号与附件 ID 随每个版本同步更新；附件未上架或已下架时链接返回 404。macOS 使用通用 DMG（Apple 芯片与 Intel 通用），不按架构拆分。官网位于 `website/`，在该目录运行 `npx vite build` 构建到 `website-dist/`。
 构建完成后在仓库根目录运行 `node scripts/update-website.cjs` 发布：脚本校验入口与资源、切换 `websitecurrent`，本机回环验收失败时自动回滚官网。
 
-2.8.3 鸿蒙商店上传候选使用构建输出名称，详见[应用市场解析复核](docs/verification/v2.8.3/README.md#鸿蒙应用市场解析复核)。
+2.8.3 鸿蒙上架包已使用当前主体的发布 Profile 重新签名，见[错误码 993 排查与补包记录](docs/verification/v2.8.3/README.md#错误码-993-排查与补包)。本机签名目录及旧主体禁用规则见 [AGENTS.md](AGENTS.md#本机正式签名材料)。

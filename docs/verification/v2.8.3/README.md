@@ -30,3 +30,9 @@ AppGallery Connect 弹窗仅提示软件包解析失败，尚缺软件包管理�
 - 此次排查仅涉及商店容器。公开分发的 2.8.3 HAP 及其校验值不变，商店解析结果待回读。
 
 参见[华为软件包上传与打包签名常见问题](https://developer.huawei.com/consumer/cn/doc/harmonyos-faqs/appgallery-kit-faq-0005/)。
+
+### 错误码 993 排查与补包
+
+2026 年 12 月 12 日，软件包管理显示两份 2.8.3 App Pack 均为 993。前述改名重签候选仅用于排除命名问题，已停用。实际提取确认两份失败包签入的是旧主体 Profile。项目 2.2.0 签名切换记录已注明，旧主体与当前 AppGallery 应用不一致。旧签名虽通过本地验签，平台仍会判 Profile 非法。
+
+已从正式签名目录选择当前主体的发布证书和 Profile，沿用原密钥库和别名，对同一 Hvigor 原始容器签名。补包位于 `release/v2.8.3/appgallery/app-harmony-release-signed.app`。DevEco 验签、拆包和 CRC 通过，签名工具提取的 Profile 与当前发布文件逐字节一致，证书链三张证书的 SHA-256 均一致，内层 HAP 内容及版本号保持不变。补包 SHA-256 为 `49dab902002c7138cc33d127045aa4fdb1ec3963613c5568f4aede514a254934`。公开 HAP 及其他渠道文件本轮未替换，商店平台解析结果待验证。

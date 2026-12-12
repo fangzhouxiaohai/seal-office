@@ -13,6 +13,13 @@
 - 微软商店 MSIX 清单中的 `Package/Properties/DisplayName` 和 `Application/VisualElements/DisplayName` 必须使用已保留的商店名 `seal-office`，商店身份及签名不变。
 - 历史报告、归档和旧版本验收脚本保留原记录；新增发行使用新规则，不回写历史文件名或历史校验值。
 
+# 本机正式签名材料
+
+- 海豹办公正式签名目录固定为 `D:/seal-office-signing/`。Windows 新会话先查这里。安卓使用其 `android/` 内的原发布密钥库，沿用已验收的证书和别名。
+- 鸿蒙使用 `harmony/seal-office-release-20261023.cer`、`harmony/seal-office-release-20261023Release.p7b`、`harmony/seal-office-release.p12`，私钥别名为 `sealoffice-release`。材料缺失时停止签包并说明缺什么。禁止使用 `harmony/legacy/` 或 `.upgrade-private/harmony-signing/` 根目录的旧主体证书与 Profile。两个主体可有相同包名和公钥，本地验签通过仍须核对提取出的 Profile。
+- `pack:harmony` 将 App Pack 和 HAP 的验签提取结果逐字节比较当前发布 Profile。其他机器可用 `SEAL_SIGNING_ROOT` 指定同一套签名材料的目录。使用命令行备用打包时也要做相同比较。
+- AppGallery 提交专用文件使用 `release/v<版本>/appgallery/app-harmony-release-signed.app` 的构建输出名称。英文版本名仅作内部归档。商店包、密钥库、签名材料和密码均不提交 Git，也不上传仓库发行页。
+
 # 发行渠道清单
 
 - 管理后台版本更新、官网下载入口、GitHub 与 GitCode 发行页，三类渠道只发布以下 6 个端：
