@@ -1,5 +1,6 @@
 """Narrate the current hands-on tutorial with the recorded reference voice settings."""
 import argparse, asyncio, hashlib, json, os, subprocess, sys
+from urllib.request import getproxies
 from pathlib import Path
 import edge_tts, imageio_ffmpeg
 from candidate_paths import promo_output
@@ -31,7 +32,7 @@ def sentences(path, text, seconds):
     return cues
 async def generate(text,path,metadata=None):
     errors=[]
-    for proxy in [None,'http://127.0.0.1:7890','http://127.0.0.1:17899']:
+    for proxy in dict.fromkeys([None, getproxies().get('https'), getproxies().get('http')]):
         try:
             await asyncio.wait_for(edge_tts.Communicate(text,VOICE['name'],rate=VOICE['rate'],pitch=VOICE['pitch'],proxy=proxy,boundary='SentenceBoundary').save(str(path),str(metadata) if metadata else None),timeout=45)
             assert path.stat().st_size>2000
@@ -41,7 +42,8 @@ async def generate(text,path,metadata=None):
 async def main():
     parser=argparse.ArgumentParser();parser.add_argument('--preview',action='store_true');parser.add_argument('--pc-current',action='store_true');parser.add_argument('--platform',choices=['pc','android']);args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True);WORK.mkdir(parents=True,exist_ok=True)
-    storyboard='pc-current-storyboard.json' if args.pc_current else 'current-storyboard.json'
+    storyboard='pc-current-storyboard.json' if args.pc_current else f'current-storyboard-{VERSION}.json'
+    if not (ROOT/'docs/promo'/storyboard).is_file(): storyboard='current-storyboard.json'
     plan=json.loads((ROOT/'docs/promo'/storyboard).read_text(encoding='utf-8'))
     approved=plan['voice']
     if any(approved.get(key)!=value for key,value in VOICE.items()):

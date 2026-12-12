@@ -1,0 +1,105 @@
+{
+  "voice": {
+    "name": "zh-CN-XiaoxiaoNeural",
+    "rate": "+5%",
+    "pitch": "+4Hz",
+    "userConfirmed": true,
+    "reference": "D:/yewu/女声配音试听.mp3",
+    "referenceSha256": "a13d2c5a81acd7a4e30522958393b21b0478a91ef24165bc4df16d6f82c4aa0b"
+  },
+  "highlight": {
+    "color": "#A855F7",
+    "purpose": "紫色光晕标出真实操作目标，标注层不遮挡文字或拦截输入。"
+  },
+  "version": "2.8.3",
+  "cloud": false,
+  "source": "当前生产网页版和正式安卓 APK 的工作台资源。竖版为模拟手机宿主录制。",
+  "pc": [
+    {
+      "id": "new-intro",
+      "chapter": "新版概览",
+      "title": "海豹办公 2.8.3",
+      "narration": "海豹办公二点八点三。下面用一份新文档、一张预算表和两份演示文件，展示这次更新的实际操作。",
+      "minimumSeconds": 9
+    },
+    {
+      "id": "new-font",
+      "chapter": "文字编辑",
+      "title": "选中文字，查看字体",
+      "narration": "先新建文字文档，逐字输入项目计划。选中文字后打开字体菜单，换一个字体，工具栏就会显示当前字体。",
+      "minimumSeconds": 12
+    },
+    {
+      "id": "new-print",
+      "chapter": "打印预览",
+      "title": "调整打印深浅和缩放",
+      "narration": "打开打印预览。把打印深度调高，再把页面缩放调到百分之九十。确认画面后，就可以继续打印。",
+      "minimumSeconds": 10
+    },
+    {
+      "id": "new-series",
+      "chapter": "表格编辑",
+      "title": "按步长填充序列",
+      "narration": "在预算表里选中一列，用序列填充快捷键。前两个数字是一百二十和四百八十，后面的单元格按相同步长填充。",
+      "minimumSeconds": 11
+    },
+    {
+      "id": "new-pdf",
+      "chapter": "PDF 编辑",
+      "title": "标记位置并追加文件",
+      "narration": "打开演示文档，进入页面编辑，点击页内文字。预览会标记点击位置。再添加另一份文件，页数增加，原来的页面保留。",
+      "minimumSeconds": 12
+    },
+    {
+      "id": "new-assistant",
+      "chapter": "智能助手",
+      "title": "输入多行内容",
+      "narration": "打开智能助手，逐字输入一段问题。输入框会随内容增高，便于检查和修改。",
+      "minimumSeconds": 8
+    }
+  ],
+  "android": [
+    {
+      "id": "new-intro",
+      "chapter": "新版概览",
+      "title": "海豹办公 2.8.3",
+      "narration": "海豹办公二点八点三。下面用一份新文档、一张预算表和两份演示文件，展示这次更新的实际操作。",
+      "minimumSeconds": 9
+    },
+    {
+      "id": "new-font",
+      "chapter": "文字编辑",
+      "title": "选中文字，查看字体",
+      "narration": "先新建文字文档，逐字输入项目计划。选中文字后打开字体菜单，换一个字体，工具栏就会显示当前字体。",
+      "minimumSeconds": 12
+    },
+    {
+      "id": "new-print",
+      "chapter": "打印预览",
+      "title": "调整打印深浅和缩放",
+      "narration": "打开打印预览。把打印深度调高，再把页面缩放调到百分之九十。确认画面后，就可以继续打印。",
+      "minimumSeconds": 10
+    },
+    {
+      "id": "new-series",
+      "chapter": "表格编辑",
+      "title": "按步长填充序列",
+      "narration": "在预算表里选中一列，用序列填充快捷键。前两个数字是一百二十和四百八十，后面的单元格按相同步长填充。",
+      "minimumSeconds": 11
+    },
+    {
+      "id": "new-pdf",
+      "chapter": "PDF 编辑",
+      "title": "标记位置并追加文件",
+      "narration": "打开演示文档，进入页面编辑，点击页内文字。预览会标记点击位置。再添加另一份文件，页数增加，原来的页面保留。",
+      "minimumSeconds": 12
+    },
+    {
+      "id": "new-assistant",
+      "chapter": "智能助手",
+      "title": "输入多行内容",
+      "narration": "打开智能助手，逐字输入一段问题。输入框会随内容增高，便于检查和修改。",
+      "minimumSeconds": 8
+    }
+  ]
+}

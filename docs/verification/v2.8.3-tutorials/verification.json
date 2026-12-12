@@ -1,0 +1,260 @@
+{
+  "version": "2.8.3",
+  "passed": true,
+  "videos": [
+    {
+      "platform": "pc",
+      "file": "seal-office-2.8.3-pc-intro-1080p.mp4",
+      "bytes": 3054017,
+      "sha256": "85d43f6c360e04f3dce55c5d2524335147ad869eeaacceb95106ffe21a108ff6",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "durationSeconds": 69.86666666666666,
+      "videoAndAudioFullyDecoded": true,
+      "integratedLufs": -16.15,
+      "truePeakDb": -1.49,
+      "narrationVoice": "zh-CN-XiaoxiaoNeural",
+      "voiceRate": "+5%",
+      "voicePitch": "+4Hz",
+      "voiceConfirmedByUser": true,
+      "sourceReferenceSha256": "a13d2c5a81acd7a4e30522958393b21b0478a91ef24165bc4df16d6f82c4aa0b",
+      "steps": 6,
+      "actions": 54,
+      "functionalAssertions": 9,
+      "nativeDeviceRecording": false,
+      "sourceDisclosure": "与线上 2.8.3 网页版逐项核对首页、版本信息及入口脚本，使用隔离电脑尺寸浏览器窗口录制。",
+      "sourceBundleSha256": "cce5be027a79f85513ff3f92e914161897cfd270c2dc4f533ec71e5dc1ac7a36",
+      "sourceArchive": null,
+      "webDeployment": {
+        "publicUrl": "https://seal.xingmasoft.com/office/",
+        "hashes": {
+          "index.html": "44081c4632efc27f44e257a84794a3c33f68eda12004ab24fc601cc43108897b",
+          "build-info.json": "f2f589b1d77acf124a73dd6a1bd12b8876dfdba068b681a8bceb589f65cd380d",
+          "assets/index-7fae4da3.js": "cce5be027a79f85513ff3f92e914161897cfd270c2dc4f533ec71e5dc1ac7a36"
+        }
+      },
+      "subtitles": 14,
+      "subtitleTiming": "语音服务句子边界，按每段配音实际开始时间放入成片。",
+      "purpleOutlineFrameChecks": [
+        {
+          "step": "new-intro",
+          "seconds": 1.15,
+          "purplePixels": 6210
+        },
+        {
+          "step": "new-font",
+          "seconds": 16.7,
+          "purplePixels": 6744
+        },
+        {
+          "step": "new-print",
+          "seconds": 25.05,
+          "purplePixels": 7165
+        },
+        {
+          "step": "new-series",
+          "seconds": 36.3,
+          "purplePixels": 6426
+        },
+        {
+          "step": "new-pdf",
+          "seconds": 50.7,
+          "purplePixels": 5609
+        },
+        {
+          "step": "new-assistant",
+          "seconds": 64.0,
+          "purplePixels": 7876
+        }
+      ],
+      "typingFrameChanges": [
+        {
+          "step": "new-font",
+          "label": "逐字输入项目计划",
+          "meanPixelChange": 0.4085
+        },
+        {
+          "step": "new-assistant",
+          "label": "逐字输入助手草稿",
+          "meanPixelChange": 0.9632
+        }
+      ],
+      "visualReview": true,
+      "sourceVersion": "2.8.3",
+      "章节": [
+        {
+          "title": "海豹办公 2.8.3",
+          "start": 0,
+          "end": 11.4
+        },
+        {
+          "title": "选中文字，查看字体",
+          "start": 11.4,
+          "end": 23.85
+        },
+        {
+          "title": "调整打印深浅和缩放",
+          "start": 23.85,
+          "end": 35.1
+        },
+        {
+          "title": "按步长填充序列",
+          "start": 35.15,
+          "end": 47.65
+        },
+        {
+          "title": "标记位置并追加文件",
+          "start": 47.65,
+          "end": 60.75
+        },
+        {
+          "title": "输入多行内容",
+          "start": 60.75,
+          "end": 69.85
+        }
+      ]
+    },
+    {
+      "platform": "android",
+      "file": "seal-office-2.8.3-android-intro-1080p.mp4",
+      "bytes": 4753900,
+      "sha256": "5bf25cb39967b582089ea36c0382fba12b3cd595a9577f6edc2993426dff2721",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "durationSeconds": 69.86666666666666,
+      "videoAndAudioFullyDecoded": true,
+      "integratedLufs": -16.16,
+      "truePeakDb": -1.5,
+      "narrationVoice": "zh-CN-XiaoxiaoNeural",
+      "voiceRate": "+5%",
+      "voicePitch": "+4Hz",
+      "voiceConfirmedByUser": true,
+      "sourceReferenceSha256": "a13d2c5a81acd7a4e30522958393b21b0478a91ef24165bc4df16d6f82c4aa0b",
+      "steps": 6,
+      "actions": 56,
+      "functionalAssertions": 9,
+      "nativeDeviceRecording": false,
+      "sourceDisclosure": "正式安卓 APK 工作台资源，使用手机尺寸的隔离浏览器窗口模拟。",
+      "sourceBundleSha256": "e35d26236a965070d1ec1e4f747d17d54dae798d128ead7525316fb5bb39794b",
+      "sourceArchive": {
+        "name": "seal-office-2.8.3-android.apk",
+        "sha256": "24313f860b6ba7f507af9971fd9890b0319e7cab2aa81cc344fb1b9f9924db10"
+      },
+      "webDeployment": null,
+      "subtitles": 14,
+      "subtitleTiming": "语音服务句子边界，按每段配音实际开始时间放入成片。",
+      "purpleOutlineFrameChecks": [
+        {
+          "step": "new-intro",
+          "seconds": 1.15,
+          "purplePixels": 8902
+        },
+        {
+          "step": "new-font",
+          "seconds": 16.75,
+          "purplePixels": 7477
+        },
+        {
+          "step": "new-print",
+          "seconds": 24.95,
+          "purplePixels": 9474
+        },
+        {
+          "step": "new-series",
+          "seconds": 36.2,
+          "purplePixels": 8236
+        },
+        {
+          "step": "new-pdf",
+          "seconds": 51.45,
+          "purplePixels": 6962
+        },
+        {
+          "step": "new-assistant",
+          "seconds": 64.0,
+          "purplePixels": 31555
+        }
+      ],
+      "typingFrameChanges": [
+        {
+          "step": "new-font",
+          "label": "逐字输入项目计划",
+          "meanPixelChange": 1.0019
+        },
+        {
+          "step": "new-assistant",
+          "label": "逐字输入助手草稿",
+          "meanPixelChange": 6.1286
+        }
+      ],
+      "visualReview": true,
+      "sourceVersion": "2.8.3",
+      "章节": [
+        {
+          "title": "海豹办公 2.8.3",
+          "start": 0,
+          "end": 11.4
+        },
+        {
+          "title": "选中文字，查看字体",
+          "start": 11.4,
+          "end": 23.8
+        },
+        {
+          "title": "调整打印深浅和缩放",
+          "start": 23.8,
+          "end": 35
+        },
+        {
+          "title": "按步长填充序列",
+          "start": 35.05,
+          "end": 47.55
+        },
+        {
+          "title": "标记位置并追加文件",
+          "start": 47.55,
+          "end": 60.65
+        },
+        {
+          "title": "输入多行内容",
+          "start": 60.7,
+          "end": 69.8
+        }
+      ]
+    }
+  ],
+  "delivery": [
+    {
+      "file": "seal-office-2.8.3-pc-intro-1080p.mp4",
+      "sha256": "85d43f6c360e04f3dce55c5d2524335147ad869eeaacceb95106ffe21a108ff6",
+      "bytes": 3054017
+    },
+    {
+      "file": "seal-office-2.8.3-pc-intro-1080p.srt",
+      "sha256": "b9c198a3b493970118719a1afc47b5edf79ef3a2eaf159ed03835852fcfaad7f",
+      "bytes": 1345
+    },
+    {
+      "file": "seal-office-2.8.3-pc-intro-1080p-cover.jpg",
+      "sha256": "7ef03851a811f3943899f56c43de04cdda0c692d68ef7035a9458d6cd55391f6",
+      "bytes": 207497
+    },
+    {
+      "file": "seal-office-2.8.3-android-intro-1080p.mp4",
+      "sha256": "5bf25cb39967b582089ea36c0382fba12b3cd595a9577f6edc2993426dff2721",
+      "bytes": 4753900
+    },
+    {
+      "file": "seal-office-2.8.3-android-intro-1080p.srt",
+      "sha256": "b1c0e5fda4085f0d888cf096b2d19beded0664157be2a53ae9e822901e7e8737",
+      "bytes": 1345
+    },
+    {
+      "file": "seal-office-2.8.3-android-intro-1080p-cover.jpg",
+      "sha256": "05120e5326d1b6c77d120a8149778700b9b10860003352c6320c43f41ada2369",
+      "bytes": 209921
+    }
+  ]
+}

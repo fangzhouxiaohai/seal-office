@@ -16,7 +16,8 @@ const pcCurrent=process.argv.includes('--pc-current')
 const dryRun=process.argv.includes('--dry-run')
 const promoCloudApi=require('./promo-cloud.cjs')
 const candidatePaths=require('./candidate-paths.cjs').promoPaths(root,version)
-const plan=pcCurrent?require('../../docs/promo/pc-current-storyboard.json'):require('../../docs/promo/current-storyboard.json'),out=candidatePaths.output,work=path.join(out,'work-'+version+'-tutorial')
+const versionPlan=path.join(root,'docs/promo','current-storyboard-'+version+'.json')
+const plan=pcCurrent?require('../../docs/promo/pc-current-storyboard.json'):fs.existsSync(versionPlan)?require(versionPlan):require('../../docs/promo/current-storyboard.json'),out=candidatePaths.output,work=path.join(out,'work-'+version+'-tutorial')
 const voices=(()=>{const file=path.join(work,'voice.json');if(fs.existsSync(file)&&!dryRun)return JSON.parse(fs.readFileSync(file,'utf8')).clips
   if(!dryRun)throw Error('缺少配音 voice.json，请先运行 tutorial-voice.py')
   // 占位时长：约每秒 4.3 个字，仅用于试录
@@ -84,7 +85,7 @@ try{
   const mobile=platform==='android',width=mobile?432:1600,height=mobile?708:820,base=mobile?mobileRoot:webRoot
   const build=JSON.parse(fs.readFileSync(base+'/build-info.json','utf8'));assert.equal(build.desktopVersion,version)
   const entry=mobile&&fs.existsSync(base+'/office.js')?'office.js':fs.readFileSync(base+'/index.html','utf8').match(/src="\.\/(assets\/index-[^"]+\.js)"/)[1]
-  const directCapture=mobile||process.platform==='darwin'
+  const directCapture=mobile||process.platform==='darwin'||!pcCurrent&&fs.existsSync(versionPlan)
   win=new BrowserWindow({show:directCapture,title:'海豹办公 · 操作教程录制',useContentSize:true,width,height,webPreferences:{partition:'tutorial-'+platform+'-'+process.pid,offscreen:!directCapture,sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}});win.setContentSize(width,height);win.removeMenu()
   const wc=win.webContents,errors=[],assertions=[],actions=[],steps=[];let frame=null,frames=0,activeStep=null,running=false,cursor={x:width*.55,y:height*.58}
   wc.setFrameRate(30);wc.on('paint',(_event,_dirty,image)=>{const size=image.getSize();if(size.width===width&&size.height===height)frame=image.toBitmap()})
@@ -447,6 +448,88 @@ try{
       'outro':async()=>{await home();await focus(sel(mobile?'.seal-mobile-nav':'.wps-homesidebar__actions'),'海豹办公 2.8.0');await pause(1800)},
     })
   }
+  const fontControl=sel('[data-seal-command-menu="font.name"]')
+  const printControl=label=>sel('.seal-print-settings label:nth-last-child('+(label==='深度'?2:1)+') select')
+  const assistantInput=sel('[aria-label="发送给智能助手的消息"]')
+  Object.assign(operations,{
+    'new-intro':async()=>{await home();await focus(sel(mobile?'.seal-mobile-nav':'.wps-homesidebar__actions'),'海豹办公 '+version)},
+    'new-font':async()=>{
+      await newWord()
+      await type(sel('.wps-editor-canvas__content'),'项目计划','逐字输入项目计划')
+      await key('A',['control'])
+      await check(`getSelection().toString().includes('项目计划')`,'项目计划已选中')
+      const floatingClose=sel('.wps-float-panel__close')
+      if(await ev(`!!(${floatingClose})`))await tap(floatingClose,'收起遮挡工具栏的选区面板')
+      await tap(fontControl,'打开字体列表')
+      const option=`[...document.querySelectorAll('.seal-font-menu__item')].filter(${visible}).find(e=>e.querySelector('.seal-font-menu__name')?.textContent==='SealNotoSerif')`
+      await until(`!!(${option})`,'字体菜单有宋体选项')
+      const name=await ev(`(${option}).querySelector('.seal-font-menu__name').textContent.trim()`)
+      await tap(option,'选择 '+name)
+      const fontChanged=`(${fontControl}).textContent.includes(${JSON.stringify(name)})||(${fontControl}).title.includes(${JSON.stringify(name)})`
+      await until(fontChanged,'工具栏完成字体更新')
+      await check(fontChanged,'工具栏显示所选字体')
+      await focus(fontControl,'当前字体 '+name)
+    },
+    'new-print':async()=>{
+      await click('打印')
+      await until(`!!document.querySelector('.seal-print-settings')`,'打印预览设置已打开')
+      await until(`!!document.querySelector('.seal-print-preview canvas')`,'打印页已绘制',30000)
+      const select=async (expression,label,value)=>{
+        await focus(expression,label)
+        const delta=await ev(`(()=>{const e=(${expression});e.focus();const index=[...e.options].findIndex(o=>o.value===${JSON.stringify(value)});return index<0?null:index-e.selectedIndex})()`)
+        assert(delta!==null,label)
+        for(let i=0;i<Math.abs(delta);i++)await key(delta>0?'Down':'Up')
+        const selected=`(${expression}).value===${JSON.stringify(value)}`
+        await until(selected,label+'切换到 '+value)
+        await check(selected,label+'已更新')
+      }
+      await select(printControl('深度'),'打印深度','150')
+      await select(printControl('缩放'),'页面缩放','90')
+      await focus(sel('.seal-print-preview .pdf-viewer__page'),'查看加深及缩放后的预览')
+      await pause(1000)
+    },
+    'new-series':async()=>{
+      await tap(sel('.seal-print-preview .ant-modal-footer button:first-of-type'),'关闭打印预览')
+      await until(`!document.querySelector('.seal-print-preview .seal-print-settings')`,'打印预览已关闭')
+      await openFile(fixture.sheet,'sheet')
+      await tap(sel('[data-地址="C2"]'),'选择序列起点')
+      for(let row=0;row<3;row++)await key('Down',['shift'])
+      await check(`document.querySelector('[aria-label="名称框"]')?.value==='C2:C5'`,'范围 C2 到 C5 已选中')
+      await key('S',['control','alt'])
+      const result=sel('[data-地址="C5"]')
+      await until(`(${result})?.textContent.includes('1200')`,'序列填充后末格为 1200')
+      await check(`(${result})?.textContent.includes('1200')`,'序列结果已核对')
+      await focus(result,'自动填充结果 1200')
+      await pause(850)
+    },
+    'new-pdf':async()=>{
+      const files=await ev(`(async()=>{const a=window.electronAPI;const paths=[];for(const title of ['演示计划','补充资料']){const r=await a.printPreview('<h1>'+title+'</h1><p>整理资料并核对交付内容。</p>','html');if(!r.成功)throw Error(r.错误);const file=await a.showSaveDialog(title+'.pdf');const result=await a.saveToFile(file,r.数据,'二进制');if(!result.成功)throw Error(result.错误);paths.push(file)}return paths})()`)
+      await openFile(files[0],'pdf')
+      await click('展开 PDF 工具')
+      await click('切换到编辑模式')
+      if(mobile)await click('收起 PDF 工具')
+      const pdfText=sel('.pdf-viewer__text-layer span')
+      await until(`!!(${pdfText})&&!!document.querySelector('.pdf-viewer__edit-layer')`,'PDF 文字和编辑定位层已显示')
+      await tap(pdfText,'点击 PDF 文字放置坐标标记')
+      await check(`!!document.querySelector('.pdf-edit-point')`,'坐标标记已显示')
+      await pause(850)
+      await ev(`(()=>{window.electronAPI.showOpenDialogMany=async()=>[${JSON.stringify(files[1])}];return true})()`)
+      await click('追加 PDF 文件')
+      const pages=sel('.pdf-viewer__counter')
+      await until(`(${pages})?.textContent.includes('共 2 页')`,'当前文档追加成功')
+      await check(`(${pages}).textContent.includes('共 2 页')`,'合并页数已核对')
+      await focus(pages,'当前 PDF 已有两页')
+    },
+    'new-assistant':async()=>{
+      await click('打开智能助手')
+      await until(`!!(${assistantInput})`,'助手输入区已打开')
+      const before=await ev(`(${assistantInput}).getBoundingClientRect().height`)
+      await type(assistantInput,'整理关键任务和交付时间。补充需要团队确认的问题。核对资料是否齐全，并列出下一步行动。最后写一行可以直接发给同事的提醒。','逐字输入助手草稿')
+      await until(`(${assistantInput}).getBoundingClientRect().height>${before}+5`,'多行输入框已增高')
+      await check(`(${assistantInput}).getBoundingClientRect().height>${before}+5`,'助手输入框实际变高')
+      await focus(assistantInput,'查看多行输入结果')
+    }
+  })
   // Mobile sheet starts after the assistant demonstration; close only its modal.
   if(mobile){const original=operations['sheet-open'];operations['sheet-open']=async()=>{if(await ev(`!!(${btn('收起智能助手')})`))await tap(btn('收起智能助手'),'关闭助手');await original()}}
   await pause(450);await until(`document.fonts.status==='loaded'`,'fonts loaded');await pause(500)

@@ -33,7 +33,7 @@ def backdrop(platform,w,h,rect):
     d.text((82 if mobile else 130,15),'海豹办公 '+VERSION,font=font(29 if mobile else 28,True),fill='#F8FAFC')
     if mobile:
         d.text((w-230,24),'移动布局演示',font=font(23),fill='#C4B5FD')
-        d.text((28,h-31),'生产构建实录 · 鼠标/触摸演示',font=font(19),fill='#A9B3C9')
+        d.text((28,h-31),'安卓正式包工作台资源 · 手机尺寸模拟录制',font=font(19),fill='#A9B3C9')
     else:d.text((w-400,h-26),'PC 网页布局实录 · 隔离演示资料',font=font(17),fill='#A9B3C9')
     file=WORK/(platform+'-overlay.png');image.save(file);return file
 def create_audio(source,voice):
@@ -74,6 +74,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         title=(step['chapter']+' · '+step['title'])
         position=f'{{\\pos({28 if mobile else 470},{60 if mobile else 18})}}'
         if mobile:title=step['title']
+        if step['id']=='new-series':title='Ctrl + Alt + S　填充序列'
         ass.append(f'Dialogue: 1,{stamp(step["start"])},{stamp(step["end"])},Chapter,,0,0,0,,{position}{title}')
         sentences=voice[step['id']]['sentences']
         assert ''.join(item['text'] for item in sentences)==step['narration'],'字幕和配音文本不一致'
@@ -106,7 +107,8 @@ def main():
     all_voice=json.loads((WORK/'voice.json').read_text(encoding='utf-8'))['clips']
     for platform in ([requested] if requested else ['pc','android']):
         source=json.loads((WORK/(platform+'-recording.json')).read_text(encoding='utf-8'));assert source['passed'] and not source['errors']
-        storyboard='pc-current-storyboard.json' if pc_current else 'current-storyboard.json'
+        storyboard='pc-current-storyboard.json' if pc_current else f'current-storyboard-{VERSION}.json'
+        if not (ROOT/'docs/promo'/storyboard).is_file(): storyboard='current-storyboard.json'
         expected=json.loads((ROOT/'docs/promo'/storyboard).read_text(encoding='utf-8'))[platform]
         assert [s['id'] for s in source['steps']]==[s['id'] for s in expected]
         assert sha(ROOT/source['recording'])==source['recordingSha256']
