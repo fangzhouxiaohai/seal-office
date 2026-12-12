@@ -101,7 +101,7 @@ app.whenReady().then(async () => {
     }
     if (includes('projects')) {
     const clickAria = async label => wait(`(()=>{
-      const button=[...document.querySelectorAll('button')].find(item=>item.getClientRects().length&&item.getAttribute('aria-label')===${JSON.stringify(label)});
+      const button=[...document.querySelectorAll('button')].find(item=>item.getClientRects().length&&(item.getAttribute('aria-label')||item.textContent.trim())===${JSON.stringify(label)});
       if(!button||button.disabled)return false;
       button.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
       const rect=button.getBoundingClientRect(),hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
