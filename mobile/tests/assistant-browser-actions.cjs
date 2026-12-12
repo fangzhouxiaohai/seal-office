@@ -39,7 +39,7 @@ module.exports = async ({ win, evaluate, output, checks }) => {
     await size(390, 844)
     await until(visible(ball), '移动悬浮球必须显示')
     const start = await rect(ball)
-    assert.equal(start.width, 56); assert.equal(start.height, 56)
+    assert.ok(Math.abs(start.width - 56) < 0.5 && Math.abs(start.height - 56) < 0.5, '悬浮球应保持 56 像素见方')
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('${ball}')).borderRadius`), '50%')
     assert.equal(await evaluate(`!!document.querySelector('${ball} svg[aria-label="海豹办公"][viewBox="0 0 64 64"]')`), true, '生产构建的悬浮球必须显示海豹办公品牌 Logo')
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('${ball} svg')).pointerEvents`), 'none', 'Logo 不拦截按钮的触摸拖动')

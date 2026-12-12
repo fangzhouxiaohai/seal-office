@@ -28,7 +28,7 @@
 
 官网已部署在 [seal.xingmasoft.com](https://seal.xingmasoft.com/)，后台入口为 `/admin/`，在线办公入口仍为 `/office/`。官网源码位于 `website/`，采用独立构建；运行与发布验证见 [官网修改说明](功能修改说明-官网.md)。
 
-官网提供 2.8.2 版 Windows、macOS 两种芯片、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.1.md)。
+官网提供 2.8.3 版 Windows、macOS 两种芯片、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.1.md)。
 
 管理后台版本更新、官网下载入口和 GitHub/GitCode 发行页只发布 Windows 安装版、Ubuntu、macOS arm64、macOS Intel、Android、HarmonyOS 六个端。微软商店 MSIX 与 HarmonyOS App Pack 仍构建并交付对应商店，但不进入这三个渠道；Web 构建包只用于部署网页版。完整规则见 [AGENTS.md](AGENTS.md) 与[打包规范](docs/打包规范.md)。
 

@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "version": "2.8.3",
+  "checks": [
+    {
+      "platform": "windows",
+      "filename": "seal-office-setup-2.8.3.exe",
+      "sha256": "254195808bdaa58de6ce19cd4b9d0ee5b77ab40bbfba1eb9fc1da91fe5d35e4b",
+      "bytes": 572287039,
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/b7fc8937-67f1-4194-8f0d-006a6c70b0ca/seal-office-setup-2.8.3.exe"
+    },
+    {
+      "platform": "linux",
+      "filename": "seal-office-2.8.3-amd64.deb",
+      "sha256": "16a5acdd3036d8c33719af9165e1e1c546c0c6bc45bde8ac20d696c4e25e970b",
+      "bytes": 171262544,
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/0d08b0eb-63ec-47cb-a864-7077fba21eb7/seal-office-2.8.3-amd64.deb"
+    },
+    {
+      "platform": "macos-arm64",
+      "filename": "seal-office-2.8.3-macos-arm64.dmg",
+      "sha256": "c44a62dbdf93a583795b0bba70d89a88c54aa3122efcb34177fcebc6503248f5",
+      "bytes": 231627456,
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/c90b92c3-fb72-441a-88a3-ddf56605f1c7/seal-office-2.8.3-macos-arm64.dmg"
+    },
+    {
+      "platform": "macos-intel",
+      "filename": "seal-office-2.8.3-macos-intel.dmg",
+      "sha256": "30764a76bf83ccedf33d7c2278c3e3ff1d1ac15b6b183f9a6c2aafad6c410e51",
+      "bytes": 238239579,
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/fba921e1-e2fa-4c2a-bc8d-79bfb052b293/seal-office-2.8.3-macos-intel.dmg"
+    },
+    {
+      "platform": "android",
+      "filename": "seal-office-2.8.3-android.apk",
+      "sha256": "24313f860b6ba7f507af9971fd9890b0319e7cab2aa81cc344fb1b9f9924db10",
+      "bytes": 56485017,
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/91d038b1-2d68-4461-9f65-0eab313998b0/seal-office-2.8.3-android.apk"
+    },
+    {
+      "platform": "harmony",
+      "filename": "seal-office-2.8.3-harmony.hap",
+      "sha256": "18c4b84723dfc68d63014e1fbb51e803b15cf31931a70ae05b8ffe5fc0b20a9f",
+      "bytes": 74937686,
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/5172d08e-69c3-4058-b0e5-678e21c5cb44/seal-office-2.8.3-harmony.hap"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "version": "2.8.3",
+  "checks": [
+    {
+      "platform": "windows",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/b7fc8937-67f1-4194-8f0d-006a6c70b0ca/seal-office-setup-2.8.3.exe",
+      "status": 200,
+      "bytes": 572287039
+    },
+    {
+      "platform": "linux",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/0d08b0eb-63ec-47cb-a864-7077fba21eb7/seal-office-2.8.3-amd64.deb",
+      "status": 200,
+      "bytes": 171262544
+    },
+    {
+      "platform": "macos-arm64",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/c90b92c3-fb72-441a-88a3-ddf56605f1c7/seal-office-2.8.3-macos-arm64.dmg",
+      "status": 200,
+      "bytes": 231627456
+    },
+    {
+      "platform": "macos-intel",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/fba921e1-e2fa-4c2a-bc8d-79bfb052b293/seal-office-2.8.3-macos-intel.dmg",
+      "status": 200,
+      "bytes": 238239579
+    },
+    {
+      "platform": "android",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/91d038b1-2d68-4461-9f65-0eab313998b0/seal-office-2.8.3-android.apk",
+      "status": 200,
+      "bytes": 56485017
+    },
+    {
+      "platform": "harmony",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/5172d08e-69c3-4058-b0e5-678e21c5cb44/seal-office-2.8.3-harmony.hap",
+      "status": 200,
+      "bytes": 74937686
+    }
+  ]
+}

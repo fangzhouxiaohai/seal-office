@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "channel": "github",
+      "tagCommit": "350327f72f97b11b5f97438d7f14b3b7c4cf910e",
+      "mainAtVerification": "350327f72f97b11b5f97438d7f14b3b7c4cf910e",
+      "uploadedAssets": 7
+    },
+    {
+      "channel": "gitcode",
+      "tagCommit": "350327f72f97b11b5f97438d7f14b3b7c4cf910e",
+      "mainAtVerification": "350327f72f97b11b5f97438d7f14b3b7c4cf910e",
+      "uploadedAssets": 7
+    }
+  ],
+  "assets": [
+    {
+      "name": "seal-office-setup-2.8.3.exe",
+      "bytes": 572287039,
+      "sha256": "254195808bdaa58de6ce19cd4b9d0ee5b77ab40bbfba1eb9fc1da91fe5d35e4b"
+    },
+    {
+      "name": "seal-office-2.8.3-amd64.deb",
+      "bytes": 171262544,
+      "sha256": "16a5acdd3036d8c33719af9165e1e1c546c0c6bc45bde8ac20d696c4e25e970b"
+    },
+    {
+      "name": "seal-office-2.8.3-macos-arm64.dmg",
+      "bytes": 231627456,
+      "sha256": "c44a62dbdf93a583795b0bba70d89a88c54aa3122efcb34177fcebc6503248f5"
+    },
+    {
+      "name": "seal-office-2.8.3-macos-intel.dmg",
+      "bytes": 238239579,
+      "sha256": "30764a76bf83ccedf33d7c2278c3e3ff1d1ac15b6b183f9a6c2aafad6c410e51"
+    },
+    {
+      "name": "seal-office-2.8.3-android.apk",
+      "bytes": 56485017,
+      "sha256": "24313f860b6ba7f507af9971fd9890b0319e7cab2aa81cc344fb1b9f9924db10"
+    },
+    {
+      "name": "seal-office-2.8.3-harmony.hap",
+      "bytes": 74937686,
+      "sha256": "18c4b84723dfc68d63014e1fbb51e803b15cf31931a70ae05b8ffe5fc0b20a9f"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 586,
+      "sha256": "0f20a07aca1c4a99f5c0e77191f59ee2527f353c625fbc06d52f93fef5d24a43"
+    }
+  ]
+}
