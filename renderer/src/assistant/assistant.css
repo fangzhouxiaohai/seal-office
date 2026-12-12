@@ -78,7 +78,7 @@
 .assistant-mobile-mode-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-2); }
 .assistant-mobile-modal .assistant-drawer__messages { min-height: 60px; padding: 12px; }
 .assistant-mobile-modal .assistant-drawer__composer { flex: 0 0 auto; padding: 12px; }
-.assistant-mobile-modal .assistant-drawer__composer textarea.ant-input { font-size: 16px; padding: 8px 12px; }
+.assistant-mobile-modal .assistant-drawer__composer textarea.ant-input { font-size: 16px; padding: 13px 12px; }
 .assistant-mobile-modal .assistant-settings { min-height: 0; flex: 1; overflow-y: auto; }
 .assistant-mobile-modal .assistant-drawer__layout--settings .assistant-drawer__work,
 .assistant-mobile-modal .assistant-drawer__layout--settings .assistant-drawer__composer { display: none; }
@@ -307,9 +307,9 @@ html:lang(en) .assistant-output--streaming > .assistant-result > .assistant-resu
 .assistant-composer:hover:not(:has(textarea:disabled)) { border-color: color-mix(in srgb, var(--brand) 58%, var(--border)); }
 .assistant-composer:focus-within:not(:has(textarea:disabled)) { border-color: color-mix(in srgb, var(--brand) 58%, var(--border)); box-shadow: none; }
 .assistant-composer:has(textarea:disabled) { border-color: var(--border); box-shadow: none; }
-.assistant-composer__input.ant-input { min-height: 52px; padding: 12px 16px 4px; border: 0; background: transparent; box-shadow: none; color: var(--text-1); font-size: 14px; line-height: 1.6; resize: none; }
+.assistant-composer__input.ant-input { min-height: 52px; padding: 15px 16px; border: 0; background: transparent; box-shadow: none; color: var(--text-1); font-size: 14px; line-height: 1.6; resize: none; }
 .assistant-composer__input.ant-input:focus { border: 0; box-shadow: none; }
-.assistant-drawer__composer .assistant-composer__input.ant-input { padding: 12px 16px 4px; border-radius: 0; }
+.assistant-drawer__composer .assistant-composer__input.ant-input { padding: 15px 16px; border-radius: 0; }
 .assistant-composer__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 8px 12px; }
 .assistant-composer__meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .assistant-composer__chip { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px; background: var(--bg-hover); color: var(--text-2); font-size: 11px; line-height: 1.6; white-space: nowrap; }

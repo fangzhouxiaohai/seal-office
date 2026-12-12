@@ -431,3 +431,31 @@ describe('PDF 阅读预览', () => {
     expect(取页面).not.toHaveBeenCalledWith(30)
   })
 })
+
+describe('编辑层', () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
+  it.each([true, false])('点选提取样式遵循复制权限（%s），反向拖动框选，缩放后标记仍能取消', async 允许复制 => {
+    vi.stubGlobal('PointerEvent', MouseEvent)
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getImageData: () => ({ data: [255,255,255,255,16,32,48,255] }) } as unknown as CanvasRenderingContext2D)
+    PDF模拟.取文档.mockReturnValue({promise:Promise.resolve({numPages:1,getPermissions:async()=>允许复制 ? null : new Set(),getPage:async()=>({
+      commonObjs:{ has:()=>true,get:()=>({name:'ABCDEF+SimSun'}) },
+      getViewport:({scale}:{scale:number})=>({width:600*scale,height:800*scale,convertToViewportPoint:()=>[100*scale,120*scale]}),
+      render:()=>({promise:Promise.resolve(),cancel:vi.fn()}),
+      getTextContent:async()=>({items:[{str:'示例',transform:[12,0,0,12,100,680],width:24,height:12,fontName:'f1'}]})
+    })}),destroy:vi.fn()})
+    const 点选 = vi.fn()
+    render(<PdfViewer 数据={btoa('%PDF-1.7')} 编辑模式 on页面点选={点选} />)
+    await screen.findByText('示例')
+    const 层 = screen.getByLabelText('在第 1 页点选编辑位置')
+    vi.spyOn(层,'getBoundingClientRect').mockReturnValue({left:0,top:0,width:300,height:400} as DOMRect)
+    fireEvent.click(层,{clientX:55,clientY:56})
+    expect(点选).toHaveBeenCalledWith(expect.objectContaining({x:110,y:112,样式:{文字:允许复制 ? '示例' : '',字体:'SimSun',字号:12,颜色:'#102030'}}))
+    fireEvent.pointerDown(层,{clientX:120,clientY:90,button:0})
+    fireEvent.pointerMove(层,{clientX:50,clientY:50})
+    fireEvent.pointerUp(层,{clientX:50,clientY:50})
+    expect(点选).toHaveBeenLastCalledWith(expect.objectContaining({x:100,y:100,宽:140,高:80}))
+    fireEvent.click(screen.getByRole('button',{name:'放大'}))
+    fireEvent.click(screen.getByRole('button',{name:'取消编辑标记'}))
+    expect(screen.queryByRole('button',{name:'取消编辑标记'})).toBeNull()
+  })
+})

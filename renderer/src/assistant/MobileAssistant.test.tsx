@@ -24,6 +24,7 @@ function setup(extra: Record<string, unknown> = {}, identity = vi.fn().mockResol
 async function open() {
   await userEvent.click(screen.getByRole('button', { name: '打开智能助手' }))
   await screen.findByRole('combobox', { name: '助手目标文件' })
+  expect(screen.getByRole('textbox', { name: '发送给智能助手的消息' })).toHaveAttribute('rows', '1')
 }
 async function send(text: string) {
   fireEvent.change(screen.getByRole('textbox', { name: '发送给智能助手的消息' }), { target: { value: text } })

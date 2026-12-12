@@ -5,6 +5,15 @@
 // 3) JSX 表达式中拼接的片段文案（多为三段拼接，需按片段翻译才能得到通顺英文）。
 // 知识库正文、皮肤模板数据与帮助手册长文属于内容而不是界面，各自有独立英文来源，保持原语言，不在此表。
 export const 补充英文界面二: Record<string, string> = {
+  '填充序列': 'Fill series', '插入当前日期': 'Insert current date', '插入当前时间': 'Insert current time',
+  '新建同类文档': 'New document of the same type', '关闭当前文档': 'Close current document',
+  '上一张工作表': 'Previous worksheet', '下一张工作表': 'Next worksheet',
+  '添加外侧框线': 'Outside borders', '移除单元格边框': 'Remove borders',
+  '打印字号': 'Print font size', '原字号': 'Original size', '磅': 'pt', '打印深度': 'Print density',
+  '页面缩放': 'Page scale', '原色': 'Original colors', '取消编辑标记': 'Clear edit marker',
+  '单击定位并读取文字样式，拖动框选替换区域': 'Click to sample text style or drag to select an area to replace',
+  '原字体': 'Original font', '磅，取样色': 'pt, sampled color', '使用原文字': 'Use original text',
+  '写入字体': 'Replacement font', '追加 PDF 文件': 'Append PDF files', '创建空白页': 'Create blank page',
   '恢复本机云会话': 'Restore local cloud session',
   '本机保存的云账号尚未解锁。本地文件可直接使用；继续使用云服务时，macOS 可能要求输入这台 Mac 的登录密码，授权读取保存的加密凭据。': 'The cloud account saved on this device is locked. Local files remain available. To continue using cloud services, macOS may ask for this Mac\'s login password to authorize reading the saved encrypted credentials.',
   '新版本已发布，是否立即更新？更新过程中可以继续使用，下载完成后会自动打开系统安装程序。': 'An update is available. You can keep working while it downloads. The installer opens when the download finishes.',

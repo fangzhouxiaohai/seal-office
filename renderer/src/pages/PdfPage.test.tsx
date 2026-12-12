@@ -5,6 +5,7 @@ import { AppProvider, useAppStore } from '../store'
 import PdfPage from './PdfPage'
 import GlobalTabs from '../components/GlobalTabs'
 import { 桥接 } from '../ipc/bridge'
+import { PDFDocument } from 'pdf-lib'
 
 vi.mock('../pdf/PdfViewer', () => ({
   default: ({ 数据, 文件名 }: { 数据?: string; 文件名?: string }) =>
@@ -20,6 +21,34 @@ it('状态层打开的 PDF 文件直接进入阅读页面', async () => {
   render(<AntdApp><AppProvider 初始最近文档={[]}><打开入口 /><PdfPage /></AppProvider></AntdApp>)
   fireEvent.click(screen.getByRole('button', { name: '打开测试文件' }))
   expect(await screen.findByText('正在预览 测试.pdf')).toBeInTheDocument()
+})
+
+it.each(['拖入', '创建空白页'])('空工具标签%s后仍在原标签上继续追加', async 操作 => {
+  let 状态!: ReturnType<typeof useAppStore>
+  const 查看 = () => { 状态 = useAppStore(); return null }
+  const 合并 = vi.spyOn(桥接.pdf, 'merge').mockResolvedValue({ 成功: true, 数据: '合并结果' })
+  try {
+    const { container } = render(<AntdApp><AppProvider 初始最近文档={[]}><查看 /><打开入口 /><PdfPage /></AppProvider></AntdApp>)
+    fireEvent.click(screen.getByRole('button', { name: '新建 PDF 工具标签' }))
+    const 原标签 = 状态.activeWorkspaceTabId
+    const 生成 = await PDFDocument.create()
+    生成.addPage([200, 300])
+    const 文件 = new File([Buffer.from(await 生成.save())], '原件.pdf')
+    const 拖入 = () => fireEvent.drop(container.querySelector('.pdf-workbench')!, {dataTransfer:{files:[文件]}})
+    if (操作 === '拖入') 拖入()
+    else {
+      fireEvent.click(screen.getByRole('button', { name: '展开 PDF 工具' }))
+      fireEvent.click(screen.getByRole('button', { name: '创建空白页' }))
+    }
+    await waitFor(() => expect(状态.PDF待预览?.数据).toBeTruthy())
+    const 数据 = 状态.PDF待预览!.数据
+    expect((await PDFDocument.load(数据)).getPageCount()).toBe(1)
+    拖入()
+    await waitFor(() => expect(状态.PDF待预览?.数据).toBe('合并结果'))
+    expect(合并).toHaveBeenCalledWith([数据, expect.any(String)])
+    expect(状态.pdfDocuments).toHaveLength(1)
+    expect(状态.pdfDocuments[0]).toMatchObject({id:原标签,dirty:true,path:null})
+  } finally { 合并.mockRestore() }
 })
 
 it('切到空白 PDF 工具标签时清除上一文件预览', async () => {

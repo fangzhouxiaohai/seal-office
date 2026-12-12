@@ -78,6 +78,8 @@ test('实际browser核心必须在线核验当前手机号会话；本机实名�
     assert.equal(modelRequests.length, 1)
   } finally {
     for (const key of keys) { const descriptor = saved.get(key); if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key] }
-    await fs.unlink(file); await fs.rmdir(directory)
+    await fs.unlink(file)
+    await fs.unlink(path.join(directory, 'documentRead.mjs'))
+    await fs.rmdir(directory)
   }
 })

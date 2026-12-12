@@ -267,6 +267,8 @@ export interface ReleaseStatistics {
 
 // ------------------------------------------------------------------ 访问控制
 export interface AdminRow {
+  nickname: string
+  avatar: string
   id: string
   username: string
   enabled: boolean

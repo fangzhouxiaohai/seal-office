@@ -1198,12 +1198,19 @@ button {
   padding: 2px 4px;
 }
 
-.wps-ribbon-panel--compact .seal-font-trigger .wps-ribbon-button__value {
-  display: none;
+/* 字体按钮固定高度，纵排会将字体名挤出按钮。简洁模式也保留当前字体。 */
+.wps-ribbon-panel .wps-ribbon-button.seal-font-trigger {
+  flex-direction: row;
+  padding: 2px 6px;
+}
+
+.wps-ribbon-panel .seal-font-trigger .wps-ribbon-button__value {
+  display: block;
+  min-width: 0;
 }
 
 .wps-ribbon-panel--compact .seal-font-trigger {
-  width: auto;
+  width: 116px;
   height: auto;
   margin: 0;
 }
@@ -1403,7 +1410,10 @@ button {
 .wps-editor-canvas__header p,
 .wps-editor-canvas__footer p { margin: 0; }
 
-.seal-print-preview .pdf-viewer { height: min(70vh, 760px); }
+.seal-print-preview .pdf-viewer { height: min(60vh, 760px); }
+.seal-print-settings { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; border: 0; padding: 0; }
+.seal-print-settings label { display: flex; align-items: center; gap: 8px; }
+.seal-print-settings select { padding: 5px 8px; border: 1px solid var(--border, #ccd3dc); border-radius: 6px; color: inherit; background: var(--surface, white); }
 .seal-print-preview__loading { min-height: 180px; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .seal-print-preview__error { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
 

@@ -8,7 +8,7 @@
 
 主进程按文件、Office、PDF、系统和模型服务拆分 IPC；渲染层统一通过 `renderer/src/ipc/bridge.ts` 类型安全调用。
 
-当前桌面与移动客户端版本为 **2.8.2**，移动构建号为 **20802**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.2 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.2) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.2)，成品校验与限制见[2.8.2 打包与发布验收](docs/verification/v2.8.2/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
+当前桌面与移动客户端版本为 **2.8.3**，移动构建号为 **20803**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.3 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.3) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.3)，成品校验与限制见[2.8.3 打包与发布验收](docs/verification/v2.8.3/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
 
 账号、云空间、PPT 市场与知识库的范围及验收门槛见[云端与知识库升级计划](docs/下一版云端与知识库升级计划.md)。
 
@@ -43,6 +43,12 @@
 云空间文件预览与版本下载的 500 故障已于 2026-11-25 完成纯后端热修复（MySQL 保留字 `blob` 未转义），客户端无需更新，详见[修复说明](功能修改说明-云空间预览与版本下载修复.md)与[验收记录](docs/verification/v2.7.10/preview-download-fix.json)。
 
 云空间版本保留策略已于 2026-11-29 完成纯服务端调整：每个个人云文件和团队文件只保留当前版本，保存新版本时立即删除旧版本，客户端无需更新；存量旧版本已清理，详见[功能修改说明](功能修改说明-云空间只保留当前版本.md)。2.8.2 将彻底去掉云文件的“版本”功能和数据概念，删除版本表并改为节点当前内容，详见 [2.8.2 升级计划](2.8.2升级计划.md)。
+
+## 2.8.3 编辑与打印升级
+
+文字工具栏修复字体回显，助手输入框调整间距。编辑器增加默认快捷键，表格新增日期、时间和序列填充。打印预览增加字号、深度和缩放。PDF 支持点击定位、框选视觉覆盖、取样与追加文档，覆盖不适用于安全脱敏。后台新增主题、菜单折叠和管理员资料管理。
+
+见[升级计划](docs/2.8.3升级计划.md)、[功能修改说明](docs/release-notes/v2.8.3.md)及[编辑器交互验收](docs/verification/v2.8.3/编辑器交互验收.md)。
 
 ## 2.8.2 云文件只保留当前内容与 macOS 按芯片更新
 

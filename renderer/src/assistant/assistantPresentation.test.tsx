@@ -31,6 +31,7 @@ it('设置面板的思考强度用于下一次请求，历史和最终回复按�
   } })
   render(<SettingsProvider><ConfigProvider button={{ autoInsertSpace: false }}><AntdApp><AppProvider><AiAssistant /></AppProvider></AntdApp></ConfigProvider></SettingsProvider>)
   await userEvent.click(screen.getByRole('button', { name: '打开智能助手' }))
+  expect(screen.getByRole('textbox', { name: '发送给智能助手的消息' })).toHaveAttribute('rows', '1')
   expect(document.querySelector('.assistant-drawer .ant-drawer-close')).toBeNull()
   expect(screen.getByRole('button', { name: '收起智能助手' })).toBeInTheDocument()
   expect(await screen.findByRole('region', { name: 'Python内容' })).toBeInTheDocument()

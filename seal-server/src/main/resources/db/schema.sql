@@ -301,6 +301,12 @@ CREATE TABLE IF NOT EXISTS releases (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 管理授权（原 admin-rbac.sqlite 并入）
+CREATE TABLE IF NOT EXISTS admin_profiles (
+  admin_id VARCHAR(36) PRIMARY KEY,
+  nickname VARCHAR(32) NOT NULL,
+  avatar MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS admins (
   id VARCHAR(36) PRIMARY KEY,
   username VARCHAR(64) NOT NULL,

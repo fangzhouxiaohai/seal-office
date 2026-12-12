@@ -18,10 +18,12 @@
       <el-table v-if="scope === 'admins'" v-loading="busy" :data="pagedRows" row-key="id" class="desktop-table">
         <el-table-column label="账号" min-width="150">
           <template #default="{ row }">
+            <el-avatar :size="26" :src="row.avatar || undefined">{{ row.username[0] }}</el-avatar>
             {{ row.username }}
             <el-tag v-if="row.builtin" type="primary" effect="light" size="small" class="ml4">内置超管</el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="昵称" prop="nickname" min-width="120" show-overflow-tooltip />
         <el-table-column label="角色" min-width="180">
           <template #default="{ row }"><ClickText :text="roleNames(row)" /></template>
         </el-table-column>
@@ -35,9 +37,9 @@
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <template v-if="canWrite && !row.builtin">
+            <template v-if="canWrite && (!row.builtin || row.id === userStore.user?.id)">
               <el-button link type="primary" @click="edit(row)">编辑</el-button>
-              <el-button link type="danger" :disabled="busy" @click="confirmDelete(row)">删除</el-button>
+              <el-button v-if="!row.builtin && row.id !== userStore.user?.id" link type="danger" :disabled="busy" @click="confirmDelete(row)">删除</el-button>
             </template>
             <span v-else class="text-muted">{{ row.builtin ? '内置账号不可修改' : '只读' }}</span>
           </template>
@@ -97,8 +99,9 @@
           <article v-for="row in pagedRows" :key="row.id" class="record-card">
             <div class="record-card__head">
               <div>
-                <div class="record-card__title">{{ row.username }}</div>
-                <div class="record-card__meta">{{ row.builtin ? '内置超管，不可修改' : '管理员' }}</div>
+                <el-avatar :size="32" :src="row.avatar || undefined">{{ row.username[0] }}</el-avatar>
+                <div class="record-card__title">{{ row.nickname || row.username }}</div>
+                <div class="record-card__meta">{{ row.username }}{{ row.builtin ? '（内置超管）' : '' }}</div>
               </div>
               <el-tag :type="row.enabled ? 'success' : 'danger'" effect="light">{{ row.enabled ? '启用' : '禁用' }}</el-tag>
             </div>
@@ -106,9 +109,9 @@
               <div class="record-card__fact" style="grid-column: 1 / -1"><dt>角色</dt><dd>{{ roleNames(row) }}</dd></div>
               <div class="record-card__fact" style="grid-column: 1 / -1"><dt>创建时间</dt><dd>{{ row.created ? stamp(row.created) : '—' }}</dd></div>
             </dl>
-            <div v-if="canWrite && !row.builtin" class="record-card__actions">
+            <div v-if="canWrite && (!row.builtin || row.id === userStore.user?.id)" class="record-card__actions">
               <el-button @click="edit(row)">编辑</el-button>
-              <el-button type="danger" plain :disabled="busy" @click="confirmDelete(row)">删除</el-button>
+              <el-button v-if="!row.builtin && row.id !== userStore.user?.id" type="danger" plain :disabled="busy" @click="confirmDelete(row)">删除</el-button>
             </div>
           </article>
         </template>
@@ -179,7 +182,7 @@
     <el-dialog
       v-model="dialog"
       :title="(editing ? '编辑' : '新增') + (scope === 'admins' ? '管理员' : scope === 'roles' ? '角色' : '菜单')"
-      width="680px"
+      width="min(92vw, 680px)"
       :close-on-click-modal="false"
       @closed="closeDialog"
     >
@@ -188,16 +191,18 @@
         <el-form-item label="管理员账号">
           <el-input v-model="adminForm.username" :disabled="!!editing" />
         </el-form-item>
-        <el-form-item :label="editing ? '重置密码（留空不修改）' : '管理员密码'">
+        <ProfileFields v-if="dialog" v-model:nickname="adminForm.nickname" v-model:avatar="adminForm.avatar"
+          v-model:reading="reading" :username="adminForm.username" />
+        <el-form-item v-if="!editingSelf" :label="editing ? '重置密码（留空不修改）' : '管理员密码'">
           <el-input v-model="adminForm.password" type="password" show-password autocomplete="new-password" maxlength="128" />
           <div class="field-hint">8 至 128 个字符</div>
         </el-form-item>
-        <el-form-item label="分配角色">
+        <el-form-item v-if="!editingSelf" label="分配角色">
           <el-select v-model="adminForm.roleIds" multiple clearable style="width: 100%">
             <el-option v-for="item in roles" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="启用状态">
+        <el-form-item v-if="!editingSelf" label="启用状态">
           <el-switch v-model="adminForm.enabled" />
         </el-form-item>
       </el-form>
@@ -259,7 +264,7 @@
         <el-button
           type="primary"
           :loading="busy"
-          :disabled="busy || (scope === 'menus' && !editing && !candidate)"
+          :disabled="busy || reading || (scope === 'menus' && !editing && !candidate)"
           @click="save"
         >
           {{ saveLabel }}
@@ -272,6 +277,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import ProfileFields from '@/components/ProfileFields.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
 import MobileActionBar from '@/components/MobileActionBar.vue'
@@ -302,7 +308,7 @@ const title = computed(() => titles[props.scope][0])
 const subtitle = computed(() => titles[props.scope][1])
 const canWrite = computed(() => userStore.hasPerm(props.scope + ':write'))
 const searchPlaceholder = computed(
-  () => (props.scope === 'admins' ? '搜索账号或角色' : props.scope === 'roles' ? '搜索角色或权限' : '搜索菜单名称或路由')
+  () => (props.scope === 'admins' ? '搜索账号、昵称或角色' : props.scope === 'roles' ? '搜索角色或权限' : '搜索菜单名称或路由')
 )
 const createLabel = computed(
   () => (props.scope === 'admins' ? '新增管理员' : props.scope === 'roles' ? '新增角色' : '新增菜单')
@@ -326,16 +332,24 @@ const candidates = ref<MenuRow[]>([])
 const candidate = ref('')
 const moreOpen = ref(false)
 
-const adminForm = reactive({ username: '', password: '', roleIds: [] as string[], enabled: true })
+const reading = ref(false)
+const editingSelf = computed(() => !!editing.value && editing.value === userStore.user?.id)
+const adminForm = reactive({ username: '', nickname: '', avatar: '', password: '', roleIds: [] as string[], enabled: true })
 const roleForm = reactive({ name: '', permissions: [] as string[] })
 const menuForm = reactive({ title: '', visible: true, enabled: true, sort: 0 })
 
 const visibleRows = computed(() => {
   const text = query.value.trim().toLowerCase()
-  return rows.value.filter((row) => !text || JSON.stringify(row).toLowerCase().includes(text))
+  return rows.value.filter((row) => !text || (props.scope === 'admins' ? [row.username, row.nickname, roleNames(row)].join(' ') : JSON.stringify(row)).toLowerCase().includes(text))
 })
 
 const pagedRows = computed(() => visibleRows.value.slice((page.value - 1) * pageSize, page.value * pageSize))
+
+watch(() => userStore.user, (user) => {
+  if (props.scope !== 'admins' || !user) return
+  const ownRow = rows.value.find((row) => row.id === user.id)
+  if (ownRow) Object.assign(ownRow, { nickname: user.nickname, avatar: user.avatar })
+})
 
 watch(query, () => {
   page.value = 1
@@ -369,7 +383,7 @@ function closeDialog() {
 function create() {
   void runTask(busy, async () => {
     editing.value = ''
-    Object.assign(adminForm, { username: '', password: '', roleIds: [], enabled: true })
+    Object.assign(adminForm, { username: '', nickname: '', avatar: '', password: '', roleIds: [], enabled: true })
     Object.assign(roleForm, { name: '', permissions: [] })
     if (props.scope === 'menus') {
       const result = await menuCandidates()
@@ -385,7 +399,7 @@ function edit(item: any) {
   editing.value = props.scope === 'menus' ? item.key : item.id
   adminForm.password = ''
   if (props.scope === 'admins') {
-    Object.assign(adminForm, { username: item.username, password: '', roleIds: [...item.roleIds], enabled: item.enabled })
+    Object.assign(adminForm, { username: item.username, nickname: item.nickname, avatar: item.avatar, password: '', roleIds: [...item.roleIds], enabled: item.enabled })
   } else if (props.scope === 'roles') {
     Object.assign(roleForm, { name: item.name, permissions: [...item.permissions] })
   } else {
@@ -397,10 +411,13 @@ function edit(item: any) {
 // 表单校验与载荷组装，规则与现役后台 accessModel 一致
 function buildPayload(): Record<string, unknown> {
   if (props.scope === 'admins') {
+    const profile = { nickname: adminForm.nickname.trim(), avatar: adminForm.avatar }
+    if (editingSelf.value) return profile
     const creating = !editing.value
     if (creating && !adminForm.username.trim()) throw new Error('请输入管理员账号')
     if (creating && !adminForm.password) throw new Error('请输入管理员密码')
     return {
+      ...profile,
       ...(creating ? { username: adminForm.username.trim() } : {}),
       ...(adminForm.password ? { password: adminForm.password } : {}),
       enabled: adminForm.enabled,
@@ -434,6 +451,7 @@ function save() {
       throw new Error('管理服务未确认保存结果，请刷新后核对')
     }
     dialog.value = false
+    if (props.scope === 'admins' && editingSelf.value) await userStore.loadSession()
     await load()
     ElMessage.success('已保存')
   })

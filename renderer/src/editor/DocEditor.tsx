@@ -19,7 +19,7 @@ import { splitWordModel, joinWordModel, validateWordModel, type CollaborativeWor
 import { applyTrackedHtml, installTrackedEditing, nextRevision } from './trackedEditing'
 import { prepareTrackedFormatting } from './trackedFormatting'
 import RevisionPanel, { type RevisionView } from './RevisionPanel'
-import { wordPdfRoute, wordPdfHtml } from './wordPdf'
+import { wordPdfRoute, wordPdfHtml, 设置打印字号 } from './wordPdf'
 import { 接受修订, 拒绝修订, 提取修订 } from './review'
 import './revisions.css'
 import { HistoryStack } from './history'
@@ -453,7 +453,9 @@ const DocEditor = () => {
       if (!根 || !选择?.anchorNode || !根.contains(选择.anchorNode)) return
       const 磅值 = 待输入字号.current ?? 读取字号磅值(根)
       const 节点 = 选择.anchorNode instanceof HTMLElement ? 选择.anchorNode : 选择.anchorNode.parentElement
-      const 字体 = 节点 ? getComputedStyle(节点).fontFamily.split(',')[0].replace(/["']/g, '').trim() : '宋体'
+      // 光标处更改输入字体并不会改动相邻文字，待输入样式由浏览器维护。
+      const 输入字体 = 选择.isCollapsed ? 查询取值('fontName') : ''
+      const 字体 = (输入字体 || (节点 ? getComputedStyle(节点).fontFamily : '')).split(',')[0].replace(/["']/g, '').trim()
       const 新格式 = { 字体, 字号: 中文字号表.find(x => Math.abs(x.磅值 - 磅值) < 0.02)?.名称 ?? `${Math.round(磅值 * 100) / 100}`,
         加粗: 安全查询格式('bold'), 斜体: 安全查询格式('italic'), 下划线: 安全查询格式('underline'), 删除线: 安全查询格式('strikeThrough') }
       const 序列化 = JSON.stringify(新格式)
@@ -1215,13 +1217,15 @@ const DocEditor = () => {
     } catch (error) { message.error(error instanceof Error ? error.message : '修订处理失败，原文保留') }
     finally { set修订处理中(false) }
   }
-  const 生成原生Pdf = async () => {
+  const 生成原生Pdf = async (磅?: number) => {
     const root = 编辑区引用.current; if (!root) throw new Error('正文尚未就绪')
     const docId = 文档标识
       同步内容()
       if (协作.active && 协作.connected) await 协作.flush()
       else if (协作.active) message.info('当前离线；预览使用本机草稿，协作修改仍待同步')
-      const html = 准备图片保存内容(root), model = htmlToDocxModel(html, 页面设置引用.current), route = wordPdfRoute(html, model), key = JSON.stringify({ model, html, route })
+      const 原文 = 准备图片保存内容(root)
+      const html = 磅 ? 设置打印字号(原文, 磅) : 原文
+      const model = htmlToDocxModel(html, 页面设置引用.current), route = wordPdfRoute(html, model), key = JSON.stringify({ model, html, route })
       if (原生Pdf缓存.current?.key === key) return 原生Pdf缓存.current.data
       const result = route === 'native'
         ? await 桥接.office.writeCompatible('word', 'pdf', model)
@@ -1274,6 +1278,7 @@ const DocEditor = () => {
 
   // 自定义键位与默认键位都走同一命令链路，继续遵守文档保护与撤销历史。
   useShortcuts('word', (标识, 参数) => {
+    if (标识 === 'file.new') { createDoc('word'); return }
     if (标识 === 'view.reading') {
       if (!阅读.移动端) return false
       切换阅读模式(!阅读.阅读模式)
@@ -1684,7 +1689,7 @@ const DocEditor = () => {
       视图模式: 视图.视图模式,
       on缩放变化: set缩放,
     }),
-    打印预览 ? React.createElement(PrintPreview, { 内容: 打印预览.内容, 格式: 'pdf', 标题: 打印预览.标题, onClose: () => set打印预览(null) }) : null
+    打印预览 ? React.createElement(PrintPreview, { 内容: 打印预览.内容, 格式: 'pdf', 标题: 打印预览.标题, 排版: 生成原生Pdf, onClose: () => set打印预览(null) }) : null
   )
 }
 

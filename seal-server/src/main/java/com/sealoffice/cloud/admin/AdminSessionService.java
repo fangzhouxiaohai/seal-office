@@ -144,6 +144,9 @@ public class AdminSessionService {
      * 当前密码错误返回 400（不是 401），避免前端把它当作登录失效而退出。
      */
     public Map<String, Object> changePassword(String tokenHash, AdminPrincipal actor, Object current, Object next, String ip) {
+        if (AdminConstants.SUPER_ID.equals(actor.id())) {
+            throw ApiException.of(403, "内置管理员不能修改密码");
+        }
         if (!(current instanceof String currentPassword) || currentPassword.isEmpty() || currentPassword.length() > 128) {
             throw ApiException.of(400, "请输入当前密码");
         }
@@ -158,8 +161,7 @@ public class AdminSessionService {
         if (accountAttempt.count() >= LOCK_THRESHOLD || ipAttempt.count() >= LOCK_THRESHOLD) {
             throw ApiException.of(429, "修改密码尝试过多，请 15 分钟后再试");
         }
-        boolean superuser = AdminConstants.SUPER_ID.equals(actor.id());
-        boolean valid = superuser ? superuserPasswordMatches(currentPassword) : access.verifyOwnPassword(actor.id(), currentPassword);
+        boolean valid = access.verifyOwnPassword(actor.id(), currentPassword);
         if (!valid) {
             attempts.put(accountKey, new Attempt(accountAttempt.count() + 1, accountAttempt.time()));
             attempts.put(ipKey, new Attempt(ipAttempt.count() + 1, ipAttempt.time()));
@@ -171,14 +173,10 @@ public class AdminSessionService {
         }
         attempts.remove(accountKey);
         int revoked = 0;
-        if (superuser) {
-            access.setSuperuserOverride(newPassword, AdminAudit.tag(actor));
-        } else {
-            long revision = access.setOwnPassword(actor.id(), newPassword);
-            Session mine = sessions.get(tokenHash);
-            if (mine != null) {
-                sessions.put(tokenHash, new Session(mine.expires(), mine.id(), revision));
-            }
+        long revision = access.setOwnPassword(actor.id(), newPassword);
+        Session mine = sessions.get(tokenHash);
+        if (mine != null) {
+            sessions.put(tokenHash, new Session(mine.expires(), mine.id(), revision));
         }
         for (Map.Entry<String, Session> entry : sessions.entrySet()) {
             if (!entry.getKey().equals(tokenHash) && entry.getValue().id().equals(actor.id())

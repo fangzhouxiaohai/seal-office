@@ -1,7 +1,8 @@
 import { afterEach, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { App as AntdApp } from 'antd'
 import DocEditor from '../editor/DocEditor'
+import GlobalTabs from '../components/GlobalTabs'
 import PptEditor from '../ppt/PptEditor'
 import { AppProvider, useAppStore } from '../store'
 import { saveShortcutOverrides, SHORTCUT_STORAGE_KEY } from './shortcuts'
@@ -38,4 +39,22 @@ it('演示编辑器快捷键新增幻灯片后，Ctrl+Shift+Z 正确重做而不
   expect(count()).toBe(before)
   fireEvent.keyDown(document, { key: 'z', ctrlKey: true, shiftKey: true })
   expect(count()).toBe(after)
+})
+
+it('新建同类文档并通过工作区原有关闭流程返回', async () => {
+  const Create = () => {
+    const state = useAppStore()
+    return <button onClick={() => state.createDoc('word', '<p>保留原文</p>')}>新建样本</button>
+  }
+  const { container } = render(<AntdApp><AppProvider><Create /><DocEditor /><GlobalTabs /></AppProvider></AntdApp>)
+  fireEvent.click(screen.getByText('新建样本'))
+  const count = () => container.querySelectorAll('.wps-global-tab').length
+  fireEvent.keyDown(document, { key: 'n', ctrlKey: true })
+  expect(count()).toBe(2)
+  fireEvent.keyDown(document, { key: 'w', ctrlKey: true })
+  expect(await screen.findByRole('dialog')).toHaveTextContent('文档有未保存的修改')
+  expect(count()).toBe(2)
+  fireEvent.click(screen.getByRole('button', { name: '放弃修改' }))
+  await waitFor(() => expect(count()).toBe(1))
+  expect(container.querySelector('.wps-editor-canvas__content')).toHaveTextContent('保留原文')
 })

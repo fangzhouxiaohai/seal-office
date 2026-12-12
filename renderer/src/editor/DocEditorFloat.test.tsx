@@ -8,8 +8,8 @@ import { AppProvider, useAppStore } from '../store'
 import { SettingsProvider } from '../store/settingsStore'
 
 vi.mock('../fonts/FontPicker', () => ({
-  default: (props: { onSelect?: (名称: string) => void; onDropdownOpen?: (beforeFocus?: boolean) => void }) =>
-    <><button type="button" aria-label="字体" onClick={() => props.onDropdownOpen?.(true)}>字体</button><button type="button" aria-label="选择 Arial" onClick={() => props.onSelect?.('Arial')}>Arial</button></>,
+  default: (props: { currentValue?: string; onSelect?: (名称: string) => void; onDropdownOpen?: (beforeFocus?: boolean) => void }) =>
+    <><button type="button" aria-label="字体" data-font={props.currentValue} onClick={() => props.onDropdownOpen?.(true)}>字体</button><button type="button" aria-label="选择 Arial" onClick={() => props.onSelect?.('Arial')}>Arial</button></>,
 }))
 
 /** 记录的格式化调用：[指令, 值] */
@@ -66,6 +66,24 @@ const 选中正文 = (容器: HTMLElement, 文本: string) => {
 }
 
 describe('文字编辑器选区浮窗', () => {
+  it('仅有光标时优先显示新设置的输入字体，原有文字字体保持不变', async () => {
+    const { container } = 渲染带文档的编辑器()
+    await userEvent.click(screen.getByRole('button', { name: '打开浮窗文档' }))
+    const 段落 = container.querySelector<HTMLElement>('.wps-editor-canvas__content p')!
+    段落.style.fontFamily = '宋体'
+    window.getSelection()!.collapse(段落.firstChild!, 1)
+    const 原值 = Object.getOwnPropertyDescriptor(document, 'queryCommandValue')
+    Object.defineProperty(document, 'queryCommandValue', { configurable: true, value: (命令: string) => 命令 === 'fontName' ? '"微软雅黑"' : '' })
+    try {
+      fireEvent(document, new Event('selectionchange'))
+      await waitFor(() => expect(screen.getByRole('button', { name: '字体' })).toHaveAttribute('data-font', '微软雅黑'))
+      expect(段落.style.fontFamily).toBe('宋体')
+    } finally {
+      if (原值) Object.defineProperty(document, 'queryCommandValue', 原值)
+      else Reflect.deleteProperty(document, 'queryCommandValue')
+    }
+  })
+
   it('选中正文后打开字体菜单，鼠标松开和选区更新不能重开浮窗遮挡菜单', async () => {
     const { container } = 渲染带文档的编辑器()
     await userEvent.click(screen.getByRole('button', { name: '打开浮窗文档' }))

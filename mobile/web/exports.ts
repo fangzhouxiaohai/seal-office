@@ -147,7 +147,7 @@ async function ofdPdf(html: string): Promise<Uint8Array> {
   } finally { frame.remove() }
 }
 export async function installExportAdapters(core: any, save: any, handle: any) {
-  ;(globalThis as any).sealBrowserPdfFont = async (doc: any, text: string, size: number) => {
+  ;(globalThis as any).sealBrowserPdfFont = async (doc: any, text: string, size: number, family?: string) => {
     doc.registerFontkit(core.pdf.可靠PDF字体引擎(fontkit))
     const sources = (['sans', 'serif'] as const).map(family => ({
       name: family === 'sans' ? 'NotoSansSC.ttf' : 'NotoSerifCJKsc-Regular.otf',
@@ -156,7 +156,7 @@ export async function installExportAdapters(core: any, save: any, handle: any) {
         return parsedFonts.get(family)!
       },
     }))
-    return core.pdf.创建PDF文字布局(doc, text, size, sources)
+    return core.pdf.创建PDF文字布局(doc, text, size, sources, family)
   }
   const pdfFunctions = { extract: '提取页面', merge: '合并文档', delete: '删除页面', rotate: '旋转页面', insertBlank: '插入空白页', insertPages: '插入文件页', editPage: '编辑页面' }
   for (const [channel, method] of Object.entries(pdfFunctions)) handle('pdf.' + channel, async (...args: any[]) => {
@@ -173,7 +173,8 @@ export async function installExportAdapters(core: any, save: any, handle: any) {
   })
   handle('document.printPreview', async (html: string, format: string) => ({ 成功: true, 数据: format === 'pdf' ? html : Buffer.from(await pdfFromHtml(html)).toString('base64') }))
   handle('document.print', async (html: string, format: string) => {
-    const data = format === 'pdf' ? Buffer.from(html, 'base64') : await pdfFromHtml(html)
+    const data = format === 'pdf' ? Buffer.from(html, 'base64')
+      : html.includes('data-print-width=') ? await (await import('./printFile')).移动打印文件(html) : await pdfFromHtml(html)
     await downloadFile('打印文档.pdf', data, 'application/pdf', 'print'); return { 成功: true }
   })
 

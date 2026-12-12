@@ -16,6 +16,7 @@ export interface ShortcutDefinition {
 }
 const commands = (scope: ShortcutScope, rows: Array<[string, string, string[], boolean?]>): ShortcutDefinition[] => rows.map(([command, label, defaults, allowRepeat]) => ({ scope, command, label, defaults, allowRepeat, allowInInput: command === 'file.save' || command === 'file.saveAs' || command === 'file.print' }))
 const files: Array<[string, string, string[]]> = [
+  ['file.new', '新建同类文档', ['Ctrl+N']], ['file.close', '关闭当前文档', ['Ctrl+W', 'Ctrl+F4']],
   ['file.save', '保存', ['Ctrl+S']], ['file.saveAs', '另存为', ['Ctrl+Shift+S', 'F12']], ['file.print', '打印预览', ['Ctrl+P', 'Ctrl+Alt+P']],
 ]
 const history: Array<[string, string, string[]]> = [
@@ -45,6 +46,9 @@ const defaultDefinitions: ShortcutDefinition[] = [
   ]),
   ...commands('sheet', [
     ...files, ...history,
+    ['file.open', '打开文件', ['Ctrl+O']],
+    ['sheet.new', '新建工作表', ['Shift+F11', 'Alt+Shift+F1']],
+    ['sheet.previous', '上一张工作表', ['Ctrl+PageUp']], ['sheet.next', '下一张工作表', ['Ctrl+PageDown']],
     ['edit.selectAll', '全选单元格', ['Ctrl+A']], ['edit.find', '查找', ['Ctrl+F']],
     ['clipboard.copy', '复制', ['Ctrl+C']], ['clipboard.cut', '剪切', ['Ctrl+X']], ['clipboard.paste', '粘贴', ['Ctrl+V']],
     ['cell.bold', '加粗', ['Ctrl+B']], ['cell.italic', '斜体', ['Ctrl+I']], ['cell.underline', '下划线', ['Ctrl+U']],
@@ -106,6 +110,49 @@ shortcutDefinitions.push(...commands('sheet',[
   ['navigation.edit','编辑当前单元格',['F2','Enter']], ['navigation.clear','清除选区内容',['Delete','Backspace']],
 ]))
 
+shortcutDefinitions.push(
+  { scope: 'sheet', command: 'cell.outerBorder', label: '添加外侧框线', targetCommand: 'cell.border', argument: 'outer', defaults: ['Ctrl+Shift+7'] },
+  { scope: 'sheet', command: 'cell.clearBorder', label: '移除单元格边框', targetCommand: 'cell.border', argument: 'none', defaults: ['Ctrl+Shift+-'] },
+)
+
+// 只补充能够直接执行或打开现有参数菜单的命令，不为缺少操作入口的功能虚设键位。
+const 补充键位: Record<ShortcutScope, Record<string, string[]>> = {
+  word: {
+    'para.bullet': ['Ctrl+.'], 'para.number': ['Ctrl+/'], 'font.strike': ['Ctrl+Shift+X'],
+    'font.name': ['Ctrl+D'], 'font.highlight': ['Ctrl+Alt+H'], 'clipboard.formatPainter': ['Ctrl+Shift+C'],
+    'footnote.insert': ['Ctrl+Alt+F'], 'endnote.insert': ['Ctrl+Alt+D'], 'bookmark.insert': ['Ctrl+Shift+F5'],
+    'formula.insert': ['Alt+='], 'datetime.insert': ['Alt+Shift+D'], 'toc.update': ['F9'],
+    'view.ruler': ['Alt+Shift+R'], 'view.gridlines': ['Shift+F9'], 'view.navigation': ['Ctrl+G'],
+    'view.zoomReset': ['Ctrl+0'], 'view.zoomIn': ['Alt+ArrowUp'], 'view.zoomOut': ['Alt+ArrowDown'],
+  },
+  sheet: {
+    'edit.date': ['Ctrl+;'], 'edit.time': ['Ctrl+Shift+;'], 'edit.series': ['Ctrl+Alt+S'],
+    'number.format': ['Ctrl+1'], 'cell.bold': ['Ctrl+2'], 'cell.italic': ['Ctrl+3'], 'cell.underline': ['Ctrl+4'],
+    'cell.font': ['Ctrl+Shift+F'], 'cell.wrap': ['Ctrl+Shift+W'], 'view.freeze': ['Alt+Shift+F'],
+    'insert.chart': ['Alt+F1'], 'sheet.autoFitColumns': ['Ctrl+Alt+0'],
+  },
+  ppt: {
+    'review.spell': ['F7'], 'review.comment': ['Ctrl+Alt+M'], 'review.commentNext': ['Alt+PageDown'],
+    'review.commentPrevious': ['Alt+PageUp'], 'text.font': ['Ctrl+Shift+F', 'Ctrl+T'],
+    'box.new': ['Ctrl+Enter'], 'slideshow.presenter': ['Alt+F5'], 'view.reading': ['Alt+F9'],
+    'slide.moveUp': ['Ctrl+ArrowUp'], 'slide.moveDown': ['Ctrl+ArrowDown'],
+  },
+  pdf: {
+    'view.gotoPage': ['Ctrl+G', 'Ctrl+Shift+N'], 'view.zoomReset': ['Ctrl+Alt+0'],
+    'edit.copyPage': ['Ctrl+Shift+C'], 'edit.copyAll': ['Ctrl+Alt+C'],
+    'tools.extract': ['Ctrl+Shift+E'], 'tools.merge': ['Ctrl+Shift+M'], 'tools.delete': ['Ctrl+Shift+D'],
+    'tools.insertBlank': ['Ctrl+Shift+B'], 'tools.insertPages': ['Ctrl+Shift+I'],
+  },
+  slideshow: {
+    'show.next': ['N'], 'show.black': ['.'], 'show.white': [','], 'show.erase': ['Ctrl+E'],
+    'show.ink': ['Ctrl+P'], 'show.laser': ['Ctrl+L'],
+  },
+}
+for (const definition of shortcutDefinitions) {
+  const extra = 补充键位[definition.scope][definition.command]
+  if (extra) definition.defaults.push(...extra)
+}
+
 export type ShortcutOverrides = Record<string, string[]>
 export const SHORTCUT_STORAGE_KEY = 'seal-office-shortcuts-v1'
 export const SHORTCUT_CHANGED_EVENT = 'seal-shortcuts-changed'
@@ -134,7 +181,7 @@ export function normalizeShortcut(value: string, allowPresentationKey = false): 
     if (!modifier || modifiers.has(modifier)) return null
     modifiers.add(modifier)
   }
-  if (!modifiers.size && !/^F\d+$/.test(key) && !['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Delete', 'Backspace'].includes(key) && !(allowPresentationKey && (/^[A-Z0-9]$/.test(key) || key === 'Space' || key === 'Escape'))) return null
+  if (!modifiers.size && !/^F\d+$/.test(key) && !['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Delete', 'Backspace'].includes(key) && !(allowPresentationKey && (/^[A-Z0-9]$/.test(key) || key === 'Space' || key === 'Escape' || key === '.' || key === ','))) return null
   // 保留系统切换、关闭、辅助功能及文本光标的基本导航。
   if (key === 'Tab' || key === 'Escape' && !(allowPresentationKey && !modifiers.size) || (key === 'F4' && modifiers.has('Alt')) || (key === 'Delete' && modifiers.has('Ctrl') && modifiers.has('Alt'))) return null
   return [...['Ctrl', 'Alt', 'Shift'].filter(modifier => modifiers.has(modifier)), key].join('+')
@@ -189,6 +236,19 @@ function validateOverrides(value: unknown): ShortcutOverrides {
     if (!Array.isArray(shortcuts) || shortcuts.length > 4 || shortcuts.some(shortcut => typeof shortcut !== 'string' || !normalizeShortcut(shortcut,id.startsWith('slideshow:')))) throw new Error('快捷键配置包含无效键位，请恢复默认后重试。')
     result[id] = [...new Set(shortcuts.map(shortcut => normalizeShortcut(shortcut,id.startsWith('slideshow:'))!))]
   }
+  // 旧版本允许将空闲键位分配给其他命令。升级时保留用户设置，不因新增默认键使整份配置失效。
+  for (const conflict of findShortcutConflicts(result)) {
+    if (!conflict.commands.some(command => result[conflict.scope + ':' + command]?.includes(conflict.shortcut))) continue
+    for (const command of conflict.commands) {
+      const id = conflict.scope + ':' + command
+      if (id in (value as ShortcutOverrides)) continue
+      const definition = definitionsById.get(id)!
+      const added = 补充键位[conflict.scope][command]?.includes(conflict.shortcut)
+        || ['file.new', 'file.close', 'sheet.new', 'sheet.previous', 'sheet.next', 'cell.outerBorder', 'cell.clearBorder'].includes(command)
+        || (conflict.scope === 'sheet' && command === 'file.open')
+      if (added) result[id] = getShortcutBindings(definition, result).filter(key => key !== conflict.shortcut)
+    }
+  }
   if (findShortcutConflicts(result).length) throw new Error('快捷键配置存在冲突，请恢复默认后重试。')
   return result
 }
@@ -235,7 +295,10 @@ export function dispatchShortcut(event: ShortcutKeyboardEvent, scope: ShortcutSc
   // 改绑/禁用后同时挡住 contenteditable 的原生 Ctrl+B / Ctrl+Z 等回退行为。
   // 已识别但长按的文件操作也只消费事件，避免浏览器另行打开打印/保存对话框。
   if (!definition || (event.repeat && !definition.allowRepeat)) { event.preventDefault(); return true }
-  if (definition.argument !== undefined) { if (execute(definition.targetCommand ?? definition.command, definition.argument) === false) return false }
+  if (definition.command === 'file.close') {
+    // 走标签的草稿提交和未保存确认流程，避免系统关闭整个窗口。
+    document.querySelector<HTMLButtonElement>('.wps-global-tab--active .wps-global-tab__close')?.click()
+  } else if (definition.argument !== undefined) { if (execute(definition.targetCommand ?? definition.command, definition.argument) === false) return false }
   else if (!openRibbonCommand(definition.targetCommand ?? definition.command) && execute(definition.targetCommand ?? definition.command) === false) return false
   event.preventDefault()
   return true

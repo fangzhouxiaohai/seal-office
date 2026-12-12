@@ -28,3 +28,12 @@ test('苹果通用更新包来自同一次构建，两个架构复验同一份�
   const 步骤 = 复验.steps.map(step => step.run || '').join('\n')
   for (const 校验 of ['shasum -a 256 -c', 'hdiutil verify', 'codesign --verify --deep --strict', 'lipo ', 'verify-macos-candidate.cjs', 'verify-macos-universal.cjs --canvas']) assert.ok(步骤.includes(校验), 校验)
 })
+
+test('苹果双架构发行分别验签、启动、核对摘要并保留独立名称', () => {
+  const workflow = require('js-yaml').load(fs.readFileSync(path.join(__dirname, '../.github/workflows/macos-release.yml'), 'utf8'))
+  const job = workflow.jobs['build-and-test']
+  assert.deepEqual(job.strategy.matrix.include.map(row => row.suffix), ['arm64', 'intel'])
+  const steps = job.steps.map(step => step.run).join('\n')
+  for (const action of ['codesign --verify --deep --strict', 'hdiutil verify', 'verify-macos-candidate.cjs', 'shasum -a 256', 'macos-$SUFFIX.dmg']) assert.ok(steps.includes(action), action)
+  assert.equal(job.steps.at(-1).with.name, 'macos-release-${{ matrix.suffix }}')
+})

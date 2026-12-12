@@ -11,7 +11,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -176,14 +181,6 @@ public class AdminAccessService {
         return queryOne("SELECT salt,hash FROM admin_password_overrides WHERE username='admin'");
     }
 
-    @Transactional
-    public void setSuperuserOverride(String password, String actor) {
-        String salt = randomHex(16);
-        jdbc.update("DELETE FROM admin_password_overrides WHERE username='admin'");
-        jdbc.update("INSERT INTO admin_password_overrides(username,salt,hash,updated_at,updated_by) VALUES('admin',?,?,?,?)",
-                salt, scryptHex(password, salt), clock.now(), actor);
-    }
-
     static boolean matches(String password, String salt, String digest) {
         return safeCompare(password, salt, digest);
     }
@@ -288,11 +285,65 @@ public class AdminAccessService {
 
     // ---------- 管理员 ----------
 
+    private Map<String, String> personalInfo(String id, String username) {
+        var row = queryOne("SELECT nickname,avatar FROM admin_profiles WHERE admin_id=?", id);
+        String nickname = row == null ? "" : (String) row.get("nickname");
+        if (nickname.isEmpty()) nickname = AdminConstants.SUPER_ID.equals(id) ? "管理员" : username;
+        return Map.of("nickname", nickname, "avatar", row == null ? "" : (String) row.get("avatar"));
+    }
+
+    private static void validateAvatar(String value) {
+        if (value.isEmpty()) return;
+        String prefix = "data:image/jpeg;base64,";
+        if (value.length() > 131072 || !value.startsWith(prefix)) {
+            throw ApiException.of(400, "头像格式不正确或文件过大，请重新选择图片");
+        }
+        var reader = ImageIO.getImageReadersByFormatName("jpeg").next();
+        try (var stream = new MemoryCacheImageInputStream(
+                new ByteArrayInputStream(Base64.getDecoder().decode(value.substring(prefix.length()))))) {
+            reader.setInput(stream);
+            if (reader.getWidth(0) > 512 || reader.getHeight(0) > 512) {
+                throw ApiException.of(400, "头像宽高不能超过 512 像素");
+            }
+            reader.read(0);
+        } catch (IllegalArgumentException | IOException ex) {
+            throw ApiException.of(400, "头像无法读取，请重新选择图片");
+        } finally {
+            reader.dispose();
+        }
+    }
+
+    private void savePersonalInfo(String id, Map<String, Object> input) {
+        if (input == null || (!input.containsKey("nickname") && !input.containsKey("avatar"))) return;
+        var old = queryOne("SELECT nickname,avatar FROM admin_profiles WHERE admin_id=?", id);
+        if (!(input.getOrDefault("nickname", old == null ? "" : old.get("nickname")) instanceof String nickname)
+                || nickname.length() > 32 || nickname.chars().anyMatch(Character::isISOControl)) {
+            throw ApiException.of(400, "昵称须为不超过 32 个字符的单行文字");
+        }
+        if (!(input.getOrDefault("avatar", old == null ? "" : old.get("avatar")) instanceof String avatar)) {
+            throw ApiException.of(400, "请重新选择头像");
+        }
+        validateAvatar(avatar);
+        jdbc.update("INSERT INTO admin_profiles(admin_id,nickname,avatar) VALUES(?,?,?) "
+                + "ON DUPLICATE KEY UPDATE nickname=VALUES(nickname),avatar=VALUES(avatar)", id, nickname.strip(), avatar);
+    }
+
+    @Transactional
+    public Map<String, Object> updateOwnProfile(AdminPrincipal actor, Map<String, Object> input) {
+        if (input == null || input.isEmpty() || !Set.of("nickname", "avatar").containsAll(input.keySet())) {
+            throw ApiException.of(403, "个人资料只允许修改头像和昵称");
+        }
+        savePersonalInfo(actor.id(), input);
+        log(actor, "admin-profile", actor.id());
+        return profile(actor);
+    }
+
     private Map<String, Object> decorateAdmin(Map<String, Object> row) {
         Map<String, Object> result = new LinkedHashMap<>();
         String id = (String) row.get("id");
         result.put("id", id);
         result.put("username", row.get("username"));
+        result.putAll(personalInfo(id, (String) row.get("username")));
         result.put("enabled", ((Number) row.get("enabled")).intValue() == 1);
         result.put("roleIds", roleIds(id));
         result.put("roleNames", jdbc.queryForList(
@@ -339,6 +390,7 @@ public class AdminAccessService {
         for (String role : ids) {
             jdbc.update("INSERT INTO admin_roles VALUES(?,?)", id, role);
         }
+        savePersonalInfo(id, input);
         log(actor, "admin-create", id);
         return adminRow(id);
     }
@@ -361,10 +413,11 @@ public class AdminAccessService {
     @Transactional
     public Map<String, Object> updateAdmin(AdminPrincipal actor, String id, Map<String, Object> input) {
         requirePermission(actor, "admins:write");
-        Map<String, Object> old = adminRow(id);
         if (actor.id().equals(id)) {
-            throw ApiException.of(403, "不能修改自身管理员账号");
+            updateOwnProfile(actor, input);
+            return actor.isSuper() ? builtinRow(true) : adminRow(id);
         }
+        Map<String, Object> old = adminRow(id);
         assignable(actor, old.get("roleIds"));
         List<String> ids = input == null || !input.containsKey("roleIds")
                 ? (List<String>) old.get("roleIds") : assignable(actor, input.get("roleIds"));
@@ -385,6 +438,7 @@ public class AdminAccessService {
         for (String role : ids) {
             jdbc.update("INSERT INTO admin_roles VALUES(?,?)", id, role);
         }
+        savePersonalInfo(id, input);
         log(actor, "admin-update", id);
         return adminRow(id);
     }
@@ -398,13 +452,13 @@ public class AdminAccessService {
         }
         assignable(actor, old.get("roleIds"));
         jdbc.update("DELETE FROM admin_roles WHERE admin_id=?", id);
+        jdbc.update("DELETE FROM admin_profiles WHERE admin_id=?", id);
         jdbc.update("DELETE FROM admins WHERE id=?", id);
         log(actor, "admin-delete", id);
         return Map.of("deleted", true);
     }
 
-    public List<Map<String, Object>> admins(AdminPrincipal actor, boolean superuserConfigured) {
-        requirePermission(actor, "admins:read");
+    private Map<String, Object> builtinRow(boolean superuserConfigured) {
         Map<String, Object> builtin = new LinkedHashMap<>();
         builtin.put("id", AdminConstants.SUPER_ID);
         builtin.put("username", "admin");
@@ -413,8 +467,14 @@ public class AdminAccessService {
         builtin.put("roleNames", List.of("超级管理员"));
         builtin.put("created", null);
         builtin.put("builtin", true);
+        builtin.putAll(personalInfo(AdminConstants.SUPER_ID, "admin"));
+        return builtin;
+    }
+
+    public List<Map<String, Object>> admins(AdminPrincipal actor, boolean superuserConfigured) {
+        requirePermission(actor, "admins:read");
         List<Map<String, Object>> result = new ArrayList<>();
-        result.add(builtin);
+        result.add(builtinRow(superuserConfigured));
         jdbc.queryForList("SELECT id,username,enabled,created FROM admins ORDER BY created,id")
                 .forEach(row -> result.add(decorateAdmin(row)));
         return result;
@@ -559,8 +619,7 @@ public class AdminAccessService {
         Map<String, Object> user = new LinkedHashMap<>();
         user.put("id", actor.id());
         user.put("username", actor.username());
-        user.put("nickname", actor.isSuper() ? "管理员" : actor.username());
-        user.put("avatar", "");
+        user.putAll(personalInfo(actor.id(), actor.username()));
         user.put("email", "");
         user.put("mobile", "");
         user.put("dept_id", 0);

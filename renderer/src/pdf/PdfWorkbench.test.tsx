@@ -2,18 +2,42 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { App as AntdApp } from 'antd'
 import { describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
+import type { 编辑位置 } from './PdfEditLayer'
 import PdfWorkbench from './PdfWorkbench'
 import { 桥接 } from '../ipc/bridge'
 
 const 预览实例 = vi.hoisted(() => ({ 次数: 0 }))
 vi.mock('./PdfViewer', () => ({
-  default: ({ 数据, 文件名 }: { 数据?: string; 文件名?: string }) => {
+  default: ({ 数据, 文件名, on页面点选 }: { 数据?: string; 文件名?: string; on页面点选: (位置: 编辑位置) => void }) => {
     const [实例] = useState(() => ++预览实例.次数)
-    return <div data-testid="pdf-preview" data-instance={实例}>{数据 ? `${文件名} 已进入预览` : '等待选择文件'}</div>
+    return <div data-testid="pdf-preview" data-instance={实例}
+      onClick={() => on页面点选({页码:1,x:90,y:50,页宽:400,页高:600,样式:{文字:'原句',字号:14,字体:'SimSun',颜色:'#112233'}})}
+      onDoubleClick={() => on页面点选({页码:1,x:40,y:45,页宽:400,页高:600,宽:120,高:24})}
+    >{数据 ? `${文件名} 已进入预览` : '等待选择文件'}</div>
   },
 }))
 
 describe('PDF 工作台', () => {
+  it('取样时显示编辑区，框选后保留取样并按矩形替换原文', async () => {
+    const 编辑 = vi.spyOn(桥接.pdf, 'editPage').mockResolvedValue({ 成功:true, 数据:'结果' })
+    const 保存 = vi.spyOn(桥接,'showSaveDialog').mockResolvedValue(null)
+    const 滚动 = vi.fn()
+    try {
+      render(<AntdApp><PdfWorkbench 初始文件={{ 路径:'D:/原件.pdf', 名称:'原件.pdf', 数据:'当前' }} /></AntdApp>)
+      fireEvent.click(screen.getByRole('button', { name: '展开 PDF 工具' }))
+      fireEvent.click(screen.getByRole('button', { name: '切换到编辑模式' }))
+      screen.getByText('编辑内容').scrollIntoView = 滚动
+      fireEvent.click(screen.getByTestId('pdf-preview'))
+      await waitFor(() => expect(滚动).toHaveBeenCalled())
+      expect(screen.getByText(/原字体 SimSun/)).toBeInTheDocument()
+      fireEvent.doubleClick(screen.getByTestId('pdf-preview'))
+      fireEvent.change(screen.getByLabelText('文字内容'), {target:{value:'新句'}})
+      fireEvent.click(screen.getByRole('button', {name:'编辑并另存'}))
+      await waitFor(() => expect(编辑).toHaveBeenCalledWith('当前',expect.objectContaining({
+        类型:'replace',文字:'新句',字体:'serif',字号:14,颜色:'#112233',x:40,y:45,宽:120,高:24,
+      })))
+    } finally { 编辑.mockRestore(); 保存.mockRestore() }
+  })
   it('页码含非法段时整次操作拒绝执行，并以中文弹窗说明', async () => {
     const 提取 = vi.spyOn(桥接.pdf, 'extract').mockResolvedValue({ 成功: true, 数据: 'JVBERi0x' })
     try {
@@ -169,4 +193,36 @@ describe('PDF 工作台', () => {
     expect(screen.queryByRole('button', { name: '预览 说明.txt' })).not.toBeInTheDocument()
     样式读取.mockRestore()
   })
+})
+
+describe('编辑中追加文件', () => {
+  it.each(['拖入', '选择'])('%s多份文档只更新当前标签，保留原页序', async 入口 => {
+    const 追加 = vi.spyOn(桥接.pdf, 'merge').mockResolvedValue({ 成功: true, 数据: '结果' })
+    const 编辑 = vi.fn(), 新增 = vi.fn()
+    try {
+      const { container } = render(<AntdApp><PdfWorkbench 初始文件={{ 路径:'memory:空白', 名称:'空白.pdf', 数据:'当前' }} onEdited={编辑} onAdded={新增} /></AntdApp>)
+      fireEvent.click(screen.getByRole('button', { name: '展开 PDF 工具' }))
+      fireEvent.click(screen.getByRole('button', { name: '切换到编辑模式' }))
+      const files = [new File(['A'], '甲.pdf'), new File(['B'], '乙.pdf')]
+      if (入口 === '拖入') fireEvent.drop(container.querySelector('.pdf-workbench')!, { dataTransfer:{ files } })
+      else fireEvent.change(screen.getByLabelText('选择 PDF 文件'), { target:{ files } })
+      await waitFor(() => expect(追加).toHaveBeenCalledWith(['当前', btoa('A'), btoa('B')]))
+      expect(编辑).toHaveBeenCalledWith('结果', 'path:memory:空白')
+      expect(新增).not.toHaveBeenCalled()
+    } finally { 追加.mockRestore() }
+  })
+})
+
+it('追加失败时保留当前文档，禁止另开标签或部分写入', async () => {
+  const 追加 = vi.spyOn(桥接.pdf, 'merge').mockResolvedValue({ 成功:false, 错误:'文档已加密' })
+  const 编辑 = vi.fn(), 新增 = vi.fn()
+  try {
+    const { container } = render(<AntdApp><PdfWorkbench 初始文件={{ 路径:'D:/原件.pdf', 名称:'原件.pdf', 数据:'当前' }} onEdited={编辑} onAdded={新增} /></AntdApp>)
+    fireEvent.click(screen.getByRole('button', { name: '展开 PDF 工具' }))
+    fireEvent.click(screen.getByRole('button', { name: '切换到编辑模式' }))
+    fireEvent.drop(container.querySelector('.pdf-workbench')!, { dataTransfer:{ files:[new File(['A'], '甲.pdf')] } })
+    expect(await screen.findByText('文档已加密')).toBeInTheDocument()
+    expect(编辑).not.toHaveBeenCalled()
+    expect(新增).not.toHaveBeenCalled()
+  } finally { 追加.mockRestore() }
 })

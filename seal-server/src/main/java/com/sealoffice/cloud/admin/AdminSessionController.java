@@ -49,6 +49,11 @@ public class AdminSessionController {
                 body.get("newPassword"), ClientIpUtil.clientIp(request));
     }
 
+    @PostMapping("/v1/admin/profile")
+    public Map<String, Object> updateProfile(@RequestBody Map<String, Object> input) {
+        return Map.of("item", access.updateOwnProfile(actor(), input));
+    }
+
     @GetMapping("/v1/admin/session")
     public Map<String, Object> session() {
         return access.profile(actor());

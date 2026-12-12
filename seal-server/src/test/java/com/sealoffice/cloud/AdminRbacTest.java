@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AdminRbacTest extends AdminTestSupport {
 
     @Test
-    void 内置超管以只读身份展示不允许修改删除() throws Exception {
+    void 内置超管禁止停用改密和删除() throws Exception {
         String root = rootLogin();
         assertEquals(403, patch("/v1/admin/access/admins/admin", Map.of("enabled", false), root, ip)
                 .getResponse().getStatus());
@@ -26,7 +26,7 @@ class AdminRbacTest extends AdminTestSupport {
                 .getResponse().getStatus());
         assertEquals(403, delete("/v1/admin/access/admins/admin", root, ip).getResponse().getStatus());
         MvcResult result = patch("/v1/admin/access/admins/admin", Map.of("enabled", false), root, ip);
-        assertEquals("内置超管不能在此处修改", body(result).get("error").asText());
+        assertEquals("个人资料只允许修改头像和昵称", body(result).get("error").asText());
     }
 
     @Test
@@ -114,14 +114,14 @@ class AdminRbacTest extends AdminTestSupport {
     }
 
     @Test
-    void 不能修改或删除自身管理员账号() throws Exception {
+    void 不能停用或删除自身管理员账号() throws Exception {
         String root = rootLogin();
         String role = createRole(root, "管理员域", List.of("admins:read", "admins:write"));
         String admin = createAdmin(root, "manager", "StrongPassword123", List.of(role));
         String manager = adminLogin("manager", "StrongPassword123", ip);
         MvcResult update = patch("/v1/admin/access/admins/" + admin, Map.of("enabled", false), manager, ip);
         assertEquals(403, update.getResponse().getStatus());
-        assertEquals("不能修改自身管理员账号", body(update).get("error").asText());
+        assertEquals("个人资料只允许修改头像和昵称", body(update).get("error").asText());
         MvcResult delete = delete("/v1/admin/access/admins/" + admin, manager, ip);
         assertEquals(403, delete.getResponse().getStatus());
         assertEquals("不能删除自身管理员账号", body(delete).get("error").asText());

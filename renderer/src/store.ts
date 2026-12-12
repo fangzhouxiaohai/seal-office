@@ -949,8 +949,13 @@ export function AppProvider({ children, 初始最近文档 }: { children: React.
   }
 
   const 更新PDF内容 = (标识:string, 数据:string, 警告?:string[]) => {
-    setPdfDocuments(当前 => 当前.map(文档 => 文档.id === 标识 ? {...文档,data:数据,dirty:true,...(警告 !== undefined ? {警告} : {})} : 文档))
-    if (当前PDF标识.current === 标识) setPDF待预览(当前 => 当前 ? {...当前,数据,...(警告 !== undefined ? {警告} : {})} : 当前)
+    const 变更 = (文档: PdfDocument) => ({
+      ...文档, data: 数据, dirty: true, name: 文档.data === null ? '未命名.pdf' : 文档.name,
+      ...(警告 !== undefined ? { 警告 } : {}),
+    })
+    setPdfDocuments(当前 => 当前.map(文档 => 文档.id === 标识 ? 变更(文档) : 文档))
+    const 原件 = 当前PDF列表.current.find(文档 => 文档.id === 标识)
+    if (当前PDF标识.current === 标识 && 原件) setPDF待预览(当前 => 当前 ? {...当前,数据,...(警告 !== undefined ? {警告} : {})} : 预览PDF文档(变更(原件)))
   }
   const 保存PDF文档 = (标识:string, 路径:string, 数据:string, 文件指纹?:string, 警告?:string[]) => {
     const 文档 = 当前PDF列表.current.find(d => d.id === 标识)

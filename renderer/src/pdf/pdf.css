@@ -446,6 +446,22 @@
   background: transparent;
   cursor: crosshair;
 }
+.pdf-edit-point, .pdf-edit-box {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 2px solid #165ecc;
+  box-shadow: 0 0 0 1px white;
+  background: rgba(36, 118, 245, .15);
+}
+.pdf-edit-point {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  box-shadow: 0 0 0 4px rgba(36, 118, 245, .2);
+}
 .pdf-viewer__edit-layer:hover { background: rgba(61, 124, 220, .06); }
 .pdf-viewer__edit-layer:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 

@@ -151,3 +151,40 @@ describe('系统粘贴键', () => {
     expect(execute).toHaveBeenCalledWith('clipboard.paste')
   })
 })
+
+describe('升级后的办公默认键位', () => {
+  it.each([
+    ['word', '/', { ctrlKey: true }, 'para.number'],
+    ['word', '.', { metaKey: true }, 'para.bullet'],
+    ['word', 'f', { ctrlKey: true, altKey: true }, 'footnote.insert'],
+    ['sheet', '1', { ctrlKey: true }, 'number.format'],
+    ['sheet', '2', { ctrlKey: true }, 'cell.bold'],
+    ['ppt', 'F7', {}, 'review.spell'],
+    ['ppt', 'm', { ctrlKey: true, altKey: true }, 'review.comment'],
+    ['pdf', 'g', { ctrlKey: true }, 'view.gotoPage'],
+    ['slideshow', 'n', {}, 'show.next'],
+    ['slideshow', 'e', { ctrlKey: true }, 'show.erase'],
+  ] as const)('%s 的 %s 触发指定操作', (scope, value, init, command) => {
+    const execute = vi.fn()
+    expect(dispatchShortcut(key(value, init), scope, execute)).toBe(true)
+    expect(execute).toHaveBeenCalledWith(command)
+  })
+
+  it('原有用户键位优先于新增默认键，其他默认键不受影响', () => {
+    localStorage.setItem(SHORTCUT_STORAGE_KEY, JSON.stringify({ version: 1, overrides: { 'word:edit.find': ['Ctrl+Alt+F'] } }))
+    const overrides = readShortcutOverrides()
+    expect(findShortcutConflicts(overrides)).toEqual([])
+    expect(overrides['word:footnote.insert']).toEqual([])
+    const execute = vi.fn()
+    dispatchShortcut(key('f', { ctrlKey: true, altKey: true }), 'word', execute)
+    expect(execute).toHaveBeenCalledWith('edit.find')
+  })
+
+  it('表格边框快捷键携带外框或清除边框参数', () => {
+    const execute = vi.fn()
+    dispatchShortcut(key('&', { ctrlKey: true, shiftKey: true }), 'sheet', execute)
+    expect(execute).toHaveBeenLastCalledWith('cell.border', 'outer')
+    dispatchShortcut(key('_', { ctrlKey: true, shiftKey: true }), 'sheet', execute)
+    expect(execute).toHaveBeenLastCalledWith('cell.border', 'none')
+  })
+})

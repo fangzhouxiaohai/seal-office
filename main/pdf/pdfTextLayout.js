@@ -17,8 +17,12 @@ function 规范PDF新增文字(value) {
   return text
 }
 
-async function 创建PDF文字布局(document, content, size, sources) {
+async function 创建PDF文字布局(document, content, size, sources, family = 'sans') {
   const text = 规范PDF新增文字(content)
+  const serif = family === 'serif' || /^Times-/.test(family)
+  if (serif) sources = [...sources].reverse()
+  const latin = /^(?:(?:Helvetica|Courier)(?:-Bold|-Oblique|-BoldOblique)?|Times-(?:Roman|Bold|Italic|BoldItalic))$/.test(family)
+    ? family : serif ? 'Times-Roman' : 'Helvetica'
   if (!Number.isFinite(size) || size < 4 || size > 72) throw new Error('字号无效')
   const lines = [[]], loaded = new Map(), embedded = new Map()
   const ascii = /^[\x20-\x7E\n]+$/.test(text)
@@ -53,12 +57,12 @@ async function 创建PDF文字布局(document, content, size, sources) {
     }
     if (!embedded.has(run.source)) {
       const source = run.source === -1 ? null : await getSource(run.source)
-      embedded.set(run.source, await document.embedFont(source ? source.bytes : 'Helvetica', source ? { subset: true, features: FONT_FEATURES } : undefined))
+      embedded.set(run.source, await document.embedFont(source ? source.bytes : latin, source ? { subset: true, features: FONT_FEATURES } : undefined))
     }
     run.font = embedded.get(run.source)
     run.width = run.font.widthOfTextAtSize(run.text, size)
     if (!Number.isFinite(run.width) || run.width < 0) throw new Error('PDF 文字宽度无效，未修改原 PDF')
-    run.family = run.source === -1 ? 'Helvetica' : sources[run.source].name
+    run.family = run.source === -1 ? latin : sources[run.source].name
   }
   const lineHeight = size * 1.2
   return { text, lines, size, lineHeight, width: lines.reduce((width, line) => Math.max(width, line.reduce((sum, run) => sum + run.width, 0)), 0), height: size + (lines.length - 1) * lineHeight }

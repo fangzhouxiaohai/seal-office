@@ -276,6 +276,9 @@ const SheetEditor = () => {
     { type: 'divider' },
     { type: 'group', 标题: '单元格', 子项: [
       { type: 'item', commandId: 'cell.format', label: '设置单元格格式' },
+      { type: 'item', commandId: 'edit.series', label: '填充序列' },
+      { type: 'item', commandId: 'edit.date', label: '插入当前日期' },
+      { type: 'item', commandId: 'edit.time', label: '插入当前时间' },
       { type: 'item', commandId: 'review.comment', label: '批注' },
     ]},
     { type: 'divider' },
@@ -1166,6 +1169,29 @@ const SheetEditor = () => {
   })()
 
 
+  // 工作表标识改变会重新挂载网格，键盘切表后须将焦点移交给新网格。
+  const 待聚焦工作表 = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    if (工作表.id === 待聚焦工作表.current) 编辑区引用.current?.querySelector<HTMLElement>('.wps-sheet')?.focus({ preventScroll: true })
+    待聚焦工作表.current = null
+  }, [工作表.id])
+
+  const 新建工作表 = () => {
+    if (编辑只读) { message.info(只读提示); return }
+    const 新表 = { ...创建工作表(`Sheet${工作表列表.length + 1}`), ...(工作表列表[0]?.日期系统1904 ? { 日期系统1904: true } : {}), ...(工作表列表[0]?.公式兼容模式 ? {公式兼容模式:工作表列表[0].公式兼容模式} : {}) }
+    set工作表列表((当前) => [...当前, 新表])
+    待聚焦工作表.current = 新表.id
+    set当前索引(工作表列表.length)
+    message.success(`已新建工作表 ${新表.name}`)
+  }
+
+  const 切换工作表 = (下标: number) => {
+    if (下标 < 0 || 下标 >= 工作表列表.length) return
+    if (下标 !== 有效当前索引) 待聚焦工作表.current = 工作表列表[下标].id
+    set当前索引(下标)
+    set选区({ 起点: { 行: 0, 列: 0 }, 终点: { 行: 0, 列: 0 } })
+  }
+
   /** 键盘操作：方向键移动选区、回车或 F2 编辑、Delete 清空、可见字符直接输入、快捷键 */
   const 处理按键 = (事件: React.KeyboardEvent) => {
     if (事件.defaultPrevented || 事件.nativeEvent.isComposing || 事件.nativeEvent.keyCode === 229) return
@@ -1188,6 +1214,12 @@ const SheetEditor = () => {
       if (编辑地址 !== null || 公式草稿.current) {
         if (!['file.save','file.saveAs','file.print'].includes(标识)) return false
         执行命令(标识, 参数)
+        return true
+      }
+      if (标识 === 'file.new') { createDoc('table'); return true }
+      if (标识 === 'sheet.new') { 新建工作表(); return true }
+      if (标识 === 'sheet.previous' || 标识 === 'sheet.next') {
+        切换工作表(有效当前索引 + (标识 === 'sheet.previous' ? -1 : 1))
         return true
       }
       if (executeSheetNavigation(标识, { sheet: 工作表, selection: 选区, select: set选区, edit: 进入编辑, clear: 清除选区, pageRows: Math.max(1, Math.floor((编辑区引用.current?.clientHeight || 480) / (24 * 缩放))) })) return true
@@ -1477,19 +1509,8 @@ const SheetEditor = () => {
     React.createElement(SheetTabs, {
       工作表列表: 工作表列表.map((项) => ({ id: 项.id, name: 项.name })),
       当前标识: 工作表.id,
-      on切换: (标识: string) => {
-        const 下标 = 工作表列表.findIndex((项) => 项.id === 标识)
-        if (下标 >= 0) {
-          set当前索引(下标)
-          set选区({ 起点: { 行: 0, 列: 0 }, 终点: { 行: 0, 列: 0 } })
-        }
-      },
-      on新建: () => {
-        const 新表 = { ...创建工作表(`Sheet${工作表列表.length + 1}`), ...(工作表列表[0]?.日期系统1904 ? { 日期系统1904: true } : {}), ...(工作表列表[0]?.公式兼容模式 ? {公式兼容模式:工作表列表[0].公式兼容模式} : {}) }
-        set工作表列表((当前) => [...当前, 新表])
-        set当前索引(工作表列表.length)
-        message.success(`已新建工作表 ${新表.name}`)
-      },
+      on切换: (标识: string) => 切换工作表(工作表列表.findIndex((项) => 项.id === 标识)),
+      on新建: 新建工作表,
       on删除: (标识: string) => {
         if (工作表列表.find((项) => 项.id === 标识)?.保护) {
           modal.warning({ title: '工作表已保护', content: '请先解除保护，再删除此工作表。' })

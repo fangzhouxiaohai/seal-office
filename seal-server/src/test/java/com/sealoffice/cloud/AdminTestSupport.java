@@ -34,6 +34,7 @@ public abstract class AdminTestSupport extends CloudApiTestSupport {
         int sequence = IP_SEQUENCE.incrementAndGet();
         ip = "10.77." + (sequence / 250) + "." + (sequence % 250 + 1);
         jdbc.update("DELETE FROM admin_roles");
+        jdbc.update("DELETE FROM admin_profiles");
         jdbc.update("DELETE FROM admins");
         jdbc.update("DELETE FROM roles");
         jdbc.update("DELETE FROM menus");

@@ -48,6 +48,7 @@ test('清单排除规则与 Windows 打包配置同步', () => {
     'main/**/*',
     'dist/**/*',
     'package.json',
+    'LICENSE',
     '!main/**/*.test.js',
     '!main/**/*.spec.js',
     '!main/main-test.js',

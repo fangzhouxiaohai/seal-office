@@ -1,5 +1,5 @@
 <template>
-  <nav class="app-nav" aria-label="主导航">
+  <nav class="app-nav" :class="{ collapsed }" aria-label="主导航">
     <div v-for="group in groups" :key="group.key" class="app-nav__group">
       <button
         v-if="mobile && group.items.length > 1"
@@ -20,6 +20,8 @@
           :key="menuKey(menu)"
           :to="'/' + menuKey(menu)"
           class="app-nav__item"
+          :title="collapsed ? menu.title : undefined"
+          :aria-label="menu.title"
           :class="{ 'is-active': isActive(menu) }"
           @click="$emit('navigate')"
         >
@@ -42,6 +44,7 @@ import type { SessionMenu } from '@/types'
 const props = defineProps<{
   menus: SessionMenu[]
   mobile?: boolean
+  collapsed?: boolean
 }>()
 
 defineEmits<{ navigate: [] }>()
@@ -103,6 +106,11 @@ watch(() => route.path, syncOpenGroups, { immediate: true })
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.collapsed {
+  .app-nav__group-title, .app-nav__label { display: none; }
+  .app-nav__item { justify-content: center; }
 }
 
 .app-nav__group + .app-nav__group {

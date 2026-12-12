@@ -135,3 +135,15 @@ describe('PDF Tools', () => {
     await expect(编辑页面(testPDF, { 类型: 'text', 页码: 4, x: 0, y: 0, 文字: 'A' })).rejects.toThrow('页码')
   })
 })
+
+it('追加文档保留首份文档元数据及各页顺序，另存后重开一致', async () => {
+  const 原件 = await PDFDocument.create()
+  原件.setTitle('封面')
+  原件.addPage([100, 100])
+  const 附件 = await PDFDocument.create()
+  附件.addPage([200, 200])
+  附件.addPage([300, 300])
+  const 结果 = await PDFDocument.load(await 合并文档([await 原件.save(), await 附件.save()]))
+  expect(结果.getTitle()).toBe('封面')
+  expect(结果.getPages().map(页 => 页.getWidth())).toEqual([100, 200, 300])
+})

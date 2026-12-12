@@ -105,3 +105,19 @@ describe('表格系统粘贴', () => {
     expect(await findByText('图片已插入')).toBeTruthy()
   })
 })
+
+it('快捷键新建和切换工作表，在首尾停留', () => {
+  const { container } = openSheet()
+  const grid = () => container.querySelector('.wps-sheet')!
+  const current = () => container.querySelector('.wps-sheet-tab--active .wps-sheet-tab__name')?.textContent
+  fireEvent.keyDown(grid(), { key: 'F11', shiftKey: true })
+  expect(current()).toBe('Sheet2')
+  expect(grid()).toHaveFocus()
+  fireEvent.keyDown(grid(), { key: 'PageUp', ctrlKey: true })
+  expect(current()).toBe('Sheet1')
+  fireEvent.keyDown(grid(), { key: 'PageUp', ctrlKey: true })
+  expect(current()).toBe('Sheet1')
+  fireEvent.keyDown(grid(), { key: 'PageDown', ctrlKey: true })
+  expect(current()).toBe('Sheet2')
+  expect(grid()).toHaveFocus()
+})

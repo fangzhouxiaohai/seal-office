@@ -14,7 +14,7 @@ import { useReadingFullscreen, useReadingPinch } from '../editor/readingInteract
 import { useReadingChrome } from '../editor/useReadingChrome'
 import PdfFindBar from './PdfFindBar'
 import { 查找文档, 下一个命中下标, type 查找命中, type 搜索文字项 } from './pdfSearch'
-import { 换算PDF坐标 } from './pdfEditCoords'
+import PdfEditLayer, { type 编辑位置, type 页面文字项 } from './PdfEditLayer'
 import '../editor/reading.css'
 
 import { pdfFirstPageReady } from '../openProgress'
@@ -25,22 +25,22 @@ interface Props {
   文件名?: string
   onError?: (文本: string) => void
   /**
-   * 编辑模式：在页面上点选后，把该点的 PDF 用户坐标（左下角为原点）
+   * 编辑模式：在页面上点选后，把该点的 PDF 用户坐标（左上角为原点）
    * 与页面尺寸回传给工作台，用作编辑参数的默认位置。
    */
   编辑模式?: boolean
   拖拽模式?: boolean
   on模式切换?: (模式: string) => void
-  on页面点选?: (位置: { 页码: number; x: number; y: number; 页宽: number; 页高: number }) => void
+  on页面点选?: (位置: 编辑位置) => void
 }
 
 type 阅读状态 = '空白' | '加载中' | '就绪' | '失败'
-interface 页面文字项 { 文本: string; x: number; y: number; 宽: number; 高: number }
 interface PDF页面尺寸 { 宽: number; 高: number }
 const 短文档完整渲染页数 = 8
 
 /** 只在页面进入阅读区附近时创建画布；离开后释放画布内存。 */
-function PdfPageCanvas({ 来源路径, 文档, 页码, 缩放, 初始缩放, 可用宽度, on尺寸, onError, 命中标记 = [], 编辑模式 = false, on页面点选 }: {
+function PdfPageCanvas({ 来源路径, 文档, 页码, 缩放, 初始缩放, 可用宽度, on尺寸, onError, 命中标记 = [], 编辑模式 = false, 编辑标记, on页面点选 }: {
+  编辑标记?: 编辑位置
   文档: PDFDocumentProxy
   页码: number
   缩放: number
@@ -53,7 +53,7 @@ function PdfPageCanvas({ 来源路径, 文档, 页码, 缩放, 初始缩放, 可
   命中标记?: Array<{ 左: number; 上: number; 宽: number; 高: number; 当前: boolean }>
   /** 编辑模式下点击页面，回报 PDF 用户坐标 */
   编辑模式?: boolean
-  on页面点选?: (位置: { 页码: number; x: number; y: number; 页宽: number; 页高: number }) => void
+  on页面点选?: (位置: 编辑位置) => void
 }) {
   const 画布 = useRef<HTMLCanvasElement | null>(null)
   const 局部容器 = useRef<HTMLDivElement | null>(null)
@@ -149,11 +149,14 @@ function PdfPageCanvas({ 来源路径, 文档, 页码, 缩放, 初始缩放, 可
         const 比例 = 显示宽度 / 视口.width
         const 行: 页面文字项[] = []
         for (const 原项 of 文本内容.items) {
-          const 项 = 原项 as unknown as { str?: string; transform?: number[]; width?: number; height?: number }
+          const 项 = 原项 as unknown as { fontName?: string; str?: string; transform?: number[]; width?: number; height?: number }
           if (!项.str || !项.transform || 项.transform.length < 6) continue
           const [x, y] = 视口.convertToViewportPoint(项.transform[4], 项.transform[5])
           const 高 = Math.max(1, (项.height || Math.hypot(项.transform[2], 项.transform[3])) * 缩放 * 比例)
-          行.push({ 文本: 项.str, x: x * 比例, y: y * 比例 - 高, 宽: Math.max(1, (项.width || 1) * 缩放 * 比例), 高 })
+          const 名称 = 项.fontName && 页面.commonObjs?.has(项.fontName) ? 页面.commonObjs.get(项.fontName)?.name : undefined
+          const 字体 = typeof 名称 === 'string' ? 名称.replace(/^[A-Z]{6}\+/, '') : 项.fontName ? 文本内容.styles?.[项.fontName]?.fontFamily : undefined
+          const 字号 = Math.round(Math.hypot(项.transform[2], 项.transform[3]) * 100) / 100
+          行.push({ 文本: 项.str, 字体, 字号, x: x * 比例, y: y * 比例 - 高, 宽: Math.max(1, (项.width || 1) * 缩放 * 比例), 高 })
         }
         set文字项(行)
       } catch (原因) {
@@ -182,27 +185,7 @@ function PdfPageCanvas({ 来源路径, 文档, 页码, 缩放, 初始缩放, 可
         ))}
       </div>
     )}
-    {编辑模式 && on页面点选 && (
-      <button
-        type="button"
-        className="pdf-viewer__edit-layer"
-        aria-label={`在第 ${页码} 页点选编辑位置`}
-        title="点选要添加内容的位置"
-        onClick={(事件) => {
-          const 矩形 = 事件.currentTarget.getBoundingClientRect()
-          const 尺寸 = 原始尺寸.current ?? { 宽: 矩形.width, 高: 矩形.height }
-          const 坐标 = 换算PDF坐标({
-            偏移X: 事件.clientX - 矩形.left,
-            偏移Y: 事件.clientY - 矩形.top,
-            显示宽: 矩形.width,
-            显示高: 矩形.height,
-            页宽: 尺寸.宽,
-            页高: 尺寸.高,
-          })
-          on页面点选({ 页码, x: 坐标.x, y: 坐标.y, 页宽: 尺寸.宽, 页高: 尺寸.高 })
-        }}
-      />
-    )}
+    {编辑模式 && on页面点选 && <PdfEditLayer 页码={页码} 尺寸={原始尺寸} 文字项={文字项} 画布={画布} 标记={编辑标记} 点选={on页面点选} />}
     {错误 && <span className="pdf-viewer__page-error" role="status">第 {页码} 页无法显示 <button type="button" aria-label={`重试第 ${页码} 页`} onClick={() => set画布尝试((当前) => ({ 代次: 当前.代次 + 1, 自动重试次数: 0 }))}>重试此页</button></span>}
   </>
 }
@@ -210,6 +193,8 @@ function PdfPageCanvas({ 来源路径, 文档, 页码, 缩放, 初始缩放, 可
 const PdfViewer = ({ 来源路径, 数据, 工作区文件标识, 文件名 = 'PDF 文件', onError, 编辑模式 = false, 拖拽模式 = false, on模式切换, on页面点选 }: Props) => {
   const [文档, set文档] = useState<PDFDocumentProxy | null>(null)
   const [状态, set状态] = useState<阅读状态>('空白')
+  const [编辑标记, set编辑标记] = useState<编辑位置>()
+  useEffect(() => { set编辑标记(undefined) }, [编辑模式, 数据])
   const [当前页, set当前页] = useState(1)
   const [跳转页码, set跳转页码] = useState('1')
   const [缩放, set缩放, 初始缩放] = use文件缩放(工作区文件标识, '', 数据)
@@ -623,6 +608,11 @@ const PdfViewer = ({ 来源路径, 数据, 工作区文件标识, 文件名 = 'P
     } catch { set复制状态('复制失败，请检查剪贴板权限') }
   }
 
+  const 记录编辑位置 = (位置: 编辑位置) => {
+    const 点 = !允许复制 && 位置.样式 ? { ...位置, 样式: { ...位置.样式, 文字: '' } } : 位置
+    set编辑标记(点)
+    on页面点选?.(点)
+  }
   const 内容 = (
     <section ref={全屏根} className={`pdf-viewer${全屏?' seal-fullscreen-reader pdf-viewer--fullscreen':''}`} aria-label="PDF 阅读预览" aria-description={chrome.description} role={全屏?'dialog':undefined} aria-modal={全屏?true:undefined} tabIndex={全屏?-1:undefined} data-fullscreen={全屏?系统全屏?'native':'viewport':undefined} data-reading-controls={chrome.visible?'visible':'hidden'} data-reading-auto-hide={chrome.autoHide?'true':undefined}>
       <div className="pdf-viewer__toolbar" data-reading-chrome hidden={!chrome.visible}>
@@ -631,6 +621,7 @@ const PdfViewer = ({ 来源路径, 数据, 工作区文件标识, 文件名 = 'P
           {on模式切换 && <select aria-label="PDF 操作模式" value={编辑模式 ? '编辑' : 拖拽模式 ? '拖拽查看' : '只读可复制'} onChange={事件 => on模式切换(事件.target.value)}>
             {['只读可复制', '拖拽查看', '编辑'].map(模式 => <option key={模式}>{模式}</option>)}
           </select>}
+          {编辑标记 && <button type="button" aria-label="取消编辑标记" title="取消编辑标记" onClick={() => set编辑标记(undefined)}><Icon name="close" size={15} /></button>}
           <button type="button" aria-label={分页模式?'切换连续阅读':'切换左右翻页'} title={分页模式?'当前为左右翻页，切换连续阅读':'当前为连续阅读，切换左右翻页'} disabled={状态!=='就绪'} aria-pressed={分页模式} onClick={切换分页}><Icon name="page-view" size={15}/></button>
           <button type="button" aria-label={全屏?'退出全屏阅读':'全屏左右翻页阅读'} title={全屏?'退出全屏阅读':'全屏阅读 · 左右翻页 · 双指缩放'} disabled={状态!=='就绪'} onClick={全屏?退出全屏:进入全屏}><Icon name="read-view" size={15}/></button>
           <button type="button" aria-label="上一页" title="上一页" disabled={状态 !== '就绪' || 当前页 <= 1} onClick={() => 翻页(-1)}><Icon name="arrow-left" size={15} /></button>
@@ -717,7 +708,7 @@ const PdfViewer = ({ 来源路径, 数据, 工作区文件标识, 文件名 = 'P
               aria-label={`第 ${页码} 页`}
               style={{ width: 宽, height: 高 }}
             >
-              {活跃页.has(页码) && <PdfPageCanvas 来源路径={来源路径} 文档={文档} 页码={页码} 缩放={缩放} 初始缩放={初始缩放} 可用宽度={页面可用宽度} on尺寸={记录页面尺寸} onError={报告页面错误} 命中标记={本页命中(页码)} 编辑模式={编辑模式} on页面点选={on页面点选} />}
+              {活跃页.has(页码) && <PdfPageCanvas 来源路径={来源路径} 文档={文档} 页码={页码} 缩放={缩放} 初始缩放={初始缩放} 可用宽度={页面可用宽度} on尺寸={记录页面尺寸} onError={报告页面错误} 命中标记={本页命中(页码)} 编辑模式={编辑模式} 编辑标记={编辑标记?.页码 === 页码 ? 编辑标记 : undefined} on页面点选={on页面点选 && 记录编辑位置} />}
             </div>
             return 分页模式?<div key={页码} className="pdf-viewer__slide" data-pdf-slide={页码} style={{width:可用宽度??'100vw',height:阅读区.current?.clientHeight||'100%'}}>{页面}</div>:页面
           })}

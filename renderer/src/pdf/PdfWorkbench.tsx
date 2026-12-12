@@ -5,6 +5,9 @@ import { 桥接 } from '../ipc/bridge'
 import Icon from '../components/Icon'
 import PrintPreview from '../components/PrintPreview'
 import PdfViewer from './PdfViewer'
+import type { 文字样式 } from './PdfEditLayer'
+import { 编码PDF数据 } from './pdfLoader'
+import { PDFDocument } from 'pdf-lib'
 import { 解析页码, PDF命令表, type PDF命令 } from './pdfCommands'
 import { useShortcuts } from '../shortcuts/useShortcuts'
 import { 写出PDF文档 } from '../office/writeDocument'
@@ -12,6 +15,18 @@ import { 读取本地文件内容 } from '../fileOpen'
 import { afterPaint, beginOpen } from '../openProgress'
 import './pdf.css'
 import { 转换PDF图片, 转换PDF文字 } from './pdfConversion'
+
+const 字体选项 = [
+  { value: 'sans', label: '思源黑体' }, { value: 'serif', label: '思源宋体' },
+  ...['Helvetica', 'Courier', 'Times'].flatMap(族 =>
+    (族 === 'Times' ? ['-Roman', '-Bold', '-Italic', '-BoldItalic'] : ['', '-Bold', '-Oblique', '-BoldOblique'])
+      .map(字形 => ({ value: 族 + 字形, label: 族 + 字形 }))),
+]
+
+function 匹配字体(名称: string) {
+  if (字体选项.some(项 => 项.value === 名称)) return 名称
+  return !/sans/i.test(名称) && /serif|simsun|song|ming|宋|明|times/i.test(名称) ? 'serif' : 'sans'
+}
 
 interface 本地PDF文件 {
   标识: string
@@ -91,6 +106,8 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
   const [编辑宽度, set编辑宽度] = useState('150')
   const [编辑高度, set编辑高度] = useState('80')
   const [编辑字号, set编辑字号] = useState('12')
+  const [原文样式, set原文样式] = useState<文字样式>()
+  const [编辑字体, set编辑字体] = useState('sans')
   const [编辑颜色, set编辑颜色] = useState('#111111')
   const [编辑图片, set编辑图片] = useState('')
   /** 编辑模式：开启后在页面上点选，直接把坐标填进编辑参数 */
@@ -105,7 +122,10 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
   const [打印预览, set打印预览] = useState<{ 内容: string; 标题: string } | null>(null)
   const 文件选择器 = useRef<HTMLInputElement | null>(null)
   const 图片选择器 = useRef<HTMLInputElement | null>(null)
+  const 编辑标题 = useRef<HTMLHeadingElement | null>(null)
   const 当前文件 = 文件列表.find((文件) => 文件.标识 === 预览标识) ?? null
+  const 空白标签 = !初始文件 && !当前文件 && !!当前标识 && !!onEdited
+  const 直接追加 = 编辑模式 || 空白标签
 
   useEffect(() => {
     if (!初始文件) {
@@ -130,14 +150,49 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
     modal.error({ title: 标题, content: 详情, okText: '知道了' })
   }, [modal])
 
-  const 选择文件 = async (事件: ChangeEvent<HTMLInputElement>) => {
-    const 待选文件 = Array.from(事件.target.files ?? [])
-    事件.target.value = ''
+  useEffect(() => { set原文样式(undefined) }, [预览标识, 编辑模式, 预览代次])
+
+  const 填入空白标签 = (数据: string, 警告?: string[]) => {
+    if (!当前标识 || !空白标签) return
+    onEdited(数据, 当前标识, 警告)
+    set文件模式(旧 => ({ ...旧, [当前标识]: '编辑' }))
+    set工具展开(true)
+  }
+  const 创建空白页 = async () => {
+    set正在读取(true)
+    try {
+      const 文档 = await PDFDocument.create()
+      文档.addPage()
+      填入空白标签(编码PDF数据(await 文档.save()))
+    } catch { 显示错误('无法创建空白页', '请检查设备剩余内存后重试。') }
+    finally { set正在读取(false) }
+  }
+  const 追加文档 = async (来源: Array<{ 数据: string; 警告?: string[] }>) => {
+    if (!来源.length) return
+    const 列表 = 当前文件 ? [当前文件, ...来源] : 来源
+    const 警告 = [...new Set(列表.flatMap(文件 => 文件.警告 ?? []))]
+    let 数据 = 列表[0].数据
+    if (列表.length > 1) {
+      const 结果 = await 桥接.pdf.merge(列表.map(文件 => 文件.数据))
+      if (!结果?.成功 || !结果.数据) throw new Error(结果?.错误 || '无法合并文件，请检查文档是否已损坏或加密。')
+      数据 = 结果.数据
+    } else {
+      try { await PDFDocument.load(数据) }
+      catch { throw new Error('无法编辑这份文档，请检查文件是否损坏或加密。') }
+    }
+    if (当前文件) 更新当前文档(当前文件, 数据, 警告)
+    else 填入空白标签(数据, 警告)
+    message.success(`已追加 ${来源.length} 份文档，请保存更改`)
+  }
+
+  const 选择文件 = async (待选文件: File[]) => {
+    if (正在处理 || 正在保存 || 正在读取) { 显示错误('暂时无法导入', '请等待当前操作完成后重试。'); return }
     if (待选文件.length === 0) return
     const 非PDF = 待选文件.filter((文件) => !/\.(spdf|pdf)$/i.test(文件.name))
     if (非PDF.length > 0) {
       显示错误('文件类型不受支持', `请选择 PDF 或海豹 PDF（.spdf）文件。未添加：${非PDF.map((文件) => 文件.name).join('、')}`)
     }
+    if (非PDF.length && 直接追加) return
     const PDF文件 = 待选文件.filter((文件) => /\.(spdf|pdf)$/i.test(文件.name))
     if (PDF文件.length === 0) return
     set正在读取(true)
@@ -148,13 +203,17 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
       if (失败项.length > 0) {
         显示错误('PDF 文件读取失败', 失败项.map((项) => 项.reason instanceof Error ? 项.reason.message : '文件无法读取').join('；'))
       }
+      if (直接追加) {
+        if (!失败项.length) await 追加文档(已读取)
+        return
+      }
       if (已读取.length > 0) {
         set文件列表((当前) => [...当前, ...已读取])
         set预览标识((当前) => 当前 ?? 已读取[0].标识)
         for (const 文件 of 已读取) onAdded?.({ 路径: null, 名称: 文件.名称, 数据: 文件.数据, ...(文件.警告?.length ? { 警告: 文件.警告 } : {}) })
       }
     } catch (错误) {
-      显示错误('PDF 标签打开失败', 错误 instanceof Error ? 错误.message : '无法将文件加入工作区')
+      显示错误(编辑模式 ? '追加 PDF 失败' : 'PDF 标签打开失败', 错误 instanceof Error ? 错误.message : '无法将文件加入工作区')
     } finally {
       set正在读取(false)
     }
@@ -187,13 +246,17 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
       const 已读取 = 结果.filter((项): 项 is PromiseFulfilledResult<{ 路径: string; 名称: string; 数据: string; 文件指纹: string | undefined; 警告?: string[] }> => 项.status === 'fulfilled').map((项) => 项.value)
       const 失败项 = 结果.filter((项): 项 is PromiseRejectedResult => 项.status === 'rejected' && 项.reason?.name !== 'AbortError')
       if (失败项.length > 0) 显示错误('PDF 文件读取失败', 失败项.map((项) => 项.reason instanceof Error ? 项.reason.message : '文件无法读取').join('；'))
+      if (直接追加) {
+        if (!失败项.length) await 追加文档(已读取)
+        return
+      }
       if (已读取.length > 0) {
         set文件列表((当前) => [...当前, ...已读取.map((文件) => ({ 标识: `path:${文件.路径}`, 名称: 文件.名称, 数据: 文件.数据, 路径: 文件.路径, 文件指纹: 文件.文件指纹, ...(文件.警告?.length ? { 警告: 文件.警告 } : {}) }))])
         set预览标识(当前 => 当前 ?? `path:${已读取[0].路径}`)
         for (const 文件 of 已读取) onAdded?.(文件)
       }
     } catch (错误) {
-      显示错误('添加 PDF 文件失败', 错误 instanceof Error ? 错误.message : '请检查文件路径和读取权限')
+      显示错误(编辑模式 ? '追加 PDF 失败' : '添加 PDF 文件失败', 错误 instanceof Error ? 错误.message : '请检查文件路径和读取权限')
     } finally {
       set正在读取(false)
     }
@@ -304,14 +367,17 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
     if (当前文件) await 写入PDF文件({ ...当前文件 }, 另存为)
   }
 
-  const 保存结果 = async (数据: string, 默认名称: string, 警告 = 当前文件?.警告) => {
-    if (!当前文件) return
-    const 文件 = { ...当前文件, 数据, ...(警告?.length ? { 警告 } : {}) }
+  const 更新当前文档 = (文件: 本地PDF文件, 数据: string, 警告?: string[]) => {
     // 新字节独立挂载阅读器，先释放旧 PDF 任务，再渲染新文件的页面。
     set预览代次((旧值) => 旧值 + 1)
     set文件列表(当前 => 当前.map(f => f.标识 === 文件.标识 ? { ...f, 数据, ...(警告?.length ? { 警告 } : {}) } : f))
     if (警告?.length) onEdited?.(数据, 文件.标识, 警告); else onEdited?.(数据, 文件.标识)
-    await 写入PDF文件(文件, true, 默认名称)
+  }
+
+  const 保存结果 = async (数据: string, 默认名称: string, 警告 = 当前文件?.警告) => {
+    if (!当前文件) return
+    更新当前文档(当前文件, 数据, 警告)
+    await 写入PDF文件({ ...当前文件, 数据, 警告 }, true, 默认名称)
   }
 
   const 选择编辑图片 = async (事件: ChangeEvent<HTMLInputElement>) => {
@@ -328,7 +394,7 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
     if (编辑类型 === 'image' && !编辑图片) { 显示错误('请选择图片', '请先选择 PNG 或 JPEG 图片。'); return }
     set正在处理(true)
     try {
-      const 结果 = await 桥接.pdf.editPage(当前文件.数据, { 类型: 编辑类型, 页码: Number(编辑页码), x: Number(编辑横坐标), y: Number(编辑纵坐标), 宽: Number(编辑宽度), 高: Number(编辑高度), 字号: Number(编辑字号), 颜色: 编辑颜色, 文字: 编辑文字, 图片: 编辑图片 })
+      const 结果 = await 桥接.pdf.editPage(当前文件.数据, { 类型: 编辑类型, 页码: Number(编辑页码), x: Number(编辑横坐标), y: Number(编辑纵坐标), 宽: Number(编辑宽度), 高: Number(编辑高度), 字号: Number(编辑字号), 字体: 编辑字体, 颜色: 编辑颜色, 文字: 编辑文字, 图片: 编辑图片 })
       if (!结果.成功 || !结果.数据) { 显示错误('PDF 编辑失败', 结果.错误 || '请检查编辑参数。'); return }
       await 保存结果(结果.数据, '编辑后的文档.spdf')
     } catch (错误) { 显示错误('PDF 编辑失败', 错误 instanceof Error ? 错误.message : '无法编辑 PDF') }
@@ -379,7 +445,15 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
   }
 
   return (
-    <section className={`pdf-workbench${工具展开 ? '' : ' pdf-workbench--collapsed'}`}>
+    <section data-seal-dropzone={直接追加 ? '追加文档' : undefined}
+      onDragOver={事件 => { if (直接追加 && 事件.dataTransfer.types.includes('Files')) 事件.preventDefault() }}
+      onDrop={事件 => {
+        if (!直接追加 || !事件.dataTransfer.files.length) return
+        事件.preventDefault()
+        事件.stopPropagation()
+        void 选择文件(Array.from(事件.dataTransfer.files))
+      }}
+      className={`pdf-workbench${工具展开 ? '' : ' pdf-workbench--collapsed'}`}>
       <PdfViewer
         key={`${当前文件?.标识 ?? 'empty'}:${预览代次}`}
         来源路径={当前文件?.路径}
@@ -393,12 +467,25 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
           set文件模式(旧 => ({ ...旧, [当前文件.标识]: 值 }))
           if (值 === '编辑') set工具展开(true)
         } : undefined}
-        on页面点选={({ 页码, x, y }) => {
+        on页面点选={({ 页码, x, y, 宽, 高, 样式 }) => {
           // 点选只负责定位，不自动提交，避免误点就改写文档
           set编辑页码(String(页码))
           set编辑横坐标(String(x))
           set编辑纵坐标(String(y))
+          if (宽 && 高) {
+            set编辑宽度(String(宽))
+            set编辑高度(String(高))
+            if (!['image', 'cover'].includes(编辑类型)) set编辑类型('replace')
+          } else {
+            set原文样式(样式)
+            if (样式 && ['text', 'note', 'replace'].includes(编辑类型)) {
+              if (样式.字号 >= 4 && 样式.字号 <= 72) set编辑字号(String(样式.字号))
+              if (样式.字体) set编辑字体(匹配字体(样式.字体))
+              if (样式.颜色) set编辑颜色(样式.颜色)
+            }
+          }
           set工具展开(true)
+          requestAnimationFrame(() => 编辑标题.current?.scrollIntoView?.({ block: 'nearest' }))
         }}
       />
       <aside className="pdf-workbench__panel">
@@ -409,11 +496,15 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
           accept=".spdf,.pdf,application/pdf,application/vnd.seal-office.document+zip"
           multiple
           aria-label="选择 PDF 文件"
-          onChange={选择文件}
+          onChange={事件 => {
+            const 文件 = Array.from(事件.target.files ?? [])
+            事件.target.value = ''
+            void 选择文件(文件)
+          }}
         />
         <div className="pdf-workbench__rail" aria-label="PDF 工具栏">
           <button type="button" className="pdf-workbench__rail-button" aria-label={工具展开 ? '收起 PDF 工具' : '展开 PDF 工具'} title={工具展开 ? '收起工具' : '展开工具'} aria-expanded={工具展开} onClick={() => set工具展开((当前) => !当前)}><Icon name="sliders" size={18} /></button>
-          <button type="button" className="pdf-workbench__rail-button" aria-label="添加 PDF 文件" title="添加 PDF 文件" onClick={() => void 添加PDF文件()}><Icon name="plus" size={18} /></button>
+          <button type="button" className="pdf-workbench__rail-button" aria-label={编辑模式 ? '追加 PDF 文件' : '添加 PDF 文件'} title={编辑模式 ? '追加 PDF 文件' : '添加 PDF 文件'} disabled={正在读取 || 正在处理 || 正在保存} onClick={() => void 添加PDF文件()}><Icon name="plus" size={18} /></button>
           <button type="button" className="pdf-workbench__rail-button" aria-label="保存 PDF" title="保存 PDF" disabled={!当前文件 || 正在保存 || 正在处理 || 正在读取} onClick={() => void 保存当前文件()}><Icon name="save" size={18} /></button>
           <button type="button" className="pdf-workbench__rail-button" aria-label="PDF 另存为" title="PDF 另存为" disabled={!当前文件 || 正在保存 || 正在处理 || 正在读取} onClick={() => void 保存当前文件(true)}><Icon name="save-as" size={18} /></button>
           <button type="button" className="pdf-workbench__rail-button" aria-label="打印 PDF" title="打印 PDF" disabled={!当前文件} onClick={() => void 打印当前文件()}><Icon name="pdf" size={18} /></button>
@@ -433,7 +524,8 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
           <h1>PDF 工具</h1>
           <p>阅读、复制、编辑内容，以及管理 PDF 页面。</p>
         </div>
-        <Button block onClick={() => void 添加PDF文件()} loading={正在读取}>添加 PDF 文件</Button>
+        {空白标签 && <Button block onClick={() => void 创建空白页()} disabled={正在读取}>创建空白页</Button>}
+        <Button block onClick={() => void 添加PDF文件()} loading={正在读取} disabled={正在处理 || 正在保存}>{编辑模式 ? '追加 PDF 文件' : '添加 PDF 文件'}</Button>
         {文件列表.length > 0 && (
           <div className="pdf-workbench__files">
             <h2>已选文件（{文件列表.length}）</h2>
@@ -480,18 +572,22 @@ const PdfWorkbench = ({ 初始文件, 已打开文件, 当前标识, onAdded, on
           <Input aria-label="转换页码范围" placeholder="全部页，或 1,3-5" value={转换范围} onChange={事件 => set转换范围(事件.target.value)} />
           <Button onClick={() => void 导出文字()} disabled={!当前文件 || 正在处理}>转换并另存</Button>
           {转换格式 !== 'png' && <Checkbox checked={扫描页识别} onChange={e => set扫描页识别(e.target.checked)}>在线识别扫描页并核对</Checkbox>}
-          <h2>编辑内容</h2>
+          <h2 ref={编辑标题}>编辑内容</h2>
+          {原文样式 && <div role="status" style={{ overflowWrap: 'anywhere' }}>
+            <div>原字体 {原文样式.字体 || '无法识别'}，{原文样式.字号} 磅，取样色 {原文样式.颜色 || '无法识别'}</div>
+            {原文样式.文字 && <Button onClick={() => set编辑文字(原文样式.文字)}>使用原文字</Button>}
+          </div>}
           <label htmlFor="pdf-edit-type">编辑操作</label>
           <Select id="pdf-edit-type" aria-label="编辑操作" value={编辑类型} onChange={set编辑类型} options={[{ value: 'text', label: '添加文字' }, { value: 'replace', label: '可见文字替换' }, { value: 'note', label: '添加可见批注' }, { value: 'image', label: '插入图片' }, { value: 'cover', label: '遮盖区域' }]} />
           <label htmlFor="pdf-edit-page">页码</label><Input id="pdf-edit-page" aria-label="编辑页码" type="number" min={1} value={编辑页码} onChange={(事件) => set编辑页码(事件.target.value)} />
           <label htmlFor="pdf-edit-x">横坐标 X</label><Input id="pdf-edit-x" aria-label="横坐标 X" type="number" min={0} value={编辑横坐标} onChange={(事件) => set编辑横坐标(事件.target.value)} />
           <label htmlFor="pdf-edit-y">纵坐标 Y</label><Input id="pdf-edit-y" aria-label="纵坐标 Y" type="number" min={0} value={编辑纵坐标} onChange={(事件) => set编辑纵坐标(事件.target.value)} />
-          {['text', 'note', 'replace'].includes(编辑类型) && <><label htmlFor="pdf-edit-text">文字内容</label><Input.TextArea id="pdf-edit-text" aria-label="文字内容" value={编辑文字} onChange={(事件) => set编辑文字(事件.target.value)} /><label htmlFor="pdf-edit-size">字号</label><Input id="pdf-edit-size" aria-label="字号" type="number" min={4} max={72} value={编辑字号} onChange={(事件) => set编辑字号(事件.target.value)} /></>}
+          {['text', 'note', 'replace'].includes(编辑类型) && <><label htmlFor="pdf-edit-text">文字内容</label><Input.TextArea id="pdf-edit-text" aria-label="文字内容" value={编辑文字} onChange={(事件) => set编辑文字(事件.target.value)} /><label htmlFor="pdf-edit-family">写入字体</label><Select id="pdf-edit-family" aria-label="写入字体" value={编辑字体} options={字体选项} onChange={set编辑字体} /><label htmlFor="pdf-edit-size">字号</label><Input id="pdf-edit-size" aria-label="字号" type="number" min={4} max={72} value={编辑字号} onChange={(事件) => set编辑字号(事件.target.value)} /></>}
           {['image', 'cover', 'replace'].includes(编辑类型) && <><label htmlFor="pdf-edit-width">宽度</label><Input id="pdf-edit-width" aria-label="宽度" type="number" min={1} value={编辑宽度} onChange={(事件) => set编辑宽度(事件.target.value)} /><label htmlFor="pdf-edit-height">高度</label><Input id="pdf-edit-height" aria-label="高度" type="number" min={1} value={编辑高度} onChange={(事件) => set编辑高度(事件.target.value)} /></>}
           {编辑类型 === 'image' && <><input ref={图片选择器} type="file" accept="image/png,image/jpeg" aria-label="选择插入图片" onChange={(事件) => void 选择编辑图片(事件)} /><span>{编辑图片 ? '图片已就绪' : '请选择图片'}</span></>}
           {编辑类型 !== 'image' && <><label htmlFor="pdf-edit-color">颜色</label><Input id="pdf-edit-color" aria-label="颜色" type="color" value={编辑颜色} onChange={(事件) => set编辑颜色(事件.target.value)} /></>}
           {['cover', 'replace'].includes(编辑类型) && <p>遮盖或可见文字替换只改变显示，原文字仍可能被复制或搜索；请勿用于敏感信息脱敏。</p>}
-          <Button type="primary" block onClick={() => void 执行编辑()} loading={正在处理} disabled={!编辑模式 || !当前文件 || 正在保存}>编辑并另存</Button>
+          <Button type="primary" block onClick={() => void 执行编辑()} loading={正在处理} disabled={!编辑模式 || !当前文件 || 正在保存 || 正在读取}>编辑并另存</Button>
         </div>
         </div>}
       </aside>

@@ -131,3 +131,26 @@ describe('PDF 新增文字的实际字形与无损拒绝', () => {
     expect(actual.equals(expected)).toBe(true)
   })
 })
+
+it('匹配原文时支持衬线中文和标准拉丁字体', async () => {
+  const 文档 = await PDFDocument.create()
+  文档.registerFontkit(可靠PDF字体引擎(fontkit))
+  const 中文 = await 创建PDF文字布局(文档, '样式', 12, 来源, 'serif')
+  const 拉丁 = await 创建PDF文字布局(文档, 'Sample', 12, 来源, 'Courier-Bold')
+  expect(中文.lines[0][0].family).toBe('NotoSerifCJKsc-Regular.otf')
+  expect(拉丁.lines[0][0].family).toBe('Courier-Bold')
+})
+
+it.each([0, 90, 180, 270])('旋转 %i 度的裁剪页按可见左上角框选并覆盖', async 角度 => {
+  const 文档 = await PDFDocument.create()
+  const 页 = 文档.addPage([400, 700])
+  页.setCropBox(50, 30, 300, 500)
+  页.setRotation(require('pdf-lib').degrees(角度))
+  const 结果 = await 编辑页面(await 文档.save(), { 类型:'cover', 页码:1, x:40, y:60, 宽:30, 高:20, 颜色:'#ff0000' })
+  const 像素 = await 光栅(结果)
+  const 页宽 = 角度 % 180 ? 500 : 300
+  const 颜色 = (x, y) => [...像素.subarray((y * 页宽 + x) * 4, (y * 页宽 + x + 1) * 4)]
+  expect(颜色(42, 62)).toEqual([255, 0, 0, 255])
+  expect(颜色(68, 78)).toEqual([255, 0, 0, 255])
+  expect(颜色(71, 81)).toEqual([255, 255, 255, 255])
+})

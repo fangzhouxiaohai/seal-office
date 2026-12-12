@@ -1,4 +1,5 @@
 // 图表统一配置：数据色收敛为品牌紫与中性灰，状态色只表达成功/失败。
+import { dark } from './appearance'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
@@ -11,17 +12,24 @@ export const SERIES = ['#6a5cf5', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#
 // 状态色只表达成功/失败，配合文字标签使用
 export const STATUS = { good: '#247b50', critical: '#b4232b' }
 
-const INK = { primary: '#17191c', secondary: '#4f5862', muted: '#646d78', grid: '#eceef0', axis: '#e3e6e9' }
+const INK = {
+  get primary() { return dark.value ? '#f1f2f6' : '#17191c' },
+  get secondary() { return dark.value ? '#c6cbd6' : '#4f5862' },
+  get muted() { return dark.value ? '#a5adbc' : '#646d78' },
+  get grid() { return dark.value ? '#303641' : '#eceef0' },
+  get axis() { return dark.value ? '#373d48' : '#e3e6e9' },
+  get surface() { return dark.value ? '#1e222d' : '#ffffff' }
+}
 
-const tooltip = {
-  backgroundColor: '#ffffff',
-  borderColor: '#e3e6e9',
+const tooltip = () => ({
+  backgroundColor: INK.surface,
+  borderColor: INK.axis,
   borderWidth: 1,
   padding: [8, 12],
   textStyle: { color: INK.primary, fontSize: 12 },
   extraCssText: 'box-shadow:0 1px 2px rgba(23,25,28,.06);border-radius:6px;',
   triggerOn: 'click' as const
-}
+})
 
 const categoryAxis = (data: string[], extra: Record<string, unknown> = {}) => ({
   type: 'category',
@@ -41,14 +49,14 @@ const valueAxis = (formatter?: (value: number) => string) => ({
   axisLabel: { color: INK.muted, fontSize: 12, formatter }
 })
 
-const legend = {
+const legend = () => ({
   top: 0,
   right: 0,
   icon: 'roundRect',
   itemWidth: 10,
   itemHeight: 4,
   textStyle: { color: INK.secondary, fontSize: 12 }
-}
+})
 
 export interface LineSeries {
   name: string
@@ -62,8 +70,8 @@ export function lineOption(days: string[], series: LineSeries[], formatter?: (va
   return {
     animation: false,
     color: series.map((item) => item.color),
-    tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: INK.axis } }, valueFormatter: formatter },
-    legend: series.length > 1 ? legend : undefined,
+    tooltip: { ...tooltip(), trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: INK.axis } }, valueFormatter: formatter },
+    legend: series.length > 1 ? legend() : undefined,
     grid: { left: 8, right: 24, top: series.length > 1 ? 32 : 18, bottom: 4, containLabel: true },
     xAxis: categoryAxis(days, { boundaryGap: false }),
     yAxis: valueAxis(formatter),
@@ -109,8 +117,8 @@ export function barOption(
   return {
     animation: false,
     color: series.map((item) => item.color),
-    tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(23,25,28,.04)' } }, valueFormatter: formatter },
-    legend: series.length > 1 ? legend : undefined,
+    tooltip: { ...tooltip(), trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(23,25,28,.04)' } }, valueFormatter: formatter },
+    legend: series.length > 1 ? legend() : undefined,
     grid: { left: 8, right: horizontal ? 60 : 54, top: series.length > 1 ? 32 : 18, bottom: 4, containLabel: true },
     xAxis: horizontal ? { ...value, axisLabel: { show: false }, splitLine: { show: false } } : category,
     yAxis: horizontal ? category : value,
@@ -123,7 +131,7 @@ export function barOption(
       barGap: '20%',
       itemStyle: {
         borderRadius: horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0],
-        borderColor: '#ffffff',
+        borderColor: INK.surface,
         borderWidth: stack ? 1 : 0
       },
       label: horizontal
@@ -145,7 +153,7 @@ export function pieOption(items: PieItem[], colors: string[] = SERIES, formatter
     animation: false,
     color: colors,
     tooltip: {
-      ...tooltip,
+      ...tooltip(),
       trigger: 'item',
       formatter: (p: any) => `${p.marker}${p.name}<br/><b>${formatter ? formatter(p.value) : p.value}</b> ${p.percent}%`
     },
@@ -155,7 +163,7 @@ export function pieOption(items: PieItem[], colors: string[] = SERIES, formatter
         radius: ['38%', '58%'],
         center: ['50%', '45%'],
         avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#ffffff', borderWidth: 2, borderRadius: 4 },
+        itemStyle: { borderColor: INK.surface, borderWidth: 2, borderRadius: 4 },
         label: { color: INK.secondary, fontSize: 11, lineHeight: 16, formatter: '{b}\n{d}%' },
         labelLine: { length: 6, length2: 6, lineStyle: { color: INK.axis } },
         data: total === 0 ? [] : items.filter((item) => item.value > 0)

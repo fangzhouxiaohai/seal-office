@@ -1,6 +1,17 @@
 import type { 文档模型 } from '../office/docModel'
 import { 导出为Html } from './exportDoc'
 
+export function 设置打印字号(html: string, 磅: number): string {
+  const 副本 = document.createElement('div')
+  副本.innerHTML = html
+  for (const 元素 of 副本.querySelectorAll<HTMLElement>('p,div,span,font,h1,h2,h3,h4,h5,h6,li,td,th,pre,b,i,strong,em,a')) {
+    if (!元素.closest('[hidden],[data-seal-docx-package],[data-seal-native-protected],[data-seal-ooxml-locked]')) {
+      元素.style.fontSize = 磅 + 'pt'
+    }
+  }
+  return 副本.innerHTML
+}
+
 /** Select before conversion. Native-only content must never fall back after a
  * converter error; ordinary text/images/notes retain the existing offline path. */
 export function wordPdfRoute(html: string, model: 文档模型): 'html' | 'native' {

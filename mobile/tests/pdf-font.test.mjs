@@ -12,7 +12,11 @@ const require = createRequire(import.meta.url), root = fileURLToPath(new URL('..
 const { PDFDocument } = require('pdf-lib'), desktop = require('../../main/pdf/pdfTools.js')
 const outputDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'seal-pdf-core-test-'))
 const coreFile = path.join(outputDirectory, 'core.mjs')
-after(async () => { await fs.unlink(coreFile); await fs.rmdir(outputDirectory) })
+after(async () => {
+  await fs.unlink(coreFile)
+  await fs.unlink(path.join(outputDirectory, 'documentRead.mjs'))
+  await fs.rmdir(outputDirectory)
+})
 await buildCore(coreFile)
 // Bundle the real adapter and font loader, retaining the installed libraries.
 // The test runs the generated browser core, not a second implementation of it.
@@ -68,6 +72,9 @@ for (const protocol of ['https:', 'file:']) test(`真实 browser core + PDF adap
     const edited = Buffer.from(result.数据, 'base64'), expected = await desktop.编辑页面(original, operation)
     assert.ok(edited.length < 100000)
     assert.deepEqual(await pixels(edited), await pixels(expected))
+    const serif = { ...operation, 字体: 'serif' }
+    const matched = await handlers.get('pdf.editPage')(original.toString('base64'), serif)
+    assert.deepEqual(await pixels(Buffer.from(matched.数据, 'base64')), await pixels(await desktop.编辑页面(original, serif)))
     for (const [text, error] of [['🦭', /U\+1F9AD.*未修改原 PDF/], ['العربية', /从右向左.*未修改原 PDF/]]) {
       await assert.rejects(handlers.get('pdf.editPage')(original.toString('base64'), { ...operation, 类型: 'replace', 宽: 200, 高: 50, 文字: text }), error)
       assert.deepEqual(original, before)

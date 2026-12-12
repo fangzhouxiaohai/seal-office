@@ -16,3 +16,9 @@ it('打印 HTML 每页一张图并按原始纸张尺寸分页，混合纵横页�
   expect(html).toContain('<title>报告&lt;1&gt;</title>')
   expect(html).toContain('break-after: page')
 })
+
+it('加深浅色而保留纸白，缩小页面时保持居中', () => {
+  const 输出 = 组装打印HTML([{ 图片: 'data:image/png;base64,AA', 宽pt: 612, 高pt: 792 }], '测试', { 深度: 150, 缩放: 90 })
+  expect(输出).toContain('invert(1) brightness(1.5) invert(1)')
+  expect(输出).toContain('scale(0.9)')
+})

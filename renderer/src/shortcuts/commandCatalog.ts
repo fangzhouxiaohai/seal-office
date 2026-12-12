@@ -484,12 +484,12 @@ export const commandCatalog = {
       "字体"
     ],
     [
-      "cell.fontSize",
-      "字号"
-    ],
-    [
       "cell.fontColor",
       "字体颜色"
+    ],
+    [
+      "cell.fontSize",
+      "字号"
     ],
     [
       "cell.italic",
@@ -556,6 +556,10 @@ export const commandCatalog = {
       "清除内容"
     ],
     [
+      "edit.date",
+      "插入当前日期"
+    ],
+    [
       "edit.find",
       "查找"
     ],
@@ -568,8 +572,16 @@ export const commandCatalog = {
       "全选"
     ],
     [
+      "edit.series",
+      "填充序列"
+    ],
+    [
       "edit.sum",
       "自动求和"
+    ],
+    [
+      "edit.time",
+      "插入当前时间"
     ],
     [
       "edit.undo",

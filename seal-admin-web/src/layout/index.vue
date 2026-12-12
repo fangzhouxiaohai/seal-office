@@ -1,6 +1,6 @@
 <template>
   <el-container class="layout">
-    <el-aside width="232px" class="aside desktop-only">
+    <el-aside :width="collapsed ? '68px' : '232px'" class="aside desktop-only" :class="{ collapsed }">
       <div class="logo">
         <img :src="logoUrl" alt="海豹办公" class="logo-img" />
         <div class="logo-text">
@@ -9,7 +9,7 @@
         </div>
       </div>
       <el-scrollbar class="menu-scroll">
-        <AppNav :menus="menus" />
+        <AppNav :menus="menus" :collapsed="collapsed" />
       </el-scrollbar>
       <div class="aside-foot">云端管理后台</div>
     </el-aside>
@@ -26,6 +26,10 @@
           >
             <el-icon><MenuIcon /></el-icon>
           </button>
+          <button type="button" class="header-icon-button desktop-only"
+            :aria-label="collapsed ? '展开侧栏' : '折叠侧栏'" :aria-expanded="!collapsed" @click="collapsed = !collapsed">
+            <el-icon><Expand v-if="collapsed" /><Fold v-else /></el-icon>
+          </button>
           <el-breadcrumb separator="/" class="desktop-breadcrumb">
             <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
             <el-breadcrumb-item v-if="route.meta.title">{{ route.meta.title }}</el-breadcrumb-item>
@@ -34,12 +38,16 @@
         </div>
 
         <div class="header-right">
-          <button type="button" class="header-icon-button" aria-label="刷新当前页" @click="reloadPage">
+          <button type="button" class="header-icon-button" :aria-label="dark ? '切换到浅色模式' : '切换到暗黑模式'"
+            :aria-pressed="dark" @click="dark = !dark">
+            <el-icon><Sunny v-if="dark" /><Moon v-else /></el-icon>
+          </button>
+          <button v-if="route.name !== 'overview'" type="button" class="header-icon-button" aria-label="刷新当前页" @click="reloadPage">
             <el-icon><Refresh /></el-icon>
           </button>
           <el-dropdown trigger="click" @command="handleCommand">
             <button type="button" class="user-info" aria-label="账号菜单">
-              <el-avatar :size="28" class="avatar">{{ initials }}</el-avatar>
+              <el-avatar :size="28" class="avatar" :src="userStore.user?.avatar || undefined">{{ initials }}</el-avatar>
               <span class="username">{{ displayName }}</span>
               <el-icon class="user-chevron" aria-hidden="true"><ArrowDown /></el-icon>
             </button>
@@ -48,7 +56,10 @@
                 <el-dropdown-item disabled>
                   <span class="role-text">{{ roleText }}</span>
                 </el-dropdown-item>
-                <el-dropdown-item command="password" divided>
+                <el-dropdown-item command="profile" divided>
+                  <el-icon><User /></el-icon> 个人资料
+                </el-dropdown-item>
+                <el-dropdown-item v-if="!userStore.user?.is_super" command="password">
                   <el-icon><Lock /></el-icon> 修改密码
                 </el-dropdown-item>
                 <el-dropdown-item command="logout">
@@ -94,13 +105,16 @@
         </el-scrollbar>
         <div class="drawer-foot">
           <div class="drawer-user">
-            <el-avatar :size="32" class="avatar">{{ initials }}</el-avatar>
+            <el-avatar :size="32" class="avatar" :src="userStore.user?.avatar || undefined">{{ initials }}</el-avatar>
             <div>
               <strong>{{ displayName }}</strong>
               <span>{{ roleText }}</span>
             </div>
           </div>
-          <el-button class="drawer-action" @click="drawerOpen = false; passwordVisible = true">
+          <el-button class="drawer-action" @click="openProfile">
+            <el-icon><User /></el-icon> 个人资料
+          </el-button>
+          <el-button v-if="!userStore.user?.is_super" class="drawer-action" @click="drawerOpen = false; passwordVisible = true">
             <el-icon><Lock /></el-icon> 修改密码
           </el-button>
           <el-button class="drawer-action" @click="drawerOpen = false; doLogout()">
@@ -110,15 +124,29 @@
       </div>
     </el-drawer>
 
-    <ChangePasswordDialog v-model="passwordVisible" />
+    <el-dialog v-model="profileVisible" title="个人资料" width="min(92vw, 420px)" destroy-on-close>
+      <el-form label-position="top">
+        <ProfileFields v-if="profileVisible" v-model:nickname="nickname" v-model:avatar="avatar" v-model:reading="reading"
+          :username="userStore.user?.username || ''" />
+      </el-form>
+      <template #footer>
+        <el-button @click="profileVisible = false">取消</el-button>
+        <el-button type="primary" :disabled="reading" :loading="saving" @click="saveProfile">保存</el-button>
+      </template>
+    </el-dialog>
+    <ChangePasswordDialog v-if="!userStore.user?.is_super" v-model="passwordVisible" />
   </el-container>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessageBox } from 'element-plus'
-import { ArrowDown, Close, Lock, Menu as MenuIcon, Refresh, SwitchButton } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown, Close, Expand, Fold, Moon, Sunny, User, Lock, Menu as MenuIcon, Refresh, SwitchButton } from '@element-plus/icons-vue'
+import ProfileFields from '@/components/ProfileFields.vue'
+import { updateProfile } from '@/api/auth'
+import { runTask } from '@/utils/run'
+import { dark, collapsed } from '@/utils/appearance'
 import AppNav from '@/components/AppNav.vue'
 import ChangePasswordDialog from '@/components/ChangePasswordDialog.vue'
 import { useUserStore } from '@/stores/user'
@@ -148,7 +176,31 @@ watch(
   }
 )
 
+const profileVisible = ref(false)
+const saving = ref(false)
+const reading = ref(false)
+const avatar = ref('')
+const nickname = ref('')
+
+function openProfile() {
+  drawerOpen.value = false
+  avatar.value = userStore.user?.avatar || ''
+  nickname.value = displayName.value
+  profileVisible.value = true
+}
+
+function saveProfile() {
+  void runTask(saving, async () => {
+    const response = await updateProfile({ nickname: nickname.value.trim(), avatar: avatar.value })
+    if (!response.item?.user) throw new Error('个人资料保存结果不完整，请刷新核对')
+    userStore.user = response.item.user
+    profileVisible.value = false
+    ElMessage.success('已保存')
+  })
+}
+
 function handleCommand(command: string) {
+  if (command === 'profile') return openProfile()
   if (command === 'password') {
     passwordVisible.value = true
   } else if (command === 'logout') {
@@ -194,6 +246,11 @@ async function doLogout() {
   padding: 0 16px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
+}
+
+.collapsed {
+  .logo-text, .aside-foot { display: none; }
+  .logo { justify-content: center; padding: 0; }
 }
 
 .logo-img {
@@ -487,6 +544,8 @@ async function doLogout() {
     height: 52px;
     padding: 0 8px 0 4px;
   }
+
+  .header-right { flex: none; gap: 0; }
 
   .mobile-menu-button {
     display: inline-flex;

@@ -18,6 +18,7 @@ import {
 } from './model'
 import { type 数字格式 } from './numberFormat'
 import { 自适应列宽 } from './autoFitColumns'
+import { 填充序列 } from './fillSeries'
 
 export interface 选区范围 {
   起点: 单元格位置
@@ -274,7 +275,19 @@ export function 粘贴文本到表格(上下文: 表格命令上下文, 文本: 
   }
 }
 
+function 插入当前时间(上下文: 表格命令上下文, 日期: boolean) {
+  const 现在 = new Date()
+  const 补零 = (值: number) => String(值).padStart(2, '0')
+  const 内容 = 日期 ? [现在.getFullYear(), 补零(现在.getMonth() + 1), 补零(现在.getDate())].join('-')
+    : [补零(现在.getHours()), 补零(现在.getMinutes())].join(':')
+  const { 行, 列 } = 上下文.选区.起点
+  上下文.更新工作表(写入单元格(上下文.工作表, 生成地址(行, 列), 内容))
+}
+
 const 命令列表: 表格命令[] = [
+  { id: 'edit.series', label: '填充序列', run: 上下文 => 上下文.更新工作表(填充序列(上下文.工作表, 选区区域(上下文))) },
+  { id: 'edit.date', label: '插入当前日期', run: 上下文 => 插入当前时间(上下文, true) },
+  { id: 'edit.time', label: '插入当前时间', run: 上下文 => 插入当前时间(上下文, false) },
   {
     id: 'sheet.autoFitColumns', label: '自适应列宽',
     run: (上下文) => { 上下文.更新工作表(自适应列宽(上下文.工作表)); 上下文.notify('已按当前工作表内容调整列宽') },

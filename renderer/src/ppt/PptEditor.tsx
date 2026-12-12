@@ -460,7 +460,10 @@ const PptEditor = () => {
     set放映索引(索引)
     set放映模式(模式)
   }
-  useShortcuts('ppt', (标识, 参数) => 执行命令(标识, 参数), 放映模式 === '无')
+  useShortcuts('ppt', (标识, 参数) => {
+    if (标识 === 'file.new') { createDoc('ppt'); return }
+    执行命令(标识, 参数)
+  }, 放映模式 === '无')
 
   /** 放映中翻页：直接同步当前页，不写入撤销历史 */
   const 放映翻页 = (目标索引: number) => {

@@ -46,6 +46,41 @@
   --el-text-color-placeholder: #646d78;
 }
 
+html.dark {
+  --brand: #aaa1ff;
+  --brand-hover: #bbb3ff;
+  --brand-active: #c9c3ff;
+  --brand-soft: #373359;
+  --text-1: #f1f2f6;
+  --text-2: #c6cbd6;
+  --text-3: #a5adbc;
+  --border: #373d48;
+  --border-strong: #495160;
+  --rule: #303641;
+  --bg-page: #141720;
+  --surface: #1e222d;
+  --surface-muted: #282e3b;
+  --active: #353153;
+  --positive: #70d9a6;
+  --negative: #ff8b93;
+  --warning: #ffc467;
+  --el-bg-color: var(--surface);
+  --el-bg-color-overlay: var(--surface);
+  --el-bg-color-page: var(--bg-page);
+  --el-color-primary: #a49aff;
+  --el-color-primary-light-9: var(--brand-soft);
+  --el-text-color-primary: var(--text-1);
+  --el-text-color-regular: var(--text-2);
+  --el-text-color-secondary: var(--text-3);
+  --el-text-color-placeholder: var(--text-3);
+  --el-border-color: var(--border);
+  --el-border-color-light: var(--border);
+  --el-border-color-lighter: var(--rule);
+  --el-fill-color-blank: var(--surface);
+  --el-fill-color-light: var(--surface-muted);
+  --el-fill-color-lighter: var(--surface-muted);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -311,7 +346,7 @@ select {
   --el-table-header-bg-color: transparent;
   --el-table-header-text-color: var(--text-3);
   --el-table-border-color: var(--rule);
-  --el-table-row-hover-bg-color: #f8f9fa;
+  --el-table-row-hover-bg-color: var(--surface-muted);
   --el-table-tr-bg-color: var(--surface);
   font-size: 13px;
 
@@ -1053,7 +1088,7 @@ select {
 
 .el-button--primary.is-plain:hover,
 .el-button--primary.is-plain:focus {
-  background: #e6e2ff;
+  background: var(--active);
   border-color: var(--brand-hover);
   color: var(--brand-active);
 }

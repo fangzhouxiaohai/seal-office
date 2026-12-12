@@ -805,7 +805,7 @@ export default function AiAssistant() {
         </div>
         <div className="assistant-drawer__composer">
           <div className="assistant-composer">
-            <Input.TextArea className="assistant-composer__input" variant="borderless" aria-label="发送给智能助手的消息" value={输入} maxLength={12000} rows={移动端 ? 2 : 3} disabled={清除中} placeholder={只读对话 ? '输入问题…' : '描述修改或写作需求，也可以提问…'} title={只读对话 ? undefined : '输入 /help 查看命令'} onChange={(事件) => set输入按范围((当前) => ({ ...当前, [当前范围标识]: 事件.target.value }))} onPressEnter={(事件) => { if (事件.ctrlKey || (回车发送 && !事件.shiftKey)) { 事件.preventDefault(); void 发送() } }} />
+            <Input.TextArea className="assistant-composer__input" variant="borderless" aria-label="发送给智能助手的消息" value={输入} maxLength={12000} rows={1} autoSize={{ minRows: 1, maxRows: 移动端 ? 4 : 7 }} disabled={清除中} placeholder={只读对话 ? '输入问题…' : '描述修改或写作需求，也可以提问…'} title={只读对话 ? undefined : '输入 /help 查看命令'} onChange={(事件) => set输入按范围((当前) => ({ ...当前, [当前范围标识]: 事件.target.value }))} onPressEnter={(事件) => { if (事件.ctrlKey || (回车发送 && !事件.shiftKey)) { 事件.preventDefault(); void 发送() } }} />
             <div className="assistant-composer__footer">
               <div className="assistant-composer__meta">
                 <span className="assistant-composer__chip">{只读对话 ? '只读问答' : 当前PDF ? 'PDF 问答' : 当前文档 ? 自动确认修改 ? '自动应用' : '修改需确认' : '可新建文件'}</span>

@@ -12,6 +12,7 @@ export const actionLabels: Record<string, string> = {
   'converter-test': '转换测试',
   'sms-config': '修改短信配置',
   'sms-test': '短信测试发送',
+  'admin-profile': '修改个人资料',
   'password-change': '修改本人密码',
   'release-create': '发布新版本',
   'release-update': '修改发布',
