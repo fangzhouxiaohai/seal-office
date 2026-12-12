@@ -181,6 +181,14 @@ public class AdminAccessService {
         return queryOne("SELECT salt,hash FROM admin_password_overrides WHERE username='admin'");
     }
 
+    @Transactional
+    public void setSuperuserOverride(String password, String actor) {
+        String salt = randomHex(16);
+        jdbc.update("DELETE FROM admin_password_overrides WHERE username='admin'");
+        jdbc.update("INSERT INTO admin_password_overrides(username,salt,hash,updated_at,updated_by) VALUES('admin',?,?,?,?)",
+                salt, scryptHex(password, salt), clock.now(), actor);
+    }
+
     static boolean matches(String password, String salt, String digest) {
         return safeCompare(password, salt, digest);
     }

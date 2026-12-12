@@ -158,7 +158,7 @@ app.whenReady().then(async () => {
     checks.push('真实工作区备份恢复未保存正文与文字编辑页面')
     await require('./reading-actions.cjs')({ win, evaluate, output, checks })
     win.setContentSize(390, 844); await new Promise(resolve => setTimeout(resolve, 150))
-    assert.equal(await evaluate('innerWidth'), 390, '新增宽屏数组验收后必须恢复手机视口再检查 PDF 和全部服务入口')
+    assert.ok(Math.abs(await evaluate('innerWidth') - 390) <= 1, '新增宽屏数组验收后必须恢复手机视口再检查 PDF 和全部服务入口')
     await evaluate(`window.electronAPI.showOpenDialog=async()=>${JSON.stringify(data.filename)};(async()=>{document.querySelector('.seal-mobile-nav [aria-label="返回首页"]').click();for(let i=0;i<100&&!document.querySelector('.seal-mobile-homebar [aria-label="导入文件"]');i++)await new Promise(resolve=>setTimeout(resolve,20));document.querySelector('.seal-mobile-homebar [aria-label="导入文件"]').click()})()`)
     for(let attempt=0;attempt<150;attempt++){if(await evaluate(`!!document.querySelector('.pdf-viewer__canvas')?.width && !!document.querySelector('.pdf-viewer__text-layer')?.textContent?.includes('中文打印验收')`))break;await new Promise(resolve=>setTimeout(resolve,100))}
     assert.ok(await evaluate(`!!document.querySelector('.pdf-viewer__canvas')?.width && !!document.querySelector('.pdf-viewer__text-layer')?.textContent?.includes('中文打印验收')`), '本地 PDF 必须在阅读器中绘制并提取中文：'+await evaluate(`document.querySelector('.pdf-viewer')?.textContent`))

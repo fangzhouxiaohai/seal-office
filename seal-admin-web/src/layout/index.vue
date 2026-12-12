@@ -42,9 +42,6 @@
             :aria-pressed="dark" @click="dark = !dark">
             <el-icon><Sunny v-if="dark" /><Moon v-else /></el-icon>
           </button>
-          <button v-if="route.name !== 'overview'" type="button" class="header-icon-button" aria-label="刷新当前页" @click="reloadPage">
-            <el-icon><Refresh /></el-icon>
-          </button>
           <el-dropdown trigger="click" @command="handleCommand">
             <button type="button" class="user-info" aria-label="账号菜单">
               <el-avatar :size="28" class="avatar" :src="userStore.user?.avatar || undefined">{{ initials }}</el-avatar>
@@ -59,7 +56,7 @@
                 <el-dropdown-item command="profile" divided>
                   <el-icon><User /></el-icon> 个人资料
                 </el-dropdown-item>
-                <el-dropdown-item v-if="!userStore.user?.is_super" command="password">
+                <el-dropdown-item command="password">
                   <el-icon><Lock /></el-icon> 修改密码
                 </el-dropdown-item>
                 <el-dropdown-item command="logout">
@@ -114,7 +111,7 @@
           <el-button class="drawer-action" @click="openProfile">
             <el-icon><User /></el-icon> 个人资料
           </el-button>
-          <el-button v-if="!userStore.user?.is_super" class="drawer-action" @click="drawerOpen = false; passwordVisible = true">
+          <el-button class="drawer-action" @click="drawerOpen = false; passwordVisible = true">
             <el-icon><Lock /></el-icon> 修改密码
           </el-button>
           <el-button class="drawer-action" @click="drawerOpen = false; doLogout()">
@@ -134,7 +131,7 @@
         <el-button type="primary" :disabled="reading" :loading="saving" @click="saveProfile">保存</el-button>
       </template>
     </el-dialog>
-    <ChangePasswordDialog v-if="!userStore.user?.is_super" v-model="passwordVisible" />
+    <ChangePasswordDialog v-model="passwordVisible" />
   </el-container>
 </template>
 
@@ -142,7 +139,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDown, Close, Expand, Fold, Moon, Sunny, User, Lock, Menu as MenuIcon, Refresh, SwitchButton } from '@element-plus/icons-vue'
+import { ArrowDown, Close, Expand, Fold, Moon, Sunny, User, Lock, Menu as MenuIcon, SwitchButton } from '@element-plus/icons-vue'
 import ProfileFields from '@/components/ProfileFields.vue'
 import { updateProfile } from '@/api/auth'
 import { runTask } from '@/utils/run'
@@ -206,10 +203,6 @@ function handleCommand(command: string) {
   } else if (command === 'logout') {
     doLogout()
   }
-}
-
-function reloadPage() {
-  window.location.reload()
 }
 
 async function doLogout() {
