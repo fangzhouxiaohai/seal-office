@@ -1,41 +1,41 @@
 {
   "tag": "v2.8.4",
-  "buildSourceCommit": "95b905c0497ee4c4a9578fcdb5c31b0906b9ffbe",
+  "buildSourceCommit": "1e78c116bc7c2dae15f0a9c37533a184485a2b9a",
   "assets": [
     {
       "name": "seal-office-setup-2.8.4.exe",
-      "size": 190325166,
-      "sha256": "af033c8165f6f84ecc8c3a0021edc6f4d7ddfdedf42f2858dbba77cbfef8cdb2"
+      "size": 190315611,
+      "sha256": "f650e6eeb11e8d49e7d685c1bedfc0666f78b44187277ef8b3b455012be8aff7"
     },
     {
       "name": "seal-office-2.8.4-amd64.deb",
-      "size": 172365296,
-      "sha256": "d81ac95a7fab7e6ebc368e6be0120cb4b090ebc2188e364a0477b944ebc056c0"
+      "size": 172339780,
+      "sha256": "5cdf8ac6d1e94092fc7b0f1e7abcf21d07146cad2a4c87d3095cb8760c42bcde"
     },
     {
       "name": "seal-office-2.8.4-macos-arm64.dmg",
-      "size": 234163318,
-      "sha256": "5042a82de9c551533b9331ec7a9e8fa98ef9ea2257927758b48079685d65ffa9"
+      "size": 234162808,
+      "sha256": "2faeebad1e933182553fb647cb8db9bcaea28584f9bb8a95e1eeb80bb6710d4b"
     },
     {
       "name": "seal-office-2.8.4-macos-intel.dmg",
-      "size": 240741001,
-      "sha256": "66aa1d5558dec2927efa2fc14180af0a14e075c14e5fdedbaaa33a34b12338a0"
+      "size": 240744360,
+      "sha256": "53133745c141585595dc140b048ca91eaed7f1af734ea4ef4cbde3b16b74b5a5"
     },
     {
       "name": "seal-office-2.8.4-android.apk",
-      "size": 56841861,
-      "sha256": "7d1bd7745114e09e76127bda659d64541c4610b6bbd3ad3bd565df7fa0bde291"
+      "size": 56841485,
+      "sha256": "d813d9c024e38d09c8e12f9b17effa9a64d4b9c07a6d37bb684efa680db14f07"
     },
     {
       "name": "seal-office-2.8.4-harmony.hap",
-      "size": 75913509,
-      "sha256": "0b226216c58a407a29d22ad7a1c6161de980cd340e6543401ebadc0eb651851f"
+      "size": 75913510,
+      "sha256": "bcc06c1d4567533c400c821ecb2f70bb2e970c372b23d9d0a08c1bd6e07d10a5"
     },
     {
       "name": "SHA256SUMS.txt",
       "size": 580,
-      "sha256": "6107156e50e437ab5d300d24bc7ce7ce625a175f23202abe3a1d5add1e191038"
+      "sha256": "0d9d997744b907810c79d1d7f23fb605048225076cf6f8f452ff9b54256a634e"
     }
   ]
 }
