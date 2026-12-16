@@ -85,8 +85,8 @@
   ],
   "failures": [],
   "packageFile": "seal-office-2.8.4-amd64.deb",
-  "packageBytes": 172365296,
-  "packageSha256": "d81ac95a7fab7e6ebc368e6be0120cb4b090ebc2188e364a0477b944ebc056c0",
+  "packageBytes": 172339780,
+  "packageSha256": "5cdf8ac6d1e94092fc7b0f1e7abcf21d07146cad2a4c87d3095cb8760c42bcde",
   "package": "2.8.4 amd64",
   "updateStatus": {
     "成功": true,
@@ -104,7 +104,7 @@
         "type": "word",
         "cycles": 2,
         "bytes": 1213,
-        "sha256": "31fa1b355771bba2cd15ba3c559ab76bdf14b3cf4b22603e7891b4e582f11b93",
+        "sha256": "0fb0ddf55ca88af4ca54d024fe92387f0a37035eb7d6f4a518c37313c751844e",
         "unicodeAndResourcesPreserved": true,
         "legacyAliasReadable": true
       },
@@ -113,7 +113,7 @@
         "type": "table",
         "cycles": 2,
         "bytes": 1670,
-        "sha256": "dab63e4d651ec609485b606a6f4e5ea6a8887a303416d96559d6848302e355b1",
+        "sha256": "44b0100f3b181e9722b82b622d371a4a908819f5ea5cef50705024e647be3866",
         "unicodeAndResourcesPreserved": true,
         "legacyAliasReadable": true
       },
@@ -122,7 +122,7 @@
         "type": "ppt",
         "cycles": 2,
         "bytes": 1202,
-        "sha256": "608f37cc8548809c9616f23e448ecefea7ac963b068bf439838467ac31cfc721",
+        "sha256": "bdbd5c78231abf2fd11bfcb8b71c46ae559d2634dc06356b8fbafbc2e1bf8327",
         "unicodeAndResourcesPreserved": true,
         "legacyAliasReadable": true
       },
@@ -130,8 +130,8 @@
         "extension": "spdf",
         "type": "pdf",
         "cycles": 2,
-        "bytes": 51382,
-        "sha256": "64c6b7a87a4e4b2f80494fd7d4df808d29c829694a591aa27ecda4f72e2460cd",
+        "bytes": 51381,
+        "sha256": "e52cc04e0c23e31a73dabbe126223c726f61bf687846a8e85fe23294ca0cd439",
         "unicodeAndResourcesPreserved": true,
         "legacyAliasReadable": false
       }
@@ -424,5 +424,5 @@
   },
   "phase": "Document conversion: fodp",
   "passed": true,
-  "finishedAt": "2026-12-16T10:25:09.711Z"
+  "finishedAt": "2026-12-16T12:32:46.247Z"
 }

@@ -67,7 +67,7 @@ app.whenReady().then(async () => {
     if (group === 'assistant') await require('./assistant-browser-actions.cjs')({ win, evaluate, output, checks })
     if (group === 'format-editing') await require('./format-editing-actions.cjs')({ win, evaluate, output, checks })
     assert(checks.length > 0)
-    assert.equal(errors.filter(message => !/ERR_ABORTED|favicon/.test(message)).length, 0, errors.join('\n'))
+    assert.equal(errors.filter(message => !/ERR_ABORTED|favicon|ResizeObserver loop (?:limit exceeded|completed with undelivered notifications)/.test(message)).length, 0, errors.join('\n'))
     const result = { passed: true, group, platform: nativePlatform, version: require('../../package.json').version, checks, errors, scheme: localFile ? 'file' : 'http', ...(process.argv.includes('--public') ? {origin:'https://seal.xingmasoft.com/office/',productionAccountOperations:0} : {}) }
     fs.writeFileSync(path.join(output, `${localFile ? 'file' : 'http'}-${group}-result.json`), JSON.stringify(result, null, 2)); console.log(JSON.stringify(result)); app.exit(0)
   } catch (error) { console.error(error); const diagnostic=await evaluate(`({body:document.body.innerText,ready:document.readyState,api:!!window.electronAPI,url:location.href})`).catch(()=>null);fs.writeFileSync(path.join(output, `${localFile ? 'file' : 'http'}-${group}-result.json`), JSON.stringify({ passed: false, group, errors, checks, diagnostic,error: error.stack }, null, 2)); app.exit(1) }

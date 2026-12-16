@@ -4,39 +4,39 @@
   "checks": [
     {
       "platform": "windows",
-      "url": "https://seal.xingmasoft.com/api/v1/release-assets/11048697-af39-4422-a891-9248d1b476d6/seal-office-setup-2.8.4.exe",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/073a7529-9bb8-41cc-b424-05c4feb95d34/seal-office-setup-2.8.4.exe",
       "status": 200,
-      "bytes": 190325166
+      "bytes": 190315611
     },
     {
       "platform": "linux",
-      "url": "https://seal.xingmasoft.com/api/v1/release-assets/1bc4eac6-40cb-40ce-9815-73effab0a7b5/seal-office-2.8.4-amd64.deb",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/5f18af23-20a9-4c54-9efb-25021f6d5c75/seal-office-2.8.4-amd64.deb",
       "status": 200,
-      "bytes": 172365296
+      "bytes": 172339780
     },
     {
       "platform": "macos-arm64",
-      "url": "https://seal.xingmasoft.com/api/v1/release-assets/b38da7dd-3144-4bdb-a93f-8a71bf3c2271/seal-office-2.8.4-macos-arm64.dmg",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/78264049-794b-42ec-9dab-26260f44cec4/seal-office-2.8.4-macos-arm64.dmg",
       "status": 200,
-      "bytes": 234163318
+      "bytes": 234162808
     },
     {
       "platform": "macos-intel",
-      "url": "https://seal.xingmasoft.com/api/v1/release-assets/de16e025-b8b8-4ec3-8967-35e33b510781/seal-office-2.8.4-macos-intel.dmg",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/18dd706e-55b6-43e1-a8aa-ba328fc5c895/seal-office-2.8.4-macos-intel.dmg",
       "status": 200,
-      "bytes": 240741001
+      "bytes": 240744360
     },
     {
       "platform": "android",
-      "url": "https://seal.xingmasoft.com/api/v1/release-assets/55360e38-800d-4946-8f36-65b2b14aaa68/seal-office-2.8.4-android.apk",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/74425d42-8faf-4e0e-b9a1-fd01b1d66e3d/seal-office-2.8.4-android.apk",
       "status": 200,
-      "bytes": 56841861
+      "bytes": 56841485
     },
     {
       "platform": "harmony",
-      "url": "https://seal.xingmasoft.com/api/v1/release-assets/6c634358-1689-4a29-9e00-9b4ed028436a/seal-office-2.8.4-harmony.hap",
+      "url": "https://seal.xingmasoft.com/api/v1/release-assets/74d23cbb-66c8-4e0b-b1e5-f95f86d9eb24/seal-office-2.8.4-harmony.hap",
       "status": 200,
-      "bytes": 75913509
+      "bytes": 75913510
     }
   ]
 }

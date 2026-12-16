@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "version": "2.8.4",
+  "ui": {
+    "localBrowser": "seal-admin-web/releases_downloads_test.py",
+    "desktop": "下载次数列与版本汇总 2,000",
+    "mobile": "记录卡下载次数 2,000",
+    "detail": "平台下载次数 1,280 / 720",
+    "production": "线上管理后台回读：桌面列、移动卡片与平台详情均显示下载次数"
+  },
+  "api": {
+    "field": "downloadCount",
+    "withdrawnOrHeadOrPartial": "not counted",
+    "completedDownload": "incremented",
+    "replacement": "kept on release record"
+  },
+  "liveCountsAfterVerification": {
+    "2.8.4": {
+      "android": 1,
+      "harmony": 1,
+      "linux": 1,
+      "macos-arm64": 1,
+      "macos-intel": 1,
+      "windows": 1
+    },
+    "2.8.3": {
+      "android": 0,
+      "harmony": 0,
+      "linux": 0,
+      "macos-arm64": 0,
+      "macos-intel": 0,
+      "windows": 0
+    },
+    "2.8.2": {
+      "android": 0,
+      "harmony": 0,
+      "linux": 0,
+      "macos-arm64": 0,
+      "macos-intel": 0,
+      "windows": 0
+    }
+  },
+  "note": "downloadCount 从本次部署开始累计；线上验证下载导致 2.8.4 各端计数大于 0，历史版本为 0。"
+}

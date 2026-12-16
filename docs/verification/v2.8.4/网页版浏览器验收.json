@@ -70,7 +70,9 @@
     "unicodePreserved": true,
     "charactersVerified": "😀𠀀👩🏽‍💻é"
   },
-  "errors": [],
+  "errors": [
+    "ResizeObserver loop limit exceeded"
+  ],
   "scheme": "http",
   "groups": [
     {
@@ -109,7 +111,7 @@
       "checks": 2
     }
   ],
-  "bundleSha256": "05025af5472ac85f5cf6a947de1f143315c1a68094c1744dc50fd5f570c8a502",
+  "bundleSha256": "8155e2a424a32d5c0cbd3b744c8665f304b44e02d255b5174c651c635ed31bd3",
   "processWatchdogMs": 120000,
   "allGroupsCompleted": true
 }

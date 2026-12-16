@@ -1,8 +1,8 @@
 {
   "passed": true,
   "package": "D:\\a\\seal-office\\seal-office\\release\\v2.8.4\\seal-office-2.8.4-microsoft-store-x64.msix",
-  "bytes": 266313185,
-  "sha256": "b53de35378fc95e4d80d87fd569c79b04b4f070b13cf978e4151effb739f7f78",
+  "bytes": 266316128,
+  "sha256": "0e89394d3cd2b4adc4e44174188ef0a7e382851c67cb2fde6daae1ab9cbdae82",
   "identity": {
     "Name": "45C56666.seal-office",
     "Publisher": "CN=F6431C2A-EA55-468A-89D8-890511FCADF7",
@@ -13,7 +13,7 @@
   "crcPassed": true,
   "blockMapFilesVerified": 241,
   "blockMapSha256Passed": true,
-  "appAsarSha256": "4952416a6fbd84528393965860a2b92099871bc4439b6bed3e2290fba441d7ee",
+  "appAsarSha256": "d0dbdda380a8f537af00513498d138dcc929630c2346f61b113e7e7815ad4b1a",
   "asarMatchesFreshWindowsBuild": true,
   "associatedExtensions": [
     ".csv",
@@ -92,10 +92,10 @@
     "resources/shell-new/blank.ppt": "528b3d440b61e99292838bc9099bd7402248c732aa3e336178cba367ff22ac38",
     "resources/shell-new/blank.pptx": "9d5fbf6f6f7f00e8b8e259ee06a2c1d66da711d622a9e8a8961cea3b2d6ea4d1",
     "resources/shell-new/blank.pdf": "cbd51f459e704a63af46fde84b71988c58c4431107db6079719dbf65a66e02a7",
-    "resources/shell-new/blank.sldoc": "335fc8f7f4bc328287f917a2c5731986045d8a42d7c96fdd17cb8489f2f4f00a",
-    "resources/shell-new/blank.slxls": "28ef7f185ab23680df8b455aa3b282a49e3d9688c0dd708d4b5d594d30a4824a",
-    "resources/shell-new/blank.slppt": "220250864f927eecf17e75d3232a02d6b65016483ba1f3870ca70c53504d5867",
-    "resources/shell-new/blank.spdf": "46d58f37d3069e69747a9cb432d72e2f59bbbb549050e6a8c7caea4afd436795"
+    "resources/shell-new/blank.sldoc": "b852e8fd7215b7b616721b4f969051fcdc7926bb4ce1e419421b43e635eac3de",
+    "resources/shell-new/blank.slxls": "519202b862b2cf35f4e78cc1964cd4dcb9d1f0175fe3b66c38409e48e43b8052",
+    "resources/shell-new/blank.slppt": "56415169bf3bd188ade54f88068612b9626d565a67580e8958e53ac7d9fab4ab",
+    "resources/shell-new/blank.spdf": "539e23c29170717b0fe74333266530939de7a6a627606879edfefba89fc74a55"
   },
   "signed": false,
   "installationTest": "Not installed; this is an unsigned Store-upload package"
