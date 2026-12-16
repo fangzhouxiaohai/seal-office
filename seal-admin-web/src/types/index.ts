@@ -256,6 +256,7 @@ export interface ReleaseItem {
   publishedAt: number
   bytes?: number
   url?: string
+  downloadCount: number
   asset?: ReleaseAsset | null
 }
 

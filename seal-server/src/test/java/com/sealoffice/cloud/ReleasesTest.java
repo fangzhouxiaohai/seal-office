@@ -1,7 +1,9 @@
 package com.sealoffice.cloud;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.sealoffice.cloud.release.ReleaseDownloadMigration;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -19,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ReleasesTest extends AdminTestSupport {
 
     private static final String SHA = "a".repeat(64);
+
+    @Autowired
+    private ReleaseDownloadMigration downloadMigration;
 
     @BeforeEach
     void cleanReleases() {
@@ -273,5 +278,16 @@ class ReleasesTest extends AdminTestSupport {
         MvcResult badPlatform = get("/v1/admin/releases?platform=ios", root, ip);
         assertEquals(400, badPlatform.getResponse().getStatus());
         assertEquals("平台无效", body(badPlatform).get("error").asText());
+    }
+
+    @Test
+    void 存量数据库启动时自动补充下载计数字段() throws Exception {
+        jdbc.execute("ALTER TABLE releases DROP COLUMN download_count");
+        downloadMigration.run(new org.springframework.boot.DefaultApplicationArguments(new String[0]));
+        jdbc.queryForList("SELECT download_count FROM releases");
+        String root = rootLogin();
+        MvcResult created = post("/v1/admin/releases", windowsRelease("2.7.1"), root, ip);
+        assertEquals(200, created.getResponse().getStatus());
+        assertEquals(0, body(created).get("item").get("downloadCount").asLong());
     }
 }

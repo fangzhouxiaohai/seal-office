@@ -293,10 +293,7 @@ html:lang(en) .assistant-output--streaming > .assistant-result > .assistant-resu
 
 .assistant-empty__icon .seal-icon { color: #fff; }
 
-/* 2.8.4 空会话居中：工作区和输入框共同占据剩余空间的垂直中心，左右边距保持对称 */
-.assistant-drawer__layout--empty .assistant-drawer__work { flex: 0 1 auto; margin-top: auto; }
-.assistant-drawer__layout--empty .assistant-drawer__messages { flex: 0 0 auto; min-height: 0; overflow: visible; }
-.assistant-drawer__layout--empty .assistant-drawer__composer { margin-bottom: auto; }
+/* 2.8.4 输入框始终停靠面板底部并保留底部间距，内容区占据剩余高度 */
 /* 移动端模式按钮：选中态用实心高饱和度渐变底，图标白色 */
 .assistant-mobile-modes button[aria-pressed='true'] {
   color: #fff;

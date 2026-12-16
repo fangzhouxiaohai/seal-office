@@ -64,7 +64,7 @@ it('设置面板的思考强度用于下一次请求，历史和最终回复按�
   await waitFor(() => expect(抽屉容器).toHaveClass('ant-drawer-content-wrapper-hidden'))
 })
 
-it('空会话时欢迎区与输入框使用居中布局，产生消息后恢复底部停靠', async () => {
+it('空会话与对话状态下输入框始终位于面板底部', async () => {
   let 完成!: (值: unknown) => void
   const 对话 = vi.fn((_输入: 助手对话输入) => new Promise((resolve) => { 完成 = resolve }))
   Object.defineProperty(window, 'electronAPI', { configurable: true, value: { cloud: 受信AI测试账号(),
@@ -76,7 +76,8 @@ it('空会话时欢迎区与输入框使用居中布局，产生消息后恢复�
   render(<SettingsProvider><ConfigProvider button={{ autoInsertSpace: false }}><AntdApp><AppProvider><AiAssistant /></AppProvider></AntdApp></ConfigProvider></SettingsProvider>)
   await userEvent.click(screen.getByRole('button', { name: '打开智能助手' }))
   await waitFor(() => expect(document.querySelector('.assistant-empty')).toBeInTheDocument())
-  expect(document.querySelector('.assistant-drawer__layout')).toHaveClass('assistant-drawer__layout--empty')
+  expect(document.querySelector('.assistant-drawer__layout')).not.toHaveClass('assistant-drawer__layout--empty')
+  expect(document.querySelector('.assistant-drawer__layout')?.lastElementChild).toHaveClass('assistant-drawer__composer')
   fireEvent.change(screen.getByRole('textbox', { name: '发送给智能助手的消息' }), { target: { value: '你好' } })
   await userEvent.click(screen.getByRole('button', { name: '发送' }))
   await waitFor(() => expect(对话).toHaveBeenCalledTimes(1))

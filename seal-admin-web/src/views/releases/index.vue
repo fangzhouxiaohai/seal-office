@@ -46,6 +46,9 @@
             <ClickText :text="row.items.map((item: ReleaseItem) => label(item.platform)).join('、')" />
           </template>
         </el-table-column>
+        <el-table-column label="下载次数" width="110" align="right">
+          <template #default="{ row }">{{ row.downloadCount.toLocaleString('zh-CN') }}</template>
+        </el-table-column>
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
             <el-tag :type="row.published ? 'success' : 'danger'" effect="light">{{ row.published ? '已上架' : '已下架' }}</el-tag>
@@ -77,6 +80,7 @@
               <dd>{{ row.items.map((item: ReleaseItem) => label(item.platform)).join('、') }}</dd>
             </div>
             <div class="record-card__fact"><dt>通道</dt><dd>{{ row.channel === 'beta' ? '测试版' : '稳定版' }}</dd></div>
+            <div class="record-card__fact"><dt>下载次数</dt><dd>{{ row.downloadCount.toLocaleString('zh-CN') }}</dd></div>
             <div class="record-card__fact" style="grid-column: 1 / -1"><dt>发布时间</dt><dd>{{ stamp(row.publishedAt) }}</dd></div>
           </dl>
           <div class="record-card__actions">
@@ -253,6 +257,7 @@
             <template v-else>{{ row.asset?.filename || row.url || '无附件' }}</template>
             <template v-if="row.asset?.bytes">，{{ fileSize(row.asset.bytes) }}</template>
           </p>
+          <p class="text-muted">下载次数：{{ row.downloadCount.toLocaleString('zh-CN') }}</p>
           <div v-if="canWrite" class="detail-actions">
             <el-button v-if="platforms.some((p) => p.key === row.platform)" size="small" :disabled="busy" @click="openComposer(detail, row)">
               {{ row.asset ? '替换附件' : '上传附件' }}
@@ -381,6 +386,7 @@ interface ReleaseGroup {
   version: string
   channel: string
   publishedAt: number
+  downloadCount: number
   items: ReleaseItem[]
 }
 const pendingVersionDelete = ref<any>(null)
@@ -429,9 +435,10 @@ const groups = computed(() => {
   const map = new Map<string, ReleaseGroup>()
   for (const item of items.value) {
     const key = item.version + '/' + item.channel
-    const group = map.get(key) || { key, version: item.version, channel: item.channel, publishedAt: 0, items: [] }
+    const group = map.get(key) || { key, version: item.version, channel: item.channel, publishedAt: 0, downloadCount: 0, items: [] }
     group.items.push(item)
     group.publishedAt = Math.max(group.publishedAt, item.publishedAt)
+    group.downloadCount += item.downloadCount
     map.set(key, group)
   }
   return [...map.values()]

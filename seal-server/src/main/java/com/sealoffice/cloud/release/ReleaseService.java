@@ -225,6 +225,7 @@ public class ReleaseService {
         item.put("publishedAt", row.get("published") == null ? 0L : ((Number) row.get("published")).longValue());
         item.put("withdrawn", ((Number) row.get("withdrawn")).intValue() != 0);
         item.put("createdBy", emptyToNull((String) row.get("created_by")));
+        item.put("downloadCount", ((Number) row.get("download_count")).longValue());
         return item;
     }
 
@@ -244,6 +245,11 @@ public class ReleaseService {
     private Map<String, Object> findBy(String sql, Object... args) {
         List<Map<String, Object>> rows = jdbc.queryForList(sql, args);
         return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    /** 记录一次完整安装包下载；仅累计仍上架的发布记录。 */
+    public void recordDownload(String assetId) {
+        jdbc.update("UPDATE releases SET download_count=download_count+1 WHERE asset_id=? AND withdrawn=0", assetId);
     }
 
     // ---------- 管理端 ----------

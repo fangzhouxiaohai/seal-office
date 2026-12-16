@@ -62,6 +62,10 @@ function run(command, args, options = {}) {
   return result.stdout || ''
 }
 
+function tarCreateArgs(archive, stage, forceLocal) {
+  return [...(forceLocal ? ['--force-local'] : []), '-cf', archive, '-C', stage, '.']
+}
+
 /** 本地构建：后端全量测试后打包，管理后台 npm ci + build。 */
 function build({ skipTests }) {
   console.log('== 构建 seal-server' + (skipTests ? '（跳过测试）' : '（含全量测试）'))
@@ -197,7 +201,8 @@ async function main() {
     fs.mkdirSync(stage, { recursive: true })
     fs.copyFileSync(artifacts.jar, path.join(stage, 'seal-server.jar'))
     fs.cpSync(artifacts.dist, path.join(stage, 'admin'), { recursive: true })
-    run('tar', ['-cf', archive, '-C', stage, '.'])
+    const gnuTar = process.platform === 'win32' && /GNU tar/i.test(run('tar', ['--version']))
+    run('tar', tarCreateArgs(archive, stage, gnuTar))
     session.ssh(`set -eu\nmkdir -p ${quote(SERVER.siteRoot + '/backend-releases')}\ntest ! -e ${quote(remote)}\nmkdir ${quote(remote)}\n`)
     session.scp(archive, `${remote}/release.tar`)
     console.log(session.ssh(script))
@@ -210,4 +215,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error('后端部署中止：' + error.message); process.exitCode = 1 })
-module.exports = { parseArgs, deployScript, checkScript, locateArtifacts }
+module.exports = { parseArgs, deployScript, checkScript, locateArtifacts, tarCreateArgs }

@@ -603,4 +603,59 @@ class ReleaseAssetsTest extends AdminTestSupport {
         assertEquals(413, error.getStatus());
         assertEquals("安装包实际大小超出声明，上传已取消", error.getMessage());
     }
+
+    private long adminDownloadCount(String root, String releaseId) throws Exception {
+        JsonNode items = body(get("/v1/admin/releases", root, ip)).get("items");
+        for (JsonNode item : items) {
+            if (releaseId.equals(item.get("id").asText())) {
+                assertTrue(item.has("downloadCount"), "版本列表应返回 downloadCount");
+                return item.get("downloadCount").asLong();
+            }
+        }
+        throw new AssertionError("未找到发布记录：" + releaseId);
+    }
+
+    @Test
+    void 完整下载累计次数并在版本列表返回且替换附件后保留() throws Exception {
+        String root = rootLogin();
+        byte[] bytes = installer(512);
+        String asset = uploadOk("windows", "2.7.2", "seal-office-setup-2.7.2.exe", bytes, root);
+        MvcResult batch = post("/v1/admin/releases/batch", Map.of("version", "2.7.2", "notes", "下载计数",
+                "platforms", List.of(Map.of("platform", "windows", "assetId", asset))), root, ip);
+        assertEquals(200, batch.getResponse().getStatus());
+        String releaseId = body(batch).get("items").get(0).get("id").asText();
+        String path = "/v1/release-assets/" + asset + "/seal-office-setup-2.7.2.exe";
+        assertEquals(0, adminDownloadCount(root, releaseId));
+
+        mvc.perform(MockMvcRequestBuilders.head(path).header("X-Real-IP", ip)).andReturn();
+        assertEquals(0, adminDownloadCount(root, releaseId), "HEAD 不累计下载次数");
+
+        MvcResult partial = mvc.perform(MockMvcRequestBuilders.get(path)
+                .header("Range", "bytes=0-15").header("X-Real-IP", ip)).andReturn();
+        assertEquals(206, partial.getResponse().getStatus());
+        assertEquals(0, adminDownloadCount(root, releaseId), "分段请求不累计完整下载");
+
+        assertEquals(200, get(path, null, ip).getResponse().getStatus());
+        assertEquals(1, adminDownloadCount(root, releaseId));
+
+        MvcResult whole = mvc.perform(MockMvcRequestBuilders.get(path)
+                .header("Range", "bytes=0-" + (bytes.length - 1)).header("X-Real-IP", ip)).andReturn();
+        assertEquals(206, whole.getResponse().getStatus());
+        assertEquals(2, adminDownloadCount(root, releaseId), "覆盖完整文件的请求累计下载次数");
+
+        assertEquals(404, get("/v1/release-assets/" + asset + "/other.exe", null, ip).getResponse().getStatus());
+        String secondAsset = uploadOk("windows", "2.7.2", "seal-office-setup-2.7.2.exe", installer(512), root);
+        MvcResult replaced = patch("/v1/admin/releases/" + releaseId,
+                Map.of("assetId", secondAsset, "expectedAssetId", asset), root, ip);
+        assertEquals(200, replaced.getResponse().getStatus());
+        assertEquals(2, adminDownloadCount(root, releaseId), "替换附件保留版本累计下载次数");
+        String secondPath = "/v1/release-assets/" + secondAsset + "/seal-office-setup-2.7.2.exe";
+        assertEquals(200, get(secondPath, null, ip).getResponse().getStatus());
+        assertEquals(3, adminDownloadCount(root, releaseId));
+
+        assertEquals(200, patch("/v1/admin/releases/" + releaseId, Map.of("withdrawn", true), root, ip)
+                .getResponse().getStatus());
+        assertEquals(404, get(secondPath, null, ip).getResponse().getStatus());
+        assertEquals(3, adminDownloadCount(root, releaseId), "下架记录不累计下载次数");
+    }
 }

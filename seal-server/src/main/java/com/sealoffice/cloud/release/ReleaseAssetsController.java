@@ -31,13 +31,15 @@ import java.util.Map;
 public class ReleaseAssetsController {
 
     private final ReleaseAssetService assets;
+    private final ReleaseService releases;
     private final AdminAccessService access;
     private final AdminSessionService sessions;
     private final JdbcTemplate jdbc;
 
-    public ReleaseAssetsController(ReleaseAssetService assets, AdminAccessService access,
+    public ReleaseAssetsController(ReleaseAssetService assets, ReleaseService releases, AdminAccessService access,
                                    AdminSessionService sessions, JdbcTemplate jdbc) {
         this.assets = assets;
+        this.releases = releases;
         this.access = access;
         this.sessions = sessions;
         this.jdbc = jdbc;
@@ -133,6 +135,9 @@ public class ReleaseAssetsController {
                 remaining -= read;
             }
             output.flush();
+        }
+        if (start == 0 && end == total - 1) {
+            releases.recordDownload(id);
         }
     }
 }

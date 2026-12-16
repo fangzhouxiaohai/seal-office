@@ -297,6 +297,7 @@ CREATE TABLE IF NOT EXISTS releases (
   created_by VARCHAR(64),
   withdrawn TINYINT NOT NULL DEFAULT 0,
   asset_id VARCHAR(36),
+  download_count BIGINT NOT NULL DEFAULT 0,
   UNIQUE KEY uk_releases_pvc (platform, version, channel)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

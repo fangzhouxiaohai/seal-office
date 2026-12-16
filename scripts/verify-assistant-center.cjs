@@ -1,4 +1,4 @@
-// 智能助手输入框居中真实渲染校验：使用 Electron 离屏窗口加载实际组件与样式，
+// 智能助手输入框底部对齐真实渲染校验：使用 Electron 离屏窗口加载实际组件与样式，
 // 不连接线上服务，不读写用户文档。用法：electron scripts/verify-assistant-center.cjs [输出目录]
 const { app, BrowserWindow } = require('electron')
 const fs = require('fs'), path = require('path'), assert = require('assert/strict')
@@ -67,7 +67,7 @@ app.whenReady().then(async () => {
     const js = code => win.webContents.executeJavaScript(code)
     const frame = () => js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
     const wait = async condition => { const end = Date.now() + 8000; while (!await js(condition)) { assert.ok(Date.now() < end, condition); await frame() } }
-    for (const theme of ['浅色', '深色']) for (const [width, height, mobile] of [[1280, 900, false], [1024, 768, false], [390, 844, true]]) {
+    for (const theme of ['浅色', '深色']) for (const [width, height, mobile] of [[1280, 900, false], [1024, 768, false], [1280, 600, false], [390, 844, true], [360, 640, true]]) {
       win.setContentSize(width, height)
       await js(`document.documentElement.dataset.sealPlatform = ${mobile ? "'app'" : "''"}; window.start(${JSON.stringify(theme)})`)
       await frame()
@@ -77,21 +77,20 @@ app.whenReady().then(async () => {
       await js('new Promise(r=>setTimeout(r,450))')
       await frame()
       const before = await js('measure()')
-      assert.equal(before.empty, true, 'Empty conversation uses centered layout')
+      assert.equal(before.empty, false, 'Empty layout no longer lifts composer with a special marker')
       assert.equal(before.overflow, false, 'No horizontal overflow')
-      const areaTop = before.controls ? before.controls.bottom : before.layout.top
-      const center = (before.group.top + before.group.bottom) / 2, target = (areaTop + before.layout.bottom) / 2
-      assert.ok(Math.abs(center - target) <= 3, 'Empty welcome block and composer are vertically centered: ' + JSON.stringify({ before, center, target }))
+      const emptyGap = before.layout.bottom - before.composer.bottom
+      assert.ok(emptyGap >= 8 && emptyGap <= 24, 'Empty composer stays bottom-aligned with a small bottom gap: ' + JSON.stringify({ emptyGap, before }))
       const leftGap = before.composer.left - before.layout.left, rightGap = before.layout.right - before.composer.right
       assert.ok(Math.abs(leftGap - rightGap) <= 2 && leftGap > 8, 'Composer stays horizontally centered: ' + JSON.stringify({ leftGap, rightGap }))
-      if (theme === '浅色' && !mobile) fs.writeFileSync(path.join(output, `empty-${width}.png`), (await win.webContents.capturePage()).toPNG())
+      if (theme === '浅色' && !mobile) fs.writeFileSync(path.join(output, `empty-${width}x${height}.png`), (await win.webContents.capturePage()).toPNG())
       await js(`(()=>{const e=document.querySelector('.assistant-composer__input');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,'第一行\\n第二行\\n第三行');e.dispatchEvent(new Event('input',{bubbles:true}))})()`)
       await js('new Promise(r=>setTimeout(r,200))')
       await frame()
       const multi = await js('measure()')
       assert.ok(multi.composer.height > before.composer.height - 1, 'Multiline input grows naturally: ' + JSON.stringify({ beforeComposer: before.composer, multiComposer: multi.composer, multi }))
-      const multiCenter = (multi.group.top + multi.group.bottom) / 2, multiTarget = (areaTop + multi.layout.bottom) / 2
-      assert.ok(Math.abs(multiCenter - multiTarget) <= 3, 'Multiline composer stays centered: ' + JSON.stringify({ multi, multiCenter, multiTarget }))
+      const multiGap = multi.layout.bottom - multi.composer.bottom
+      assert.ok(Math.abs(multiGap - emptyGap) <= 1, 'Multiline composer keeps the same bottom gap: ' + JSON.stringify({ multiGap, emptyGap, multi }))
       await js(`window.start(${JSON.stringify(theme)}, false)`)
       await frame()
       await js(`document.querySelector('.assistant-mobile-launcher').click()`)
@@ -101,9 +100,10 @@ app.whenReady().then(async () => {
       const after = await js('measure()')
       assert.equal(after.empty, false)
       const bottomGap = after.layout.bottom - after.composer.bottom
-      assert.ok(bottomGap >= 5 && bottomGap <= 30, 'Composer docks to the bottom after a conversation starts: ' + JSON.stringify({ bottomGap, after }))
-      if (theme === '浅色' && !mobile) fs.writeFileSync(path.join(output, `chat-${width}.png`), (await win.webContents.capturePage()).toPNG())
-      cases.push({ theme, width, height, mobile, before, multi, after, centerDelta: Math.abs(center - target), leftGap, rightGap, bottomGap })
+      assert.ok(bottomGap >= 8 && bottomGap <= 24, 'Conversation composer docks to the bottom: ' + JSON.stringify({ bottomGap, after }))
+      assert.ok(Math.abs(bottomGap - emptyGap) <= 1, 'Input keeps the same bottom gap before and after conversation: ' + JSON.stringify({ bottomGap, emptyGap, after }))
+      if (theme === '浅色' && !mobile) fs.writeFileSync(path.join(output, `chat-${width}x${height}.png`), (await win.webContents.capturePage()).toPNG())
+      cases.push({ theme, width, height, mobile, before, multi, after, emptyBottomGap: emptyGap, multiBottomGap: multiGap, bottomGap, leftGap, rightGap })
     }
     assert.deepEqual(errors, [], 'No console errors')
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ passed: true, cases }, null, 2))

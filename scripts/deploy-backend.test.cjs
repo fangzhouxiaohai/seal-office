@@ -1,7 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { spawnSync } = require('node:child_process')
-const { parseArgs, deployScript, checkScript } = require('./deploy-backend.cjs')
+const { parseArgs, deployScript, checkScript, tarCreateArgs } = require('./deploy-backend.cjs')
 
 const sample = { id: '20261125120000-abc123', remote: '/www/wwwroot/seal.xingmasoft.com/backend-releases/20261125120000-abc123', jarSha: 'a'.repeat(64), adminEntry: '/admin/assets/index-x.js', adminEntrySha: 'b'.repeat(64) }
 const bashSyntax = script => spawnSync('bash', ['-n'], { input: script, encoding: 'utf8' })
@@ -40,4 +40,11 @@ test('体检脚本语法正确，且不再引用已下线的旧 Node/PHP 服务'
   assert.doesNotMatch(check, /seal-cloud\.service/)
   assert.doesNotMatch(check, /seal-admin-php/)
   assert.doesNotMatch(check, /8096/)
+})
+
+test('Windows 下 GNU tar 使用 --force-local 避免盘符被当成远端主机', () => {
+  assert.deepEqual(tarCreateArgs('E:\\tmp\\a.tar', 'E:\\tmp\\stage', true),
+    ['--force-local', '-cf', 'E:\\tmp\\a.tar', '-C', 'E:\\tmp\\stage', '.'])
+  assert.deepEqual(tarCreateArgs('E:\\tmp\\a.tar', 'E:\\tmp\\stage', false),
+    ['-cf', 'E:\\tmp\\a.tar', '-C', 'E:\\tmp\\stage', '.'])
 })
