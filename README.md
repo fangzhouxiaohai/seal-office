@@ -8,7 +8,7 @@
 
 主进程按文件、Office、PDF、系统和模型服务拆分 IPC；渲染层统一通过 `renderer/src/ipc/bridge.ts` 类型安全调用。
 
-当前桌面与移动客户端版本为 **2.8.3**，移动构建号为 **20803**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.3 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.3) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.3)，成品校验与限制见[2.8.3 打包与发布验收](docs/verification/v2.8.3/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
+当前桌面与移动客户端版本为 **2.8.4**，移动构建号为 **20804**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.4 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.4) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.4)，成品校验与限制见[2.8.4 打包与发布验收](docs/verification/v2.8.4/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
 
 账号、云空间、PPT 市场与知识库的范围及验收门槛见[云端与知识库升级计划](docs/下一版云端与知识库升级计划.md)。
 
@@ -22,13 +22,13 @@
 
 ## 云端服务端
 
-云端服务端已整体重构为 Spring Boot 3 + Vue3 + MySQL：`seal-server/`（Java 17，客户端接口与历史 Node 版一比一兼容）、`seal-admin-web/`（Element Plus 管理后台）。接口契约见[后端重构接口契约](docs/后端重构-接口契约.md)，迁移与切换流程见[后端重构迁移与切换方案](docs/后端重构-迁移与切换方案.md)及[升级计划](升级计划-服务器迁移与后端重构.md)。旧版 Node + PHP 服务端（`server/`）已彻底删除；文档转换网关独立为 `converter/`（LibreOffice，经 8298 控制通道由 Java 后端调用）。后端与管理后台部署使用 `npm run deploy:server`（`scripts/deploy-backend.cjs`，重启宝塔 Java 项目托管的 `spring_seal-cloud` 单元，支持 `--check` 只读体检、`--dry-run` 预演、失败自动回滚），管理后台的数据概览图表与短信服务模块说明见[功能修改说明](功能修改说明-数据概览与短信模块.md)。线上旧 Node/PHP 服务、旧发布目录与旧后台构建已于 2026-11-25 停用并清理，验收见[旧后端下线验收](docs/verification/v2.7.10/legacy-retirement.json)。
+云端服务端已整体重构为 Spring Boot 3 + Vue3 + MySQL：`seal-server/`（Java 17，客户端接口与历史 Node 版一比一兼容）、`seal-admin-web/`（Element Plus 管理后台）。接口契约见[后端重构接口契约](docs/后端重构-接口契约.md)，迁移与切换流程见[后端重构迁移与切换方案](docs/后端重构-迁移与切换方案.md)及[升级计划](升级计划-服务器迁移与后端重构.md)。旧版 Node + PHP 服务端（`server/`）已彻底删除；文档转换网关独立为 `converter/`（与客户端共用的内置纯 JavaScript 转换引擎，经 8298 控制通道由 Java 后端调用）。后端与管理后台部署使用 `npm run deploy:server`（`scripts/deploy-backend.cjs`，重启宝塔 Java 项目托管的 `spring_seal-cloud` 单元，支持 `--check` 只读体检、`--dry-run` 预演、失败自动回滚），管理后台的数据概览图表与短信服务模块说明见[功能修改说明](功能修改说明-数据概览与短信模块.md)。线上旧 Node/PHP 服务、旧发布目录与旧后台构建已于 2026-11-25 停用并清理，验收见[旧后端下线验收](docs/verification/v2.7.10/legacy-retirement.json)。
 
 ## 海豹办公官网
 
 官网已部署在 [seal.xingmasoft.com](https://seal.xingmasoft.com/)，后台入口为 `/admin/`，在线办公入口仍为 `/office/`。官网源码位于 `website/`，采用独立构建；运行与发布验证见 [官网修改说明](功能修改说明-官网.md)。
 
-官网提供 2.8.3 版 Windows、macOS 两种芯片、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.1.md)。
+官网提供 2.8.4 版 Windows、macOS 两种芯片、Linux、安卓、鸿蒙安装包，下载地址全部来自服务器后台发布附件，不再跳转 GitHub。首屏的光晕、网格和渐变动效可以暂停，并遵循系统的减少动态效果设置。参见[官网下载更新说明](功能修改说明-官网下载2.8.1.md)。
 
 管理后台版本更新、官网下载入口和 GitHub/GitCode 发行页只发布 Windows 安装版、Ubuntu、macOS arm64、macOS Intel、Android、HarmonyOS 六个端。微软商店 MSIX 与 HarmonyOS App Pack 仍构建并交付对应商店，但不进入这三个渠道；Web 构建包只用于部署网页版。完整规则见 [AGENTS.md](AGENTS.md) 与[打包规范](docs/打包规范.md)。
 
@@ -43,6 +43,15 @@
 云空间文件预览与版本下载的 500 故障已于 2026-11-25 完成纯后端热修复（MySQL 保留字 `blob` 未转义），客户端无需更新，详见[修复说明](功能修改说明-云空间预览与版本下载修复.md)与[验收记录](docs/verification/v2.7.10/preview-download-fix.json)。
 
 云空间版本保留策略已于 2026-11-29 完成纯服务端调整：每个个人云文件和团队文件只保留当前版本，保存新版本时立即删除旧版本，客户端无需更新；存量旧版本已清理，详见[功能修改说明](功能修改说明-云空间只保留当前版本.md)。2.8.2 将彻底去掉云文件的“版本”功能和数据概念，删除版本表并改为节点当前内容，详见 [2.8.2 升级计划](2.8.2升级计划.md)。
+
+## 2.8.4 助手居中、浮窗展开与自主格式转换
+
+- 智能助手空会话时欢迎区与输入框在面板内整体垂直居中，输入框保持水平居中；发送消息、出现待确认修改或任务后恢复底部停靠。移动端助手弹窗宽度保持稳定。
+- 修复文字选区浮窗被压缩成单行并出现纵向滚动条的问题，常规窗口下完整展开全部分组与操作按钮，仅视口真实不足时内部滚动。
+- 移除外部办公程序依赖与自动安装流程：删除外部运行时下载解包、系统包依赖与调用代码。文字、表格、演示兼容格式改由程序内置纯 JavaScript 转换引擎读写，转换服务与移动端共用同一实现。
+- 文字文档导出 PDF 与打印预览统一走内置排版与打印通道，不再切换到外部转换引擎。
+
+见[2.8.4 升级计划](2.8.4升级计划.md)、[2.8.4 更新说明](docs/release-notes/v2.8.4.md)、[2.8.4 功能修改说明](功能修改说明-v2.8.4.md)与[2.8.4 打包与发布验收](docs/verification/v2.8.4/README.md)。
 
 ## 2.8.3 编辑与打印升级
 
@@ -421,7 +430,7 @@ DOC、XLS、PPT 模板是真实旧式二进制格式，新版通过内置离线�
 
 海豹办公的基础编辑在本机完成，无需云端账号。可选手机号登录、云空间、知识库和云文档自动保存由用户主动启用；云空间与自动保存默认关闭。程序内没有使用统计、遥测上报、崩溃转储上传、广告组件或自动更新检查。
 
-- 常用文件在本机读写；手机的旧版文字、演示和部分开放格式使用用户配置的自建转换服务，上传正文前逐次确认服务地址，转换后删除服务端临时文件。Windows 内置离线转换引擎。密钥、对话与记忆使用 Windows 系统数据保护能力加密保存在本机用户数据目录，未保存的工作区自动备份为明文 JSON。
+- 常用文件在本机读写；Windows、手机与网页端的旧版文字、表格、演示和开放格式均由内置转换引擎完成，不安装或调用外部办公程序。浏览器无法读取内置字体生成 PDF 时，经用户确认可使用已配置的自建转换服务或云空间，上传前显示服务地址，转换后删除服务端临时文件。密钥、对话与记忆使用 Windows 系统数据保护能力加密保存在本机用户数据目录，未保存的工作区自动备份为明文 JSON。
 - 只有你主动使用 AI 助手、翻译、语义校对、语音合成、演示生成等联网功能时，才会把完成该次请求所需的片段（含你附加的图片）发送到**你自己配置的服务地址**（仅允许 `https`，本机地址可用 `http`）；服务商侧如何留存与使用取决于你与其之间的条款。
 - 演示文稿的“屏幕录制”可录制你选择的屏幕或窗口，麦克风需单独勾选，录制内容只有保存后才写入本机文件。
 - 私有云文件、名称与索引在客户端加密后上传；服务器可获知手机号、密文大小、时间与对象数量，无法直接解密私有内容。主动公开的副本可被其他用户和管理员阅读。
@@ -878,7 +887,7 @@ renderer/src/
 
 ## 官网下载入口
 
-官网下载区直接使用服务器后台发布附件地址：Windows、macOS、Linux、安卓、鸿蒙分别指向 `https://seal.xingmasoft.com/api/v1/release-assets/<附件ID>/<文件名>`，版本号与附件 ID 随每个版本同步更新；附件未上架或已下架时链接返回 404。macOS 使用通用 DMG（Apple 芯片与 Intel 通用），不按架构拆分。官网位于 `website/`，在该目录运行 `npx vite build` 构建到 `website-dist/`。
+官网下载区直接使用服务器后台发布附件地址：Windows、macOS、Linux、安卓、鸿蒙分别指向 `https://seal.xingmasoft.com/api/v1/release-assets/<附件ID>/<文件名>`，版本号与附件 ID 随每个版本同步更新；附件未上架或已下架时链接返回 404。macOS 分别提供 Apple 芯片与 Intel 两个独立 DMG，客户端自动更新按芯片查询对应架构。官网位于 `website/`，在该目录运行 `npx vite build` 构建到 `website-dist/`。
 构建完成后在仓库根目录运行 `node scripts/update-website.cjs` 发布：脚本校验入口与资源、切换 `websitecurrent`，本机回环验收失败时自动回滚官网。
 
 2.8.3 鸿蒙上架包已使用当前主体的发布 Profile 重新签名，见[错误码 993 排查与补包记录](docs/verification/v2.8.3/README.md#错误码-993-排查与补包)。本机签名目录及旧主体禁用规则见 [AGENTS.md](AGENTS.md#本机正式签名材料)。

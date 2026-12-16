@@ -13,10 +13,9 @@ app.setPath('userData', path.join(output, 'profile-' + process.pid)); app.disabl
 app.whenReady().then(async () => {
   fs.mkdirSync(output, { recursive: true })
   const report = { version: require('../../package.json').version, startedAt: new Date().toISOString(), checks: [], failures: [], requests: [] }
-  const executable = path.join(root, '.upgrade-private/office-runtime/program/soffice.com')
-  const converter = createConverterServer({ token, executable, convert: async (...args) => {
+  const converter = createConverterServer({ token, convert: async (...args) => {
     report.requests.push({ input: args[1], output: args[2], type: args[3] })
-    return require('../../converter/office.cjs').convertWithOffice(...args)
+    return require('../../converter/engine.cjs').convertDocument(...args)
   } })
   await new Promise(resolve => converter.listen(0, '127.0.0.1', resolve))
   const serviceUrl = remote?.url || 'http://127.0.0.1:' + converter.address().port

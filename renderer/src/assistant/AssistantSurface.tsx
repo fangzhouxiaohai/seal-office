@@ -16,7 +16,7 @@ export default function AssistantSurface({ mobile, open, onClose, title, childre
   }, [mobile, open])
   if (!mobile) return <Drawer className="assistant-drawer" title={title} placement="right" width="min(460px, 100vw)" mask={false} closable={false} open={open} onClose={onClose} destroyOnClose={false}>{children}</Drawer>
   return <Modal className="assistant-mobile-modal" wrapClassName="assistant-mobile-modal-wrap" title={title}
-    open={open} onCancel={onClose} footer={null} width="min(720px, calc(100vw - 24px))"
+    open={open} onCancel={onClose} footer={null} width={720}
     style={{ top: `calc(${top}px + env(safe-area-inset-top, 0px) + 8px)` }}
     closable={false} maskClosable={false} destroyOnClose={false}>
     {children}

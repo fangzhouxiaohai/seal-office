@@ -1,5 +1,4 @@
 const fs = require('fs')
-const { 定位兼容引擎 } = require('../office/nativeRuntime')
 const { 提取关联路径 } = require('../fileAssociation')
 
 describe('苹果系统平台支持', () => {
@@ -9,15 +8,9 @@ describe('苹果系统平台支持', () => {
     expect(提取关联路径(['/Users/用户/资料/报告.DOCX', 'relative.docx', '/tmp/other.unknown'], 'darwin')).toEqual(['/Users/用户/资料/报告.DOCX'])
   })
 
-  it('使用标准安装位置的 LibreOffice 转换引擎', () => {
-    const 检查 = vi.spyOn(fs, 'accessSync').mockImplementation(() => {})
-    expect(定位兼容引擎({ 平台: 'darwin' })).toBe('/Applications/LibreOffice.app/Contents/MacOS/soffice')
-    expect(检查).toHaveBeenCalledWith('/Applications/LibreOffice.app/Contents/MacOS/soffice', fs.constants.X_OK)
-  })
-
-  it('缺少转换引擎时提示安装，不伪造转换成功', () => {
-    vi.spyOn(fs, 'accessSync').mockImplementation(() => { throw new Error('missing') })
-    expect(() => 定位兼容引擎({ 平台: 'darwin' })).toThrow('请安装 LibreOffice')
+  it('兼容格式转换使用内置实现，不依赖系统安装办公程序', () => {
+    const { 转换文档 } = require('../office/convert/officeConvert')
+    expect(typeof 转换文档).toBe('function')
   })
 
   it('苹果测试包使用独立配置和正确的文件关联', () => {

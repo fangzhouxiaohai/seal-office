@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "path": "E:\\seal-office\\release\\v2.8.4\\seal-office-2.8.4-android.apk",
+  "originalPath": "E:\\seal-office\\android-studio\\app\\build\\outputs\\apk\\release\\app-release.apk",
+  "name": "seal-office-2.8.4-android.apk",
+  "bytes": 56841861,
+  "sha256": "7d1bd7745114e09e76127bda659d64541c4610b6bbd3ad3bd565df7fa0bde291",
+  "originalPreserved": true,
+  "signedBytesUnchanged": true,
+  "version": "2.8.4",
+  "versionCode": 20804,
+  "certificateSha256": "53b13e1c76a826eb15879061e8840d9bc051156ff9ed33530339f444cd3997ad",
+  "signatureVerified": true,
+  "resourcesVerified": true,
+  "gradleUnitTests": "testDebugUnitTest 通过",
+  "limits": [
+    "未执行全部安卓真机覆盖安装"
+  ]
+}

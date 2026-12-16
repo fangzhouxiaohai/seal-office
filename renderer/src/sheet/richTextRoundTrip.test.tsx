@@ -74,7 +74,7 @@ it('富文本、字符集、默认对齐、自定义页边距经过编辑和保�
 
 it.skipIf(!process.env.SEAL_XLS_SAMPLE)('用户原始 XLS 经本机转换、实际编辑模型、XLS 保存再开', async () => {
   require.cache[require.resolve('electron')] = {exports:{app:{isPackaged:false}}} as any
-  const { 转换文档 } = require('../../../main/office/nativeConversion')
+  const { 转换文档 } = require('../../../main/office/convert/officeConvert')
   const bytes=readFileSync(process.env.SEAL_XLS_SAMPLE!)
   const imported=await 读取xlsx(await 转换文档(bytes,'xls','xlsx','table'))
   expect(imported.警告).toEqual([])

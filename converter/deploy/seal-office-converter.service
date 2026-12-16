@@ -12,7 +12,6 @@ WorkingDirectory=/app
 EnvironmentFile=/etc/seal-cloud/converter.env
 Environment=HOME=/tmp
 Environment=PATH=/usr/local/node/bin:/usr/bin:/bin
-Environment=SEAL_OFFICE_EXECUTABLE=/usr/bin/soffice
 ExecStart=/usr/local/node/bin/node /app/converter/managed.cjs
 Restart=on-failure
 RestartSec=5

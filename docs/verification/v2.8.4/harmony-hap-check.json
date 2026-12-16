@@ -1,0 +1,43 @@
+{
+  "inspectedAt": "2026-12-16T10:13:31.053Z",
+  "originalPath": "E:\\seal-office\\release\\v2.8.4\\seal-office-2.8.4-harmony.hap",
+  "sha256": "0b226216c58a407a29d22ad7a1c6161de980cd340e6543401ebadc0eb651851f",
+  "bytes": 75913509,
+  "bundleName": "com.sealoffice.mobile",
+  "version": "2.8.4",
+  "versionCode": "20804",
+  "build": {
+    "platform": "harmony",
+    "desktopVersion": "2.8.4",
+    "builtAt": "2026-12-16T10:11:02.986Z",
+    "architecture": "uni-app-x-local-webview",
+    "defaultPackagePlatform": "android"
+  },
+  "embeddedEditorSha256": "b55b5e1166cac533897b799a6f7bf6bef155bc1d9a00085d8a602dd3586c0fba",
+  "embeddedPdfFonts": [
+    {
+      "name": "NotoSansSC.ttf",
+      "bytes": 17772300,
+      "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+    },
+    {
+      "name": "NotoSerifCJKsc-Regular.otf",
+      "bytes": 24543080,
+      "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca"
+    },
+    {
+      "name": "OFL.txt",
+      "bytes": 4387,
+      "sha256": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded"
+    },
+    {
+      "name": "NotoSerif-LICENSE.txt",
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    }
+  ],
+  "matchesCurrentSourceBuild": true,
+  "crcPassed": true,
+  "signatureVerified": false,
+  "deviceVerified": false
+}

@@ -3,10 +3,8 @@ const http = require('node:http')
 const crypto = require('node:crypto')
 const net = require('node:net')
 const zlib = require('node:zlib')
-const { promisify } = require('node:util')
-const { execFile } = require('node:child_process')
 const { createConverterServer, maximumBytes } = require('./index.cjs')
-const { convertWithOffice } = require('./office.cjs')
+const { convertDocument } = require('./engine.cjs')
 const { validatePdf } = require('./pdf.cjs')
 
 function textFromDocx(bytes) {
@@ -24,7 +22,7 @@ function textFromDocx(bytes) {
   throw new Error('转换测试未生成可读取的 DOCX')
 }
 
-async function createManagedConverter({ controlToken, executable = 'soffice', convert = convertWithOffice, probe, origins = ['*'] } = {}) {
+async function createManagedConverter({ controlToken, convert = convertDocument, probe, origins = ['*'] } = {}) {
   if (!/^[A-Za-z0-9_-]{32,256}$/.test(controlToken || '')) throw new Error('管理通道未配置')
   const settings = { enabled: false, concurrency: 1, tokenHash: '', revision: '' }
   // 仅用于已通过 /internal/ 控制通道鉴权的请求；不落盘，也不向外返回。
@@ -32,10 +30,10 @@ async function createManagedConverter({ controlToken, executable = 'soffice', co
   let testing = false, lastTest = null
   let engine
   try {
-    const version = probe ? await probe() : (await promisify(execFile)(executable, ['--version'], { timeout: 10000, maxBuffer: 65536, windowsHide: true })).stdout.trim()
+    const version = probe ? await probe() : '内置文档转换引擎'
     engine = { ready: Boolean(version), version: String(version).slice(0, 160), checkedAt: Date.now() }
   } catch { engine = { ready: false, version: '', checkedAt: Date.now(), error: '转换引擎不可用' } }
-  const converter = createConverterServer({ executable, convert, origins,
+  const converter = createConverterServer({ convert, origins,
     authorize: authorization => {
       const token = /^Bearer ([A-Za-z0-9_-]{32,256})$/.exec(authorization)?.[1]
       if(token&&token.length===gatewayToken.length&&crypto.timingSafeEqual(Buffer.from(token),Buffer.from(gatewayToken)))return true
@@ -72,11 +70,11 @@ async function createManagedConverter({ controlToken, executable = 'soffice', co
         const startedAt = Date.now()
         try {
           const source = Buffer.from('<?xml version="1.0" encoding="UTF-8"?><w:wordDocument xmlns:w="http://schemas.microsoft.com/office/word/2003/wordml"><w:body><w:p><w:r><w:t>海豹办公转换测试 0012</w:t></w:r></w:p></w:body></w:wordDocument>')
-          const doc = await convert(source, 'xml', 'doc', 'word', { executable })
+          const doc = await convert(source, 'xml', 'doc', 'word', {})
           if (!Buffer.from(doc).subarray(0, 8).equals(Buffer.from('d0cf11e0a1b11ae1', 'hex'))) throw new Error('DOC 二进制测试失败')
-          const docx = await convert(doc, 'doc', 'docx', 'word', { executable })
+          const docx = await convert(doc, 'doc', 'docx', 'word', {})
           if (!textFromDocx(Buffer.from(docx)).includes('海豹办公转换测试 0012')) throw new Error('中文和前导零测试失败')
-          await validatePdf(await convert(docx, 'docx', 'pdf', 'word', { executable }))
+          await validatePdf(await convert(docx, 'docx', 'pdf', 'word', {}))
           lastTest = { passed: true, finishedAt: Date.now(), milliseconds: Date.now() - startedAt, checks: ['真实 DOC 二进制输出', 'DOC 重开为 DOCX', '中文和前导零保留', 'DOCX 转 PDF 且实际页树有效'] }
           reply(res, 200, lastTest)
         } catch (error) { lastTest = { passed: false, finishedAt: Date.now(), error: String(error.message).slice(0, 200) }; reply(res, 400, lastTest) }
@@ -89,7 +87,7 @@ async function createManagedConverter({ controlToken, executable = 'soffice', co
   server.requestTimeout = 120000; server.headersTimeout = 15000
   return { server, converter }
 }
-if (require.main === module) createManagedConverter({ controlToken: process.env.SEAL_CONVERTER_CONTROL_TOKEN, executable: process.env.SEAL_OFFICE_EXECUTABLE || 'soffice' })
+if (require.main === module) createManagedConverter({ controlToken: process.env.SEAL_CONVERTER_CONTROL_TOKEN })
   .then(({ server }) => {
     process.on('SIGTERM', () => { server.close(() => process.exit(0)); server.closeIdleConnections() })
     server.listen(Number(process.env.PORT || 8298), '127.0.0.1', () => console.log('Managed document converter ready'))

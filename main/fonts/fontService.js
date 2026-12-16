@@ -34,7 +34,7 @@ function 平台字体目录(平台 = process.platform, 环境 = process.env) {
   // 安装包附带的开源字体也要进入统一目录，保证 Linux 等系统缺少中文字体时
   // 仍有可读、可嵌入的等价字体。
   if (process.resourcesPath) {
-    directories.push(path.join(process.resourcesPath, 'fonts'), path.join(process.resourcesPath, 'office-runtime', 'Fonts'))
+    directories.push(path.join(process.resourcesPath, 'fonts'))
   }
   // 开发运行时直接扫描仓库内附带字体；打包后由 extraResources 提供同一份
   // 字节，两个环境都能在系统缺少中文字体时回退到思源字体。

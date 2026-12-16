@@ -118,6 +118,8 @@ export const SelectionFloatPanel = ({ 打开, 位置, 按钮, on关闭, 名称 }
   }, [打开])
   if (!打开 || 位置 === null || 按钮.length === 0) return null
   const 显示位置 = 实测位置 ?? 位置
+  // 只有可用空间小于面板自然尺寸时才限制按钮区并允许滚动，避免常规窗口下被裁成滚动条。
+  const 受约束 = 实测位置 !== null && ((实测位置.自然高 !== undefined && 实测位置.maxHeight < 实测位置.自然高 - 0.5) || (实测位置.自然宽 !== undefined && 实测位置.maxWidth < 实测位置.自然宽 - 0.5))
   const 图标映射: Record<string, string> = { brush: 'format-painter', strike: 'strikethrough', highlight: 'shading', color: 'wordart', clear: 'trash', list: 'bullet-list', 'number-list': 'numbered-list', sparkle: 'ai', fill: 'shading', merge: 'table', wrap: 'paragraph-mark', sum: 'formula', delete: 'trash' }
   const 分组 = 按钮.reduce<number[]>((合计, 项) => {
     const 组 = 项.分组 ?? 0
@@ -136,7 +138,7 @@ export const SelectionFloatPanel = ({ 打开, 位置, 按钮, on关闭, 名称 }
       onMouseDown={(事件) => 事件.preventDefault()}
       onContextMenu={(事件) => 事件.preventDefault()}
     >
-      <div className="wps-float-panel__actions" style={{ maxHeight: 显示位置.maxHeight ? Math.max(14, 显示位置.maxHeight - 18) : undefined }}>{按钮.map((项, 下标) => {
+      <div className="wps-float-panel__actions" style={受约束 && 显示位置.maxHeight ? { maxHeight: Math.max(14, 显示位置.maxHeight - 18) } : undefined}>{按钮.map((项, 下标) => {
         const 需要分割线 = 下标 > 0 && 按钮[下标 - 1].分组 !== 项.分组 && 分组.length > 1
         return (
           <React.Fragment key={项.id}>

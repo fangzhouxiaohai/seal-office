@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-12-16T09:57:38.353Z",
+  "engine": "内置纯 JavaScript 排版引擎",
+  "checks": [
+    {
+      "type": "word",
+      "extension": "docx",
+      "pages": 2,
+      "pdfBytes": 2902,
+      "milliseconds": 130,
+      "orientation": "portrait"
+    },
+    {
+      "type": "table",
+      "extension": "xlsx",
+      "pages": 1,
+      "pdfBytes": 3728,
+      "milliseconds": 82,
+      "orientation": "landscape"
+    },
+    {
+      "type": "ppt",
+      "extension": "pptx",
+      "pages": 2,
+      "pdfBytes": 3174,
+      "milliseconds": 88,
+      "orientation": "landscape"
+    },
+    {
+      "type": "word-complex",
+      "pages": 2,
+      "pdfBytes": 22314
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-16T09:57:38.955Z",
+  "status": "passed"
+}

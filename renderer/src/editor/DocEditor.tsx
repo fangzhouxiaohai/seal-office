@@ -1227,9 +1227,7 @@ const DocEditor = () => {
       const html = 磅 ? 设置打印字号(原文, 磅) : 原文
       const model = htmlToDocxModel(html, 页面设置引用.current), route = wordPdfRoute(html, model), key = JSON.stringify({ model, html, route })
       if (原生Pdf缓存.current?.key === key) return 原生Pdf缓存.current.data
-      const result = route === 'native'
-        ? await 桥接.office.writeCompatible('word', 'pdf', model)
-        : await 桥接.printPreview(wordPdfHtml(html, model, 当前文档?.name ?? '未命名文档'), 'html')
+      const result = await 桥接.printPreview(wordPdfHtml(html, model, 当前文档?.name ?? '未命名文档'), 'html')
       if (!result.成功 || !result.数据) throw new Error(result.错误 || '完整文档 PDF 预览生成失败')
       if (当前文档标识引用.current !== docId) throw new Error('文档已切换，请重新生成预览')
       原生Pdf缓存.current = { key, data: result.数据 }

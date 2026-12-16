@@ -720,6 +720,9 @@ export default function AiAssistant() {
     finally { if (组件有效.current) set清除中(false) }
   }
 
+  // 空会话时欢迎区与输入框作为整体在面板内垂直居中，产生消息、待确认或任务后恢复底部停靠。
+  const 空会话 = !配置展开 && !恢复中 && !发送中 && 会话.length === 0 && !当前待确认 && !(当前记忆?.计划.length) && !队列.some((项) => ['等待', '执行中', '失败', '已引导'].includes(项.状态))
+
   const 标题栏 = (
     <span className="assistant-titlebar">
       <span className="assistant-titlebar__brand">
@@ -737,7 +740,7 @@ export default function AiAssistant() {
   return <>
     {放映中 ? null : <MobileAssistantLauncher desktop={!移动端} disabled={!桥接.ai.可用} onOpen={() => { if (移动端) set选择目标(undefined); set打开(true) }} />}
     <AssistantSurface mobile={移动端} title={标题栏} open={打开 && !放映中} onClose={() => set打开(false)}>
-      <div className={`assistant-drawer__layout${配置展开 ? ' assistant-drawer__layout--settings' : ''}`}>
+      <div className={`assistant-drawer__layout${配置展开 ? ' assistant-drawer__layout--settings' : ''}${空会话 ? ' assistant-drawer__layout--empty' : ''}`}>
         {移动端 ? <div className="assistant-mobile-controls">
           <label className="assistant-mobile-target">目标文件<select aria-label="助手目标文件" value={当前文件?.id ?? ''} onChange={事件 => set选择目标(事件.target.value)} disabled={!可选文件.length}>
             {可选文件.length ? 可选文件.map(文件 => <option key={文件.id} value={文件.id}>{文件.name}{文件.id === activeWorkspaceTabId ? '（当前）' : ''}</option>) : <option value="">未打开文件 · 一般问答</option>}

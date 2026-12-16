@@ -2,7 +2,7 @@
 // 外部办公程序依赖门槛（2.8.1 第十一节）：盘点产品源码、打包配置、持续集成与部署脚本中
 // 仍在定位、调用、下载、安装或提示 LibreOffice / soffice 的位置。
 // 历史报告、旧版本验收记录与升级计划只记录过去的事实，不计入。
-// 用法：node scripts/check-office-runtime-free.cjs [--check] [--json 输出.json]
+// 用法：node scripts/check-office-free.cjs [--check] [--json 输出.json]
 //   --check  仍有未替换路径时以非零退出，用作 2.8.1 发版阻断门槛
 const fs = require('node:fs')
 const path = require('node:path')
@@ -14,7 +14,7 @@ const 范围 = ['main', 'renderer/src', 'mobile/web', 'mobile/scripts', 'convert
 // 只记录历史或说明自身规则的文件
 const 排除 = [
   /(^|\/)node_modules\//, /(^|\/)dist\//, /\.test\.(c?js|mjs|tsx?)$/, /_test\.(cjs|py)$/, /(^|\/)test_[^/]+\.py$/,
-  /^scripts\/check-office-runtime-free\.cjs$/,
+  /^scripts\/check-office-free\.cjs$/,
   /^scripts\/finalize-v200-[^/]+\.cjs$/, /^scripts\/publish-release-2\.5\.0\.py$/, /^scripts\/capture-2\.5\.0-screenshots\.cjs$/,
 ]
 const 分类 = [

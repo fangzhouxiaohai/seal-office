@@ -32,6 +32,12 @@ export async function validateAndroidBuild(directory) {
     target: path.join(directory, 'release', 'v' + version, `seal-office-${version}-android.apk`) }
 }
 
+export function gradleInvocation(project, platform = process.platform) {
+  const args = ['--no-daemon', 'testDebugUnitTest', 'assembleRelease']
+  if (platform === 'win32') return { program: 'cmd.exe', args: ['/d', '/c', path.join(project, 'gradlew.bat'), ...args] }
+  return { program: 'sh', args: ['./gradlew', ...args] }
+}
+
 function run(program, args, cwd, capture = false) {
   const result = spawnSync(program, args, { cwd, windowsHide: true, shell: false,
     encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } })
@@ -44,9 +50,9 @@ export async function packAndroidLocal() {
   if (!(await fs.stat(process.env.SEAL_ANDROID_KEYSTORE)).isFile()) throw new Error('安卓签名文件不是普通文件')
   if (!process.argv.includes('--skip-build')) await (await import('./build.mjs')).buildPlatform('android')
   const config = await validateAndroidBuild(root)
-  // 脚本及参数固定，避免把本机密码或动态路径拼进命令字符串。
-  if (process.platform === 'win32') run('cmd.exe', ['/d', '/c', 'gradlew.bat', '--no-daemon', 'testDebugUnitTest', 'assembleRelease'], config.project)
-  else run('sh', ['./gradlew', '--no-daemon', 'testDebugUnitTest', 'assembleRelease'], config.project)
+  // 脚本及参数固定，避免把本机密码或动态路径拼进命令字符串；Windows 使用绝对路径，避免环境禁止当前目录搜索时找不到批处理。
+  const gradle = gradleInvocation(config.project)
+  run(gradle.program, gradle.args, config.project)
   const apk = path.join(config.project, 'app/build/outputs/apk/release/app-release.apk')
   run(process.platform === 'win32' ? 'python' : 'python3', [path.join(config.project, 'scripts/verify-apk.py'), apk], root)
   let sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME

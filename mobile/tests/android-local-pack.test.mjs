@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { validateAndroidBuild, validateSigningEnvironment } from '../scripts/pack-android-local.mjs'
+import { validateAndroidBuild, validateSigningEnvironment, gradleInvocation } from '../scripts/pack-android-local.mjs'
 
 async function fixture(run) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'seal-android-local-'))
@@ -49,3 +49,15 @@ test('缺少完整编辑器或字库时拒绝构建', () => fixture(async (root,
   await fs.writeFile(path.join(office, 'fonts/NotoSerifCJKsc-Regular.otf'), '')
   await assert.rejects(validateAndroidBuild(root), /安卓工作台资源缺失或为空/)
 }))
+
+test('Windows 下通过绝对路径调用 Gradle，不依赖命令行当前目录搜索', () => {
+  const project = 'E:\\seal-office\\android-studio'
+  const windows = gradleInvocation(project, 'win32')
+  assert.equal(windows.program, 'cmd.exe')
+  assert.equal(windows.args[0], '/d')
+  assert.equal(windows.args[1], '/c')
+  assert.equal(windows.args[2], path.join(project, 'gradlew.bat'))
+  assert.deepEqual(windows.args.slice(3), ['--no-daemon', 'testDebugUnitTest', 'assembleRelease'])
+  const linux = gradleInvocation('/tmp/seal-office/android-studio', 'linux')
+  assert.deepEqual(linux, { program: 'sh', args: ['./gradlew', '--no-daemon', 'testDebugUnitTest', 'assembleRelease'] })
+})

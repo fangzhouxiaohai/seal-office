@@ -1,4 +1,4 @@
-/** 独立已知值样例；LibreOffice oracle 复用输入，不把 Formula.js 的输出当作预期。 */
+/** 独立已知值样例；其他办公软件 oracle 复用输入，不把 Formula.js 的输出当作预期。 */
 export const formulaFixtureCells: Record<string, number | string> = {
   A1: 10, A2: 20, A3: 30, A4: 40, B1: 1, B2: 2, B3: 3, B4: 4,
   C1: 'a', C2: 'b', C3: 'a', C4: 'c', D1: 0, D2: 1, D3: 0, D4: 1,

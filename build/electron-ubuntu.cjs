@@ -32,6 +32,6 @@ module.exports = {
   },
   deb: {
     artifactName: require('./artifact-names.json').ubuntu,
-    depends: ['libgtk-3-0', 'libnotify4', 'libnss3', 'libxss1', 'libxtst6', 'xdg-utils', 'libatspi2.0-0', 'libuuid1', 'libsecret-1-0', 'libasound2 | libasound2t64', 'libgbm1', 'libdrm2', 'libxkbcommon0', 'libcups2 | libcups2t64', 'libreoffice-writer', 'libreoffice-calc', 'libreoffice-impress', 'libreoffice-base-core', 'libreoffice-base-drivers', 'fonts-noto-cjk'],
+    depends: ['libgtk-3-0', 'libnotify4', 'libnss3', 'libxss1', 'libxtst6', 'xdg-utils', 'libatspi2.0-0', 'libuuid1', 'libsecret-1-0', 'libasound2 | libasound2t64', 'libgbm1', 'libdrm2', 'libxkbcommon0', 'libcups2 | libcups2t64', 'fonts-noto-cjk'],
   },
 }

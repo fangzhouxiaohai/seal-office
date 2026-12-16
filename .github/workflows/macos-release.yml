@@ -40,9 +40,6 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: 执行平台测试
         run: npx vitest run --config vitest.main.config.js main/mac/platform.test.js main/fileAssociation.test.js main/fileAssociation.integration.test.js main/update/stagedUpdater.test.js main/ipc/updateChannel.test.js
-      - name: 确认运行环境未安装 LibreOffice
-        run: |
-          test ! -x /Applications/LibreOffice.app/Contents/MacOS/soffice
       - name: 构建临时签名发行包
         run: |
           test "$(uname -m)" = "$MACHINE"
@@ -87,8 +84,8 @@ jobs:
           if not expected.issubset(actual):
               raise RuntimeError('应用文件关联不完整：' + ', '.join(sorted(expected - actual)))
           PY
-          test ! -e "$app/Contents/Resources/office-runtime/program/soffice.com"
-          node scripts/verify-macos-candidate.cjs "$app" --skip-external-conversion
+          test -f "$app/Contents/Resources/fonts/NotoSansSC.ttf"
+          node scripts/verify-macos-candidate.cjs "$app"
 
           name="seal-office-$(node -p "require('./package.json').version")-macos-$SUFFIX.dmg"
           mv "$dmg" "$RELEASE_DIR/$name"

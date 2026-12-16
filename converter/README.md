@@ -1,6 +1,6 @@
 # 海豹办公自建文档转换服务
 
-手机、平板和 H5 共用此服务补充旧版文字、演示和部分开放文档的转换。常用 DOCX、XLSX、PPTX、CSV 等本地操作不依赖服务。转换接口读取共享格式清单，接受 WPS、WPT、ET、ETT、DPS、DPT 导入，实际可读取内容取决于文件容器和转换引擎。编辑结果另存为标准格式。宏不会执行。工作进程在任务结束后删除临时文档。
+手机、平板和 H5 共用此服务，与桌面端使用同一套内置纯 JavaScript 转换引擎完成旧版文字、表格、演示和开放文档的转换，无需安装任何外部办公程序。转换接口读取共享格式清单，接受 WPS、WPT、ET、ETT、DPS、DPT 导入，编辑结果另存为标准格式。宏不会执行。
 
 ## 项目管理后台托管
 
@@ -8,7 +8,7 @@
 
 托管模式运行 `managed.cjs`，通过现有云 API 的管理员会话管理；下面的独立部署模式继续使用 `index.cjs` 与环境变量令牌，适用于其他独立服务器。
 
-运行环境：Node.js 20 或以上、LibreOffice Writer/Calc/Impress、中文字体。访问令牌通过环境变量设置，不进入仓库或日志。下面所有命令在项目根目录执行。
+运行环境：Node.js 20 或以上，随包附带思源黑体字体用于 PDF 排版。访问令牌通过环境变量设置，不进入仓库或日志。下面所有命令在项目根目录执行。
 
 ## Linux / Docker
 
@@ -25,7 +25,7 @@ docker run -d --name seal-office-converter --restart unless-stopped \
 
 在已有 HTTPS 域名的 Nginx 配置中加入 [nginx.conf.example](nginx.conf.example)。手机设置中心填写 `https://你的域名/office-converter` 和访问令牌，点击“测试连接”。浏览器允许来源可通过 `SEAL_CONVERTER_ORIGINS` 设置为逗号分隔的 H5 域名；默认允许跨域请求，但全部业务接口仍校验访问令牌。公网不要直接暴露无 TLS 的 8298 端口。
 
-若不使用 Docker，设置 `SEAL_OFFICE_EXECUTABLE` 为 `soffice` 的绝对路径，再运行 `node converter/index.cjs`。Windows 可使用项目准备好的 `.upgrade-private/office-runtime/program/soffice.com`。默认监听 127.0.0.1:8298，不修改系统默认程序，也不自动打开防火墙。
+若不使用 Docker，在项目根目录执行 `npm --prefix converter ci --omit=dev` 后运行 `node converter/index.cjs`。默认监听 127.0.0.1:8298，不修改系统默认程序，也不自动打开防火墙。
 
 ## 行为与限制
 
@@ -33,6 +33,6 @@ docker run -d --name seal-office-converter --restart unless-stopped \
 - 单文件最多 20 MiB，同步任务最多 2 个，转换最长 90 秒；忙碌、损坏、加密或超限会返回明确错误。原文件不会在客户端被替换，保存仍由客户端执行来源指纹校验。
 - 客户端每次上传前显示服务地址并要求同意。服务可读取该次转换的明文，不属于现有云盘的端到端加密存储。部署管理员应把服务视为可接触文档正文的受信任组件。
 - 宏文档/加载项只导入正文，不执行或回写宏；OFD 使用本机阅读与 PDF 导出，不经过此服务。
-- LibreOffice 与镜像内字体的许可证由镜像发行包附带；服务本身沿用项目许可证。首次构建需下载系统软件包，服务器运行时无需调用第三方文档转换网站。
+- 转换引擎随源码交付，不需要安装系统办公套件；随包字体许可证为 SIL OFL，服务本身沿用项目许可证。服务器运行时无需调用第三方文档转换网站。
 
 运行协议与异常回归：`node --test converter/test.cjs`。真实格式和手机生产页面验收报告保存在发布验收附件中。

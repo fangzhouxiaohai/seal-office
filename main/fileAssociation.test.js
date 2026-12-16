@@ -2,7 +2,7 @@ describe('Windows 文件关联入口', () => {
   it('安装版包含系统菜单注册脚本和真实空白模板', () => {
     const 配置 = require('../package.json').build
     expect(配置.nsis.include).toBe('build/installer.nsh')
-    expect(配置.extraResources.map(项 => 项.to)).toEqual(expect.arrayContaining(['office-runtime', 'shell-integration/shellIntegration.ps1', 'file-icons', 'shell-new']))
+    expect(配置.extraResources.map(项 => 项.to)).toEqual(expect.arrayContaining(['fonts/NotoSansSC.ttf', 'shell-integration/shellIntegration.ps1', 'file-icons', 'shell-new']))
   })
   it('所有登记格式都能经冷启动入口传递，排除可执行文件', () => {
     const { 提取关联路径 } = require('./fileAssociation')

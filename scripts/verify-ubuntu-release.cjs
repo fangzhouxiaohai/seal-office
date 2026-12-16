@@ -63,7 +63,7 @@ async function verify() {
   check(report.package === version + ' amd64', 'Deb package version and architecture')
   const desktop = fs.readFileSync('/usr/share/applications/sealoffice.desktop', 'utf8')
   check(desktop.includes('MimeType=') && desktop.includes('text/csv') && /Exec=.* %U/.test(desktop), 'Desktop launcher and CSV MIME registration')
-  check(!fs.existsSync('/opt/海豹办公/resources/office-runtime/program/soffice.com'), 'Linux package excludes Windows compatibility binaries')
+  check(fs.existsSync('/opt/海豹办公/resources/fonts/NotoSansSC.ttf'), 'Linux package includes bundled Chinese font')
   const installedMime = fs.readFileSync('/usr/share/mime/packages/sealoffice.xml', 'utf8')
   for (const item of require('../main/linux/mimeTypes').文件关联.filter(item=>['sldoc','slxls','slppt','spdf'].includes(item.ext))) {
     check(installedMime.includes('type="'+item.mimeType+'"') && installedMime.includes('pattern="*.'+item.ext+'"') && desktop.includes(item.mimeType), item.ext + ' installed MIME XML glob and desktop association declared')

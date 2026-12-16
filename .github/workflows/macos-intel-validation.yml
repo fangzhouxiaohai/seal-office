@@ -48,9 +48,6 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: 校验验收脚本
         run: node --test scripts/verify-macos-candidate.test.cjs
-      - name: 确认运行环境未安装 LibreOffice
-        run: |
-          test ! -x /Applications/LibreOffice.app/Contents/MacOS/soffice
       - uses: actions/download-artifact@v4
         with:
           name: macos-intel-validation-input

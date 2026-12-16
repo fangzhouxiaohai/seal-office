@@ -32,6 +32,7 @@ it('设置面板的思考强度用于下一次请求，历史和最终回复按�
   render(<SettingsProvider><ConfigProvider button={{ autoInsertSpace: false }}><AntdApp><AppProvider><AiAssistant /></AppProvider></AntdApp></ConfigProvider></SettingsProvider>)
   await userEvent.click(screen.getByRole('button', { name: '打开智能助手' }))
   expect(screen.getByRole('textbox', { name: '发送给智能助手的消息' })).toHaveAttribute('rows', '1')
+  expect(document.querySelector('.assistant-drawer__layout')).not.toHaveClass('assistant-drawer__layout--empty')
   expect(document.querySelector('.assistant-drawer .ant-drawer-close')).toBeNull()
   expect(screen.getByRole('button', { name: '收起智能助手' })).toBeInTheDocument()
   expect(await screen.findByRole('region', { name: 'Python内容' })).toBeInTheDocument()
@@ -61,4 +62,25 @@ it('设置面板的思考强度用于下一次请求，历史和最终回复按�
   const 抽屉容器 = document.querySelector('.assistant-drawer')?.closest('.ant-drawer-content-wrapper') as HTMLElement
   await userEvent.click(screen.getByRole('button', { name: '收起智能助手' }))
   await waitFor(() => expect(抽屉容器).toHaveClass('ant-drawer-content-wrapper-hidden'))
+})
+
+it('空会话时欢迎区与输入框使用居中布局，产生消息后恢复底部停靠', async () => {
+  let 完成!: (值: unknown) => void
+  const 对话 = vi.fn((_输入: 助手对话输入) => new Promise((resolve) => { 完成 = resolve }))
+  Object.defineProperty(window, 'electronAPI', { configurable: true, value: { cloud: 受信AI测试账号(),
+    backupLoad: async () => ({ 成功: true, 内容: null }), backupSave: async () => ({ 成功: true }), backupClear: async () => ({ 成功: true }), ai: {
+      getConfig: async () => ({ 成功: true, 数据: { 名称: '测试服务', 服务商: 'custom', 地址: 'http://localhost/chat', 模型: '测试模型', 已配置密钥: false } }),
+      getSession: async () => ({ 成功: true, 数据: null }), chat: 对话, onStream: () => () => {}, onToolCall: () => () => {}, clearSession: async () => ({ 成功: true }),
+    },
+  } })
+  render(<SettingsProvider><ConfigProvider button={{ autoInsertSpace: false }}><AntdApp><AppProvider><AiAssistant /></AppProvider></AntdApp></ConfigProvider></SettingsProvider>)
+  await userEvent.click(screen.getByRole('button', { name: '打开智能助手' }))
+  await waitFor(() => expect(document.querySelector('.assistant-empty')).toBeInTheDocument())
+  expect(document.querySelector('.assistant-drawer__layout')).toHaveClass('assistant-drawer__layout--empty')
+  fireEvent.change(screen.getByRole('textbox', { name: '发送给智能助手的消息' }), { target: { value: '你好' } })
+  await userEvent.click(screen.getByRole('button', { name: '发送' }))
+  await waitFor(() => expect(对话).toHaveBeenCalledTimes(1))
+  await waitFor(() => expect(document.querySelector('.assistant-drawer__layout')).not.toHaveClass('assistant-drawer__layout--empty'))
+  await act(async () => 完成({ 成功: true, 数据: { 内容: '你好，有什么可以帮你？' } }))
+  expect(document.querySelector('.assistant-drawer__layout')).not.toHaveClass('assistant-drawer__layout--empty')
 })

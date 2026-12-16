@@ -17,9 +17,6 @@ export async function buildCore(outputFile = path.join(directory, 'web/generated
       os: path.join(directory, 'web/shims/unavailable.js'), http: path.join(directory, 'web/shims/unavailable.js'), https: path.join(directory, 'web/shims/unavailable.js')
     },
     plugins: [{ name: 'seal-browser-platform', setup(context) {
-      context.onResolve({ filter: /\.\/nativeConversion$/ }, args => {
-        if (args.importer.replaceAll('\\', '/').includes('/main/office/')) return { path: path.join(directory, 'web/nativeConversion.cjs') }
-      })
       context.onResolve({ filter: /(?:\.\.\/ppt\/export|\.\/export)$/ }, (args) => {
         if (args.importer.replaceAll('\\', '/').includes('/main/')) return { path: path.join(directory, 'web/presentationExport.cjs') }
       })

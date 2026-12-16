@@ -1,9 +1,13 @@
 FROM node:22-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress fonts-noto-cjk fonts-liberation && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY main/documentFormats.json /app/main/documentFormats.json
+COPY converter/package.json converter/package-lock.json /app/
+RUN npm ci --omit=dev --no-audit --no-fund
+COPY main/documentFormats.json main/textCodec.js /app/main/
+COPY main/office /app/main/office
+COPY mobile/web/public/fonts/NotoSansSC.ttf /app/mobile/web/public/fonts/
+COPY mobile/web/public/fonts/OFL.txt /app/mobile/web/public/fonts/
 COPY converter /app/converter
-ENV HOST=0.0.0.0 PORT=8298 SEAL_OFFICE_EXECUTABLE=soffice
+ENV HOST=0.0.0.0 PORT=8298
 USER node
 EXPOSE 8298
 CMD ["node", "converter/index.cjs"]

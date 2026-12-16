@@ -3,25 +3,24 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
 const require = createRequire(import.meta.url)
-const { 转换文档, configureConversion, validateWorkbook } = require('../web/nativeConversion.cjs')
+const { 转换文档, configureConversion, validateWorkbook } = require('../web/conversionBridge.cjs')
 const { 写入xlsx, 读取xlsx } = require('../../main/office/xlsxCodec.js')
 const JSZip = require('../../node_modules/jszip')
 configureConversion({ confirmLocal: async () => true })
-test('configured full XLS conversion is explicit, per-result, and never falls back after cancellation', async () => {
-  const { 兼容读取警告 } = require('../web/nativeConversion.cjs')
+test('legacy spreadsheet saves stay local and honor explicit confirmation', async () => {
+  const { 兼容读取警告 } = require('../web/conversionBridge.cjs')
   const XLSX = require('../node_modules/xlsx')
   const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['完整格式𠮷']]),'表')
   const xls=Buffer.from(XLSX.write(book,{type:'buffer',bookType:'biff8'})),xlsx=await 写入xlsx({工作表:[{名称:'表',数据:[['完整格式𠮷']]}]})
-  let cancelled=false,remoteCalls=0,localCalls=0
-  configureConversion({canUseRemote:()=>true,confirmLocal:async()=>{localCalls++;return true},remote:async(bytes,input,output)=>{remoteCalls++;assert(['xls','xlsx'].includes(input));if(cancelled)throw Error('已取消文档转换');return output==='xlsx'?xlsx:xls}})
+  let confirmations = 0
+  configureConversion({ confirmLocal: async () => { confirmations++; return true } })
   const converted=await 转换文档(xls,'xls','xlsx','table')
-  assert.deepEqual(兼容读取警告('xls','table',converted),[])
-  assert.equal(兼容读取警告('xls','table',Buffer.from(converted)).length,1)
-  await 转换文档(xlsx,'xlsx','xls','table');assert.equal(localCalls,0)
-  cancelled=true;await assert.rejects(转换文档(xls,'xls','xlsx','table'),/取消/)
-  await assert.rejects(转换文档(xlsx,'xlsx','xls','table'),/取消/);assert.equal(localCalls,0);assert.equal(remoteCalls,4)
-  configureConversion({confirmLocal:async()=>true})
-  assert.equal(兼容读取警告('xls','table',await 转换文档(xls,'xls','xlsx','table')).length,1)
+  assert.ok(converted.length > 0)
+  await 转换文档(xlsx,'xlsx','xls','table'); assert.equal(confirmations, 1)
+  assert.equal(兼容读取警告('xls','table',converted).length, 0)
+  configureConversion({ confirmLocal: async () => false })
+  await assert.rejects(转换文档(xlsx,'xlsx','xls','table'), /取消/)
+  configureConversion({ confirmLocal: async () => true })
 })
 const model = { 工作表: [{ 名称: '中文预算', 数据: [['编号', '金额'], [{ 类型: '文本', 文字: [{ 文本: '0012' }] }, 123], ['中文项目', 456]] }] }
 test('mobile reads independent real Excel XLSB and XLA fixtures without executing macros', async () => {
@@ -53,9 +52,8 @@ test('range, multi-sheet and cancel protections prevent truncated legacy output'
   assert.throws(() => validateWorkbook({ SheetNames: ['x','y'], Sheets: { x: {}, y: {} } }, 'dbf'), /一张/)
   configureConversion({ confirmLocal: async () => false })
   await assert.rejects(转换文档(await 写入xlsx(model), 'xlsx', 'xls', 'table'), /取消/)
-  let calls = 0
-  configureConversion({ remote: async () => { calls++; return Buffer.from('synthetic') }, confirmLocal: async () => true })
-  await assert.rejects(转换文档(Buffer.from('x'), 'docx', 'wps', 'word'), /无效/)
+  configureConversion({ confirmLocal: async () => true })
+  await assert.rejects(转换文档(Buffer.from('x'), 'docx', 'wps', 'word'), /不能直接回写/)
   await assert.rejects(转换文档(Buffer.from('not an Excel workbook'), 'xls', 'xlsx', 'table'), /有效的 Excel/)
-  await 转换文档(Buffer.from('synthetic'), 'doc', 'docx', 'word'); assert.equal(calls, 1)
+  await assert.rejects(转换文档(Buffer.from('synthetic'), 'doc', 'docx', 'word'), /Word 97-2003/)
 })

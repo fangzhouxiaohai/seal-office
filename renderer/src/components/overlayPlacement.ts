@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 export interface 边界矩形 { left: number; top: number; right: number; bottom: number; width: number; height: number }
 export type 浮层边缘 = 'top' | 'bottom' | 'right' | 'left'
-export interface 边缘位置 { x: number; y: number; maxWidth: number; maxHeight: number; 边缘: 浮层边缘 }
+export interface 边缘位置 { x: number; y: number; maxWidth: number; maxHeight: number; 边缘: 浮层边缘; 自然宽?: number; 自然高?: number }
 const 限制 = (值: number, 小: number, 大: number) => Math.max(小, Math.min(大, 值))
 export function 合并矩形(矩形: 边界矩形[]): 边界矩形 | null {
   const 有效 = 矩形.filter(r => r.width > 0 && r.height > 0)
@@ -83,7 +83,7 @@ export function use边缘浮层(打开: boolean, 面板: RefObject<HTMLElement |
       y: 限制(c.光标.y + 高 + 2 > 视口.高 - 12 ? c.光标.y - 高 - 2 : c.光标.y + 2, 12, 视口.高 - 高 - 12),
       maxWidth: 视口.宽 - 24, maxHeight: 视口.高 - 24, 边缘: 'right' as const,
     } : null
-    const 约束 = 新 ? { ...新, maxWidth: Math.min(宽, 新.maxWidth), maxHeight: Math.min(高, 新.maxHeight) } : null
+    const 约束 = 新 ? { ...新, maxWidth: Math.min(宽, 新.maxWidth), maxHeight: Math.min(高, 新.maxHeight), 自然宽: 宽, 自然高: 高 } : null
     set位置(旧 => JSON.stringify(旧) === JSON.stringify(约束) ? 旧 : 约束)
   }
   // 之前这里没有依赖数组，任何 re-render 都会在 layout 阶段重新测量并 setState。

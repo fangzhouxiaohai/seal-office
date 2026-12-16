@@ -155,7 +155,7 @@ jobs:
           app="$PWD/copy/海豹办公.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           lipo "$app/Contents/MacOS/海豹办公" -verify_arch x86_64 arm64
-          test ! -x /Applications/LibreOffice.app/Contents/MacOS/soffice
+          test -f "$app/Contents/Resources/fonts/NotoSansSC.ttf"
           cd "$GITHUB_WORKSPACE"
           node -e "require('./scripts/verify-macos-universal.cjs').校验完整性(process.argv[1])" "$app"
           node scripts/verify-macos-candidate.cjs "$app" --skip-external-conversion

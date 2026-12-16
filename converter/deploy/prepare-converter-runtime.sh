@@ -35,9 +35,8 @@ chmod 755 "$runtime/usr/sbin/policy-rc.d"
 mount -t proc proc "$runtime/proc"
 trap 'umount /opt/seal-office-converter/runtime/proc' EXIT
 chroot "$runtime" /usr/bin/env DEBIAN_FRONTEND=noninteractive /usr/bin/apt-get -o Acquire::Retries=3 update
-chroot "$runtime" /usr/bin/env DEBIAN_FRONTEND=noninteractive /usr/bin/apt-get -o Acquire::Retries=3 install -y --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress fonts-noto-cjk fonts-liberation ca-certificates
+chroot "$runtime" /usr/bin/env DEBIAN_FRONTEND=noninteractive /usr/bin/apt-get -o Acquire::Retries=3 install -y --no-install-recommends ca-certificates
 chroot "$runtime" /usr/local/node/bin/node --version
-chroot "$runtime" /usr/bin/soffice --version
 chroot "$runtime" /usr/bin/apt-get clean
 umount "$runtime/proc"
 trap - EXIT
