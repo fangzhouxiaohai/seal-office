@@ -1,0 +1,53 @@
+{
+  "version": "2.8.4",
+  "passed": true,
+  "files": 352,
+  "tests": 3248,
+  "passedTests": 3246,
+  "failedTests": 0,
+  "skippedTests": 2,
+  "shards": [
+    {
+      "shard": 1,
+      "files": 59,
+      "passed": 768,
+      "failed": 0,
+      "skipped": 2
+    },
+    {
+      "shard": 2,
+      "files": 59,
+      "passed": 551,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "shard": 3,
+      "files": 59,
+      "passed": 537,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "shard": 4,
+      "files": 59,
+      "passed": 395,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "shard": 5,
+      "files": 59,
+      "passed": 481,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "shard": 6,
+      "files": 57,
+      "passed": 514,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

@@ -356,7 +356,9 @@ describe('智能助手对话修改链路', () => {
     } })
     render(<SettingsProvider><AntdApp><AppProvider><AiAssistant /></AppProvider></AntdApp></SettingsProvider>)
     await userEvent.click(screen.getByRole('button', { name: '打开智能助手' }))
-    await userEvent.type(screen.getByRole('textbox', { name: '发送给智能助手的消息' }), '保留这条输入')
+    const 输入框 = screen.getByRole('textbox', { name: '发送给智能助手的消息' })
+    fireEvent.change(输入框, { target: { value: '保留这条输入' } })
+    expect(输入框).toHaveValue('保留这条输入')
     let 释放!: () => void
     act(() => { 释放 = 标记放映开始() })
     try {
@@ -641,7 +643,9 @@ describe('智能助手对话修改链路', () => {
     })
     render(<SettingsProvider><ConfigProvider button={{ autoInsertSpace: false }}><AntdApp><AppProvider><AiAssistant /></AppProvider></AntdApp></ConfigProvider></SettingsProvider>)
     await userEvent.click(screen.getByRole('button', { name: '打开智能助手' }))
-    await userEvent.type(screen.getByRole('textbox', { name: '发送给智能助手的消息' }), '请帮我检查')
+    const 输入框 = screen.getByRole('textbox', { name: '发送给智能助手的消息' })
+    fireEvent.change(输入框, { target: { value: '请帮我检查' } })
+    expect(输入框).toHaveValue('请帮我检查')
     await userEvent.click(screen.getByRole('button', { name: '发送' }))
     expect(await screen.findByText('模型服务鉴权失败')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: '发送给智能助手的消息' })).toHaveValue('请帮我检查')

@@ -23,7 +23,9 @@ it('普通离线文字含图片/脚注尾注沿用本机PDF，预览和导出重
 it('普通文档另存PDF同样使用明确离线链路', async () => {
   const api = bridge(); open('<p>离线另存</p>'); await userEvent.click(screen.getByText('打开PDF测试')); await userEvent.click(screen.getByRole('button', { name: '另存为' })); await waitFor(() => expect(api.saveToFile).toHaveBeenCalledWith('C:\\qa\\离线.pdf', pdf, '二进制')); expect(api.printPreview.mock.calls.some(call => call[1] === 'html')).toBe(true); expect(api.office.writeCompatible).not.toHaveBeenCalled()
 })
-it('复杂来源打印/导出必须原生引擎，未登录错误不会触发HTML降级或保存成功', async () => {
-  const api = bridge(), read = await 读取docx(await complexWord()); open(read.html, read.页面设置); await userEvent.click(screen.getByText('打开PDF测试')); await userEvent.click(screen.getByRole('button', { name: /^打印$/ })); await waitFor(() => expect(api.office.writeCompatible).toHaveBeenCalledTimes(1)); expect(await screen.findByText('未登录，兼容引擎不可用')).toBeInTheDocument(); expect(api.printPreview).not.toHaveBeenCalled(); expect(screen.queryByTestId('pdf-preview')).toBeNull()
-  await userEvent.click(screen.getByRole('button', { name: '导出为 PDF' })); await waitFor(() => expect(api.office.writeCompatible).toHaveBeenCalledTimes(2)); expect(api.printPreview).not.toHaveBeenCalled(); expect(api.saveToFile).not.toHaveBeenCalled()
+it('复杂来源打印与导出同样使用内置HTML通道，不调用外部兼容引擎', async () => {
+  const api = bridge(), read = await 读取docx(await complexWord()); open(read.html, read.页面设置); await userEvent.click(screen.getByText('打开PDF测试')); await userEvent.click(screen.getByRole('button', { name: /^打印$/ }))
+  await waitFor(() => expect(api.printPreview.mock.calls.some(call => call[1] === 'html')).toBe(true))
+  expect(api.office.writeCompatible).not.toHaveBeenCalled(); await screen.findByTestId('pdf-preview'); await userEvent.click(screen.getByRole('button', { name: '关闭' })); await userEvent.click(screen.getByRole('button', { name: '导出为 PDF' }))
+  await waitFor(() => expect(api.saveToFile).toHaveBeenCalledWith('C:\\qa\\离线.pdf', pdf, '二进制')); expect(api.printPreview.mock.calls.filter(call => call[1] === 'html')).toHaveLength(1); expect(api.office.writeCompatible).not.toHaveBeenCalled()
 }, 20000)

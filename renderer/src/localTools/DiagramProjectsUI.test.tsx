@@ -41,6 +41,7 @@ it('失效名称不创建假项目，永久删除必须在回收站确认且不�
 
 it.each(['脑图', '流程图'] as const)('%s项目卡四个图标按钮同一行，命中预期图形，提示与读屏名称写明对象', async type => {
   const view = show(type); await create('导出', type); await back()
+  await waitFor(() => expect(document.activeElement).toBe(view.container.querySelector('.local-page__header h1')))
   const card = view.container.querySelector<HTMLElement>('[data-project-title="导出"]')!
   const actions = card.querySelector('.diagram-project-card__actions')!
   const buttons = [...actions.querySelectorAll('button')]

@@ -21,7 +21,10 @@ module.exports = async function readingActions({ win, evaluate, output, checks }
     const layout = await evaluate(`(()=>{const paper=document.querySelector('.wps-editor-canvas__paper').getBoundingClientRect();return {left:paper.left,right:paper.right,viewport:innerWidth,scroll:document.documentElement.scrollWidth}})()`)
     assert.ok(layout.left >= 0 && layout.right <= layout.viewport + 1 && layout.scroll <= layout.viewport + 1, '阅读正文必须在窄屏内重排：' + JSON.stringify(layout))
   }
-  win.setContentSize(390, 844); await wait()
+  win.setContentSize(390, 844)
+  for (let i = 0; i < 60; i++) { if (await evaluate(`innerWidth <= 410`)) break; await wait() }
+  assert.ok(await evaluate(`innerWidth <= 410`), '阅读验收需恢复窄屏视口：' + await evaluate(`innerWidth`))
+  for (let i = 0; i < 60; i++) { if (await evaluate(`Array.from(document.querySelectorAll('.seal-reading-toolbar button')).some(button=>button.textContent==='查找')`)) break; await wait() }
   await evaluate(`Array.from(document.querySelectorAll('.seal-reading-toolbar button')).find(button=>button.textContent==='查找').click()`); await wait()
   assert.equal(await evaluate(`!!document.querySelector('[placeholder="替换为"]')`), false, '阅读查找不显示替换入口')
   await evaluate(`(()=>{const input=document.querySelector('[placeholder="查找内容"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'只读模式');input.dispatchEvent(new Event('input',{bubbles:true}))})()`); await wait()
