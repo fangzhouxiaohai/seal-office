@@ -452,7 +452,7 @@ body { background: var(--bg-app); letter-spacing: .01em; }
 :root:not([data-theme="dark"]) .wps-ppt-stage { background: #eceef6; }
 
 /* ---------- 浮层菜单与面板 ---------- */
-.wps-context-menu, .wps-float-panel, .seal-image-toolbar, .assistant-drawer__composer {
+.wps-context-menu, .wps-float-panel, .seal-image-toolbar {
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
   box-shadow: var(--shadow-pop);

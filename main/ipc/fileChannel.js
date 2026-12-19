@@ -13,6 +13,27 @@ const 可浏览扩展名 = new Set(文档格式.map(项 => `.${项.extension}`))
 const 已知文件夹 = { desktop: 'desktop', document: 'documents', download: 'downloads' }
 const 保存对话框授权 = new WeakMap()
 
+// 资源管理器刚创建的文件可能仍被占用。只重试打开阶段，解析错误不重读。
+async function 读取本地字节(文件) {
+  const 间隔 = [0, 80, 240]
+  for (const [次数, 等待] of 间隔.entries()) {
+    if (等待) await new Promise(resolve => setTimeout(resolve, 等待))
+    try {
+      return await fs.promises.readFile(文件)
+    } catch (错误) {
+      const 可重试 = 错误.syscall === 'open' && ['UNKNOWN', 'EBUSY', 'EAGAIN'].includes(错误.code)
+      if (可重试 && 次数 < 间隔.length - 1) continue
+      if (可重试 || ['EPERM', 'EACCES'].includes(错误.code)) {
+        const 受保护 = /(?:^|[\\/])WindowsApps(?:[\\/]|$)/i.test(文件)
+        throw new Error(受保护
+          ? 'Windows 无法读取应用目录中的文件。请将文件复制到桌面或文档目录后打开，或在这些目录重新新建。'
+          : '文件正被占用或没有读取权限，请关闭占用程序并检查权限后重试。', { cause: 错误 })
+      }
+      throw 错误
+    }
+  }
+}
+
 function 规范路径(目标) {
   const 绝对路径 = path.resolve(目标)
   return process.platform === 'win32' ? 绝对路径.toLowerCase() : 绝对路径
@@ -427,7 +448,7 @@ function 注册文件通道(ipcMain) {
   ipcMain.handle('file.readFile', async (_event, filePath) => {
     try {
       if (!filePath) return { 成功: false, 错误: '未指定文件路径' }
-      const 缓冲 = await fs.promises.readFile(filePath)
+      const 缓冲 = await 读取本地字节(filePath)
       const 扩展名 = path.extname(filePath).toLowerCase()
       const 文件指纹 = 计算文件指纹(filePath, 缓冲)
       return { 成功: true, ...await require('./documentBytes').decodeDocument(缓冲, 扩展名), 扩展名, 文件指纹 }

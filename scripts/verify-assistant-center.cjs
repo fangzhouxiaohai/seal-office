@@ -41,7 +41,7 @@ app.whenReady().then(async () => {
         const composerBox = document.querySelector('.assistant-composer');
         const controls = document.querySelector('.assistant-mobile-controls');
         const area = rect(layout), c = rect(composerBox), w = rect(work);
-        return { empty: layout.classList.contains('assistant-drawer__layout--empty'), layout: area, composer: c,
+        return { outerBorder: getComputedStyle(composer).borderTopWidth, empty: layout.classList.contains('assistant-drawer__layout--empty'), layout: area, composer: c,
           group: { top: w.top, bottom: rect(composer).bottom }, controls: controls ? rect(controls) : null,
           rows: document.querySelector('.assistant-composer__input')?.getAttribute('rows'),
           placeholder: document.querySelector('.assistant-composer__input')?.placeholder,
@@ -77,12 +77,14 @@ app.whenReady().then(async () => {
       await js('new Promise(r=>setTimeout(r,450))')
       await frame()
       const before = await js('measure()')
+      assert.equal(before.outerBorder, '0px', '输入区只能有一层边框')
+      assert.ok(before.composer.width >= before.layout.width - 12 && before.composer.height >= 100, '输入区应接近面板全宽并保留足够输入高度')
       assert.equal(before.empty, false, 'Empty layout no longer lifts composer with a special marker')
       assert.equal(before.overflow, false, 'No horizontal overflow')
       const emptyGap = before.layout.bottom - before.composer.bottom
       assert.ok(emptyGap >= 8 && emptyGap <= 24, 'Empty composer stays bottom-aligned with a small bottom gap: ' + JSON.stringify({ emptyGap, before }))
       const leftGap = before.composer.left - before.layout.left, rightGap = before.layout.right - before.composer.right
-      assert.ok(Math.abs(leftGap - rightGap) <= 2 && leftGap > 8, 'Composer stays horizontally centered: ' + JSON.stringify({ leftGap, rightGap }))
+      assert.ok(Math.abs(leftGap - rightGap) <= 2 && leftGap >= 0 && leftGap <= 6, 'Composer stays horizontally centered: ' + JSON.stringify({ leftGap, rightGap }))
       if (theme === '浅色' && !mobile) fs.writeFileSync(path.join(output, `empty-${width}x${height}.png`), (await win.webContents.capturePage()).toPNG())
       await js(`(()=>{const e=document.querySelector('.assistant-composer__input');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,'第一行\\n第二行\\n第三行');e.dispatchEvent(new Event('input',{bubbles:true}))})()`)
       await js('new Promise(r=>setTimeout(r,200))')

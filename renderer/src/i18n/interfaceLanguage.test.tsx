@@ -32,6 +32,21 @@ describe('界面中英文适配', () => {
     document.body.innerHTML = ''
   })
 
+  it('覆盖云状态、团队角色、弹窗标题、重试提示及动态属性', () => {
+    for (const 文案 of ['云端已开启','云端已保存','同步失败','待同步','正在同步','云端状态：同步失败，点击重试同步',
+      '所有者','管理员','编辑者','查看者','创建团队空间','加入团队空间','生成团队邀请','重命名团队文件','重命名团队空间',
+      '成员 Alex 的角色','移除成员 Alex','有效至 2026-12-19','专业应用开发服务','上下文菜单','快捷操作']) {
+      expect(翻译界面文本(文案, 'en-US'), 文案).not.toMatch(/[㐀-鿿]/)
+      expect(翻译界面文本(文案, 'zh-CN')).toBe(文案)
+    }
+  })
+
+  it('界面状态与同名用户数据分别处理', () => {
+    render(<SettingsProvider><InterfaceLanguageAdapter /><span>所有者</span><span translate="no">保存</span></SettingsProvider>)
+    expect(screen.getByText('Owner')).toBeTruthy()
+    expect(screen.getByText('保存')).toBeTruthy()
+  })
+
   it('翻译常用文案和动态数量文案', () => {
     expect(翻译界面文本('首页', 'en-US')).toBe('Home')
     expect(翻译界面文本('找到 2 个匹配文件', 'en-US')).toBe('Found 2 matching files')
@@ -237,7 +252,7 @@ describe('界面中英文适配', () => {
     }
     收集(existsSync('renderer/src') ? 'renderer/src' : 'src')
     // 移动端入口 mobile/web 复用同一套翻译，漏扫这里正是此前移动端漏译的根因。
-    const 移动端 = join(process.cwd(), '..', 'mobile', 'web')
+    const 移动端 = join(process.cwd(), existsSync('renderer/src') ? '.' : '..', 'mobile', 'web')
     if (existsSync(移动端)) 收集(移动端, '', 'mobile/web/')
     expect(文件.length).toBeGreaterThan(0)
     const 未覆盖: string[] = []
@@ -250,7 +265,18 @@ describe('界面中英文适配', () => {
       }
       const 遍历 = (节点: any): void => {
         if (!节点 || typeof 节点 !== 'object') return
+        if (相对路径.startsWith('mobile/web/') && 节点.type === 'JSXOpeningElement' && 节点.name.name === 'option') {
+          if (!节点.attributes.some((项: any) => 项.name?.name === 'value')) 未覆盖.push(相对路径 + ': 下拉选项缺少固定值')
+        }
         if (节点.type === 'JSXText') 检查(节点.value)
+        else if (节点.type === 'JSXExpressionContainer') {
+          const 检查分支 = (表达式: any): void => {
+            if (表达式?.type === 'StringLiteral') 检查(表达式.value)
+            else if (表达式?.type === 'ConditionalExpression') { 检查分支(表达式.consequent); 检查分支(表达式.alternate) }
+            else if (表达式?.type === 'LogicalExpression') 检查分支(表达式.right)
+          }
+          检查分支(节点.expression)
+        }
         else if (节点.type === 'JSXAttribute' && 节点.value?.type === 'StringLiteral') 检查(节点.value.value)
         // 下拉选项、弹窗按钮与错误标题多以对象字面量给出，此前未被审计覆盖。
         else if (节点.type === 'ObjectProperty' && 节点.value?.type === 'StringLiteral' && 界面属性键.has(节点.key?.name ?? 节点.key?.value)) 检查(节点.value.value)

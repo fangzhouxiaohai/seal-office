@@ -5,6 +5,7 @@ import { 补充英文界面二 } from './surfaceEnglishExtra'
 import { 英文界面271Compat } from './surfaceEnglish271Compat'
 import { 英文界面271Database, 动态翻译271Database } from './surfaceEnglish271Database'
 import { 英文界面271Update } from './surfaceEnglish271Update'
+import { 补充界面285, 动态界面285 } from './surfaceEnglish285'
 import { 英文界面271Scan } from './surfaceEnglish271Scan'
 
 /**
@@ -986,9 +987,11 @@ const 英文界面: Record<string, string> = {
   ...英文界面271Database,
   ...英文界面271Update,
   ...英文界面271Scan,
+  ...补充界面285,
 }
 
 const 动态翻译: Array<[RegExp, (...匹配: string[]) => string]> = [
+  ...动态界面285(原文 => 翻译界面文本(原文, 'en-US')),
   [/^(.+)；无法保存下载失败记录$/, (_全部, 错误) => `${翻译界面文本(错误, 'en-US')} Could not save the failed download record.`],
   [/^向(上|下|左|右)(移动|扩展选区|跳到数据边界|扩展到数据边界|微移对象|移动对象)$/, (_全部, 方向, 动作) => `${({移动:'Move',扩展选区:'Extend selection',跳到数据边界:'Go to data edge',扩展到数据边界:'Extend selection to data edge',微移对象:'Nudge object',移动对象:'Move object'} as Record<string,string>)[动作]} ${({上:'up',下:'down',左:'left',右:'right'} as Record<string,string>)[方向]}`],
   [/^(.+)快捷键列表$/, (_全部, 分类) => `${翻译界面文本(分类, 'en-US')} shortcuts`],
@@ -1083,6 +1086,7 @@ export function 翻译界面文本(原文: string, 语言: 界面语言): string
 }
 
 const 不翻译属性选择器 = [
+  '[translate="no"]',
   '[data-ui-language-ignore="true"]',
   '[contenteditable="true"]',
   'pre',

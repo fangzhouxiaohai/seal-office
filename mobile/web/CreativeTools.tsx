@@ -71,7 +71,7 @@ function ChartTool() {
   },[input,kind,title])
   return <div className="seal-creative-tool">
     <label>图表标题<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100} placeholder="输入标题（可选）"/></label>
-    <label>图表类型<select value={kind} onChange={e=>setKind(e.target.value as 图表种类)}>{(['柱状图','折线图','饼图'] as const).map(k=><option key={k}>{k}</option>)}</select></label>
+    <label>图表类型<select value={kind} onChange={e=>setKind(e.target.value as 图表种类)}>{(['柱状图','折线图','饼图'] as const).map(k=><option key={k} value={k}>{k}</option>)}</select></label>
     <label>图表数据<textarea rows={5} value={input} onChange={e=>setInput(e.target.value)} maxLength={24000} placeholder={'每行输入“分类,数值”，也可从表格粘贴两列数据。'}/></label>
     {input.trim() && chart.error && <p role="alert">{chart.error}</p>}
     <div ref={ref} className="seal-chart-preview">{chart.data&&<ChartRenderer 对象={chart.data}/>}</div>
@@ -111,7 +111,7 @@ function HandwritingTool() {
   return <div className="seal-creative-tool">
     <div className="seal-pen-settings">
       <label>笔迹颜色<select value={color} onChange={e=>setColor(e.target.value)}><option value="#223147">墨黑</option><option value="#235bc4">深蓝</option><option value="#b53b3c">朱红</option></select></label>
-      <label>笔画粗细<select value={width} onChange={e=>setWidth(Number(e.target.value))}><option value={2}>细</option><option value={5}>中</option><option value={9}>粗</option></select></label>
+      <label>笔画粗细<select value={width} onChange={e=>setWidth(Number(e.target.value))}><option value={2}>细</option><option value={5}>中等</option><option value={9}>粗</option></select></label>
     </div>
     <svg ref={svg} aria-label="手写画布" role="img" className="seal-handwriting-canvas" viewBox="0 0 800 360" preserveAspectRatio="none" onPointerDown={down} onPointerMove={move} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)}>
       {(draft?[...strokes,draft]:strokes).map((stroke,i)=>stroke.points.length===1

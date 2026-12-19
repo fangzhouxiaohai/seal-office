@@ -78,7 +78,7 @@ export default function ImageUtility({tool}:{tool:Tool}) {
     <UtilityFileButton label={tool==='generate-image'?'选择背景图':'选择图片'} accept="image/*" onFile={async file=>{const img=await 解码图片(file);setSource({img,file});setStrokes([])}}/>
     {source&&<p>{source.file.name} · {格式化大小(source.file.size)}</p>}
     {tool==='generate-image'&&<label className="seal-util-label">标题<textarea value={title} maxLength={240} onChange={e=>setTitle(e.target.value)}/></label>}
-    {tool==='id-photo'&&<label className="seal-util-label">照片尺寸<select value={spec} onChange={e=>setSpec(e.target.value as typeof spec)}><option>一寸</option><option>二寸</option></select></label>}
+    {tool==='id-photo'&&<label className="seal-util-label">照片尺寸<select value={spec} onChange={e=>setSpec(e.target.value as typeof spec)}><option value="一寸">一寸</option><option value="二寸">二寸</option></select></label>}
     {(tool==='id-photo'||tool==='generate-image')&&<label className="seal-util-label">底色<input type="color" value={color} onChange={e=>setColor(e.target.value)}/></label>}
     {(tool==='id-photo'||tool==='cutout')&&<label className="seal-util-label">背景色容差 {tolerance}<input type="range" min={1} max={160} value={tolerance} onChange={e=>setTolerance(Number(e.target.value))}/></label>}
     {tool==='image-compress'&&<label className="seal-util-label">JPEG 质量 {quality}%<input type="range" min={10} max={95} value={quality} onChange={e=>setQuality(Number(e.target.value))}/></label>}

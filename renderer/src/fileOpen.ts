@@ -361,7 +361,7 @@ interface 消息接口 {
 }
 
 interface 弹窗接口 {
-  error: (选项: { title: string; content: string; footer?: Parameters<typeof Modal.error>[0]['footer'] }) => void
+  error: (选项: { title: string; content: string; okCancel?: boolean; okText?: string; cancelText?: string; onOk?: () => Promise<void>; footer?: Parameters<typeof Modal.error>[0]['footer'] }) => void
 }
 
 /**
@@ -430,7 +430,9 @@ export async function 通过路径打开文件(
     const 摘要 = [`文件：${名称}`, `格式：${扩展 || '未知'}`, `阶段：${阶段}`].join('\n')
     modal.error({
       title: '打开文件失败', content: `${名称}（${阶段}）：${原因}`,
-      footer: (_原有, { OkBtn }) => createElement('div', null,
+      okCancel: true, okText: '重试', cancelText: '关闭',
+      onOk: async () => { await 通过路径打开文件(文件路径, 消息, modal, 打开) },
+      footer: (_原有, { OkBtn, CancelBtn }) => createElement('div', null,
         createElement('details', null, createElement('summary', null, '技术详情'),
           createElement('pre', null, 摘要), createElement('p', null, 文件路径)),
         createElement('button', { onClick: async () => {
@@ -440,7 +442,7 @@ export async function 通过路径打开文件(
         文件路径 && createElement('button', { onClick: async () => {
           const 结果 = await 桥接.revealInFolder(文件路径)
           if (!结果.成功) 消息.info(结果.错误 || '文件已移动或所在目录无法打开')
-        } }, '打开所在文件夹'), createElement(OkBtn)),
+        } }, '打开所在文件夹'), createElement(CancelBtn), createElement(OkBtn)),
     })
     return false
   } finally {

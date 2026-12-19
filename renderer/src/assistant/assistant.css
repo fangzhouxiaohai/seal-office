@@ -77,7 +77,7 @@
 .assistant-mobile-modes button:focus-visible, .assistant-mobile-target select:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 .assistant-mobile-mode-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-2); }
 .assistant-mobile-modal .assistant-drawer__messages { min-height: 60px; padding: 12px; }
-.assistant-mobile-modal .assistant-drawer__composer { flex: 0 0 auto; padding: 12px; }
+.assistant-mobile-modal .assistant-drawer__composer { flex: 0 0 auto; }
 .assistant-mobile-modal .assistant-drawer__composer textarea.ant-input { font-size: 16px; padding: 13px 12px; }
 .assistant-mobile-modal .assistant-settings { min-height: 0; flex: 1; overflow-y: auto; }
 .assistant-mobile-modal .assistant-drawer__layout--settings .assistant-drawer__work,
@@ -303,12 +303,12 @@ html:lang(en) .assistant-output--streaming > .assistant-result > .assistant-resu
 }
 .assistant-empty strong { color: var(--text-1); font-size: 16px; font-weight: 600; line-height: 1.45; }
 .assistant-empty p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.7; }
-.assistant-drawer__composer { display: block; padding: 0 16px 16px; border-top: 0; background: var(--bg-card); box-shadow: none; }
-.assistant-composer { display: flex; flex-direction: column; border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border)); border-radius: 14px; background: var(--bg-card); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.assistant-drawer__composer { display: block; padding: 0 4px 10px; border: 0; background: var(--bg-card); box-shadow: none; }
+.assistant-composer { display: flex; flex-direction: column; justify-content: space-between; min-height: 108px; border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border)); border-radius: 14px; background: var(--bg-card); transition: border-color 150ms ease, box-shadow 150ms ease; }
 .assistant-composer:hover:not(:has(textarea:disabled)) { border-color: color-mix(in srgb, var(--brand) 58%, var(--border)); }
 .assistant-composer:focus-within:not(:has(textarea:disabled)) { border-color: color-mix(in srgb, var(--brand) 58%, var(--border)); box-shadow: none; }
 .assistant-composer:has(textarea:disabled) { border-color: var(--border); box-shadow: none; }
-.assistant-composer__input.ant-input { min-height: 52px; padding: 15px 16px; border: 0; background: transparent; box-shadow: none; color: var(--text-1); font-size: 14px; line-height: 1.6; resize: none; }
+.assistant-composer__input.ant-input { min-height: 62px; padding: 15px 16px; border: 0; background: transparent; box-shadow: none; color: var(--text-1); font-size: 14px; line-height: 1.6; resize: none; }
 .assistant-composer__input.ant-input:focus { border: 0; box-shadow: none; }
 .assistant-drawer__composer .assistant-composer__input.ant-input { padding: 15px 16px; border-radius: 0; }
 .assistant-composer__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 8px 12px; }

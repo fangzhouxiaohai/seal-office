@@ -452,7 +452,7 @@ describe('本地文件打开', () => {
     const 打开 = vi.fn()
     const 已打开 = await 通过对话框打开文件(消息, 弹窗, 打开)
     expect(打开).not.toHaveBeenCalled()
-    expect(弹窗.error).toHaveBeenCalledWith(expect.objectContaining({ title: '打开文件失败', content: expect.stringContaining('没有读取权限') }))
+    expect(弹窗.error).toHaveBeenCalledWith(expect.objectContaining({ title: '打开文件失败', content: expect.stringContaining('没有读取权限'), okCancel: true, okText: '重试', onOk: expect.any(Function) }))
     expect(已打开).toBe(false)
   })
 

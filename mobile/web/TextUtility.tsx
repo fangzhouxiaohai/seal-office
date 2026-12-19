@@ -89,7 +89,7 @@ export default function TextUtility({tool}:{tool:工具}) {
         <div><UtilityFileButton label="导入对照材料" accept=".txt,.md,.docx" onFile={async f=>{设对照(await 读取文稿(f));设结果('')}}/></div>
         <label className="seal-util-label">对照材料<textarea value={对照} onChange={e=>{设对照(e.target.value);设结果('')}}/></label>
       </> : <>
-        {tool==='translate-text' && <label className="seal-util-label">目标语言<select value={语言} disabled={忙} onChange={e=>{设语言(e.target.value);设结果('')}}>{['英语','简体中文','繁体中文','日语','韩语','法语','德语','西班牙语'].map(文=><option key={文}>{文}</option>)}</select></label>}
+        {tool==='translate-text' && <label className="seal-util-label">目标语言<select value={语言} disabled={忙} onChange={e=>{设语言(e.target.value);设结果('')}}>{['英语','简体中文','繁体中文','日语','韩语','法语','德语','西班牙语'].map(文=><option key={文} value={文}>{文}</option>)}</select></label>}
         <label className="seal-util-consent"><input type="checkbox" disabled={忙} checked={同意} onChange={e=>设同意(e.target.checked)}/>同意将上述正文发送到本应用已配置的{tool==='translate-text'?'翻译':'文字模型'}服务。</label>
       </>}
       <div className="seal-util-row"><button className="seal-util-primary" disabled={忙||!正文.trim()||(本地?!对照.trim():!同意)} onClick={()=>void 执行()}>{本地?'开始比对':tool==='translate-text'?'开始翻译':'生成改写稿'}</button>

@@ -36,6 +36,26 @@ describe('文件通道的数据完整性', () => {
     目录 = fs.mkdtempSync(path.join(os.tmpdir(), 'seal-file-channel-'))
   })
 
+  it.each(['sldoc','slxls','slppt','spdf','docx','xlsx','pptx','pdf','doc','xls','ppt'])('右键新建的 %s 首次打开遇到 UNKNOWN 后按原始字节读取', async 扩展 => {
+    const 文件 = path.join(目录, '海豹办公 新建.' + 扩展)
+    fs.copyFileSync(path.resolve(__dirname, '../../build/shell-new/blank.' + 扩展), 文件)
+    const 调用 = 创建通道(目录)
+    const 原始 = await 调用('file.readFile', 文件)
+    expect(原始.成功).toBe(true)
+    const 读取 = vi.spyOn(fs.promises, 'readFile').mockRejectedValueOnce(Object.assign(new Error('UNKNOWN'), { code: 'UNKNOWN', syscall: 'open' }))
+    try {
+      expect(await 调用('file.readFile', 文件)).toEqual(原始)
+    } finally { 读取.mockRestore() }
+  })
+
+  it('WindowsApps 内持续不可读时给出操作建议，不伪造空白文档', async () => {
+    const 调用 = 创建通道(目录)
+    const 读取 = vi.spyOn(fs.promises, 'readFile').mockRejectedValue(Object.assign(new Error('UNKNOWN'), { code: 'UNKNOWN', syscall: 'open' }))
+    try {
+      expect(await 调用('file.readFile', 'E:\\WindowsApps\\新建.sldoc')).toMatchObject({ 成功: false, 错误: expect.stringContaining('桌面') })
+    } finally { 读取.mockRestore() }
+  })
+
   it('按实际内容读取网页型 XLS，传统二进制 XLS 保持原路径且不改写来源', async () => {
     const 网页路径 = path.join(目录, '网页报表.xls')
     const 原文 = '\uFEFF<html><body><table><tr><td>0012</td></tr></table></body></html>'
