@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "version": "2.8.5",
+  "checks": [
+    {
+      "platform": "windows",
+      "filename": "seal-office-setup-2.8.5.exe",
+      "bytes": 190321957,
+      "sha256": "e07b84bc59e26fce3d8073d4ab6c1aac63fcefea3937738ce8ab9ecd87407e2c",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/af60c27f-5989-4201-a398-8a0e3c4701dc/seal-office-setup-2.8.5.exe",
+      "oldVersion": "2.8.4",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.5",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.5 更新说明\n\n- Windows 右键新建的文件若暂时被占用，打开时会自动重试。仍无法读取时，弹窗提供重试、查看位置和操作建议。请在桌面或文档目录新建文件，Windows 应用目录可能限制访问。\n- 智能助手输入区扩展至面板两侧，去除重复边框，多行输入时向上扩展。\n- 修复英文模式下云端同步状态、团队角色和弹窗、扫描、PDF 及移动工具等界面的中文残留。切换语言时保留用户命名和下拉选项的实际值。\n- 关于页使用与程序一致的海豹办公图标。\n\nmacOS 两种架构继续使用临时签名，未做 Apple 开发者公证。鸿蒙正式发布配置需通过 AppGallery 正式或测试渠道安装。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/af60c27f-5989-4201-a398-8a0e3c4701dc/seal-office-setup-2.8.5.exe",
+        "sha256": "e07b84bc59e26fce3d8073d4ab6c1aac63fcefea3937738ce8ab9ecd87407e2c",
+        "bytes": 190321957,
+        "publishedAt": 1797667867612
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "linux",
+      "filename": "seal-office-2.8.5-amd64.deb",
+      "bytes": 172350536,
+      "sha256": "45283f9bd24cf413251a2d2c04d8bc8a2fb5c8f18e86406f900daa25c7b63fc1",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/2ef37ca3-e096-49d1-a724-9975b56db740/seal-office-2.8.5-amd64.deb",
+      "oldVersion": "2.8.4",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.5",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.5 更新说明\n\n- Windows 右键新建的文件若暂时被占用，打开时会自动重试。仍无法读取时，弹窗提供重试、查看位置和操作建议。请在桌面或文档目录新建文件，Windows 应用目录可能限制访问。\n- 智能助手输入区扩展至面板两侧，去除重复边框，多行输入时向上扩展。\n- 修复英文模式下云端同步状态、团队角色和弹窗、扫描、PDF 及移动工具等界面的中文残留。切换语言时保留用户命名和下拉选项的实际值。\n- 关于页使用与程序一致的海豹办公图标。\n\nmacOS 两种架构继续使用临时签名，未做 Apple 开发者公证。鸿蒙正式发布配置需通过 AppGallery 正式或测试渠道安装。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/2ef37ca3-e096-49d1-a724-9975b56db740/seal-office-2.8.5-amd64.deb",
+        "sha256": "45283f9bd24cf413251a2d2c04d8bc8a2fb5c8f18e86406f900daa25c7b63fc1",
+        "bytes": 172350536,
+        "publishedAt": 1797667867617
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-arm64",
+      "filename": "seal-office-2.8.5-macos-arm64.dmg",
+      "bytes": 234156594,
+      "sha256": "d49f78b70c283511228e454c53d731c8a63c0e023706a5475370842ee5ea7ef4",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/7af9008a-d93d-4460-8cfe-82e65272205c/seal-office-2.8.5-macos-arm64.dmg",
+      "oldVersion": "2.8.4",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.5",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.5 更新说明\n\n- Windows 右键新建的文件若暂时被占用，打开时会自动重试。仍无法读取时，弹窗提供重试、查看位置和操作建议。请在桌面或文档目录新建文件，Windows 应用目录可能限制访问。\n- 智能助手输入区扩展至面板两侧，去除重复边框，多行输入时向上扩展。\n- 修复英文模式下云端同步状态、团队角色和弹窗、扫描、PDF 及移动工具等界面的中文残留。切换语言时保留用户命名和下拉选项的实际值。\n- 关于页使用与程序一致的海豹办公图标。\n\nmacOS 两种架构继续使用临时签名，未做 Apple 开发者公证。鸿蒙正式发布配置需通过 AppGallery 正式或测试渠道安装。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/7af9008a-d93d-4460-8cfe-82e65272205c/seal-office-2.8.5-macos-arm64.dmg",
+        "sha256": "d49f78b70c283511228e454c53d731c8a63c0e023706a5475370842ee5ea7ef4",
+        "bytes": 234156594,
+        "publishedAt": 1797667867619
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-intel",
+      "filename": "seal-office-2.8.5-macos-intel.dmg",
+      "bytes": 240754936,
+      "sha256": "6bbd75a3677b3321c8e985e2f286f692f3b7eeaad5905e53f93400cec27ca605",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/d76db8ed-0ba5-4b94-a9fc-accf6eb1e1f4/seal-office-2.8.5-macos-intel.dmg",
+      "oldVersion": "2.8.4",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.5",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.5 更新说明\n\n- Windows 右键新建的文件若暂时被占用，打开时会自动重试。仍无法读取时，弹窗提供重试、查看位置和操作建议。请在桌面或文档目录新建文件，Windows 应用目录可能限制访问。\n- 智能助手输入区扩展至面板两侧，去除重复边框，多行输入时向上扩展。\n- 修复英文模式下云端同步状态、团队角色和弹窗、扫描、PDF 及移动工具等界面的中文残留。切换语言时保留用户命名和下拉选项的实际值。\n- 关于页使用与程序一致的海豹办公图标。\n\nmacOS 两种架构继续使用临时签名，未做 Apple 开发者公证。鸿蒙正式发布配置需通过 AppGallery 正式或测试渠道安装。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/d76db8ed-0ba5-4b94-a9fc-accf6eb1e1f4/seal-office-2.8.5-macos-intel.dmg",
+        "sha256": "6bbd75a3677b3321c8e985e2f286f692f3b7eeaad5905e53f93400cec27ca605",
+        "bytes": 240754936,
+        "publishedAt": 1797667867623
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "android",
+      "filename": "seal-office-2.8.5-android.apk",
+      "bytes": 56845417,
+      "sha256": "5b531b002c97764cbe538cf45a808e7b9bc1cba1f5ad000844a51364877b9861",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/db775919-e754-4952-9357-b35e28d867d8/seal-office-2.8.5-android.apk",
+      "oldVersion": "2.8.4",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.5",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.5 更新说明\n\n- Windows 右键新建的文件若暂时被占用，打开时会自动重试。仍无法读取时，弹窗提供重试、查看位置和操作建议。请在桌面或文档目录新建文件，Windows 应用目录可能限制访问。\n- 智能助手输入区扩展至面板两侧，去除重复边框，多行输入时向上扩展。\n- 修复英文模式下云端同步状态、团队角色和弹窗、扫描、PDF 及移动工具等界面的中文残留。切换语言时保留用户命名和下拉选项的实际值。\n- 关于页使用与程序一致的海豹办公图标。\n\nmacOS 两种架构继续使用临时签名，未做 Apple 开发者公证。鸿蒙正式发布配置需通过 AppGallery 正式或测试渠道安装。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/db775919-e754-4952-9357-b35e28d867d8/seal-office-2.8.5-android.apk",
+        "sha256": "5b531b002c97764cbe538cf45a808e7b9bc1cba1f5ad000844a51364877b9861",
+        "bytes": 56845417,
+        "publishedAt": 1797667867626
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "harmony",
+      "filename": "seal-office-2.8.5-harmony.hap",
+      "bytes": 75921704,
+      "sha256": "c5e471996367397cecdb53cd92df73ae5b9d3247a2bc2801653d0627b140fe80",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/e68e0317-ed17-426f-84f7-b2382ee6f943/seal-office-2.8.5-harmony.hap",
+      "oldVersion": "2.8.4",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.5",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.5 更新说明\n\n- Windows 右键新建的文件若暂时被占用，打开时会自动重试。仍无法读取时，弹窗提供重试、查看位置和操作建议。请在桌面或文档目录新建文件，Windows 应用目录可能限制访问。\n- 智能助手输入区扩展至面板两侧，去除重复边框，多行输入时向上扩展。\n- 修复英文模式下云端同步状态、团队角色和弹窗、扫描、PDF 及移动工具等界面的中文残留。切换语言时保留用户命名和下拉选项的实际值。\n- 关于页使用与程序一致的海豹办公图标。\n\nmacOS 两种架构继续使用临时签名，未做 Apple 开发者公证。鸿蒙正式发布配置需通过 AppGallery 正式或测试渠道安装。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/e68e0317-ed17-426f-84f7-b2382ee6f943/seal-office-2.8.5-harmony.hap",
+        "sha256": "c5e471996367397cecdb53cd92df73ae5b9d3247a2bc2801653d0627b140fe80",
+        "bytes": 75921704,
+        "publishedAt": 1797667867628
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    }
+  ]
+}

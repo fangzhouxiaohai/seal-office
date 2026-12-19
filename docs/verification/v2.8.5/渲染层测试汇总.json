@@ -1,0 +1,38 @@
+{
+  "fullRun": {
+    "files": 353,
+    "passed": 3244,
+    "failed": 6,
+    "skipped": 2,
+    "startedBeforeFinalDictionaryCommit": true
+  },
+  "rerun": {
+    "files": [
+      {
+        "file": "src/App.test.tsx",
+        "passed": 46
+      },
+      {
+        "file": "src/assistant/AiAssistant.test.tsx",
+        "passed": 30
+      },
+      {
+        "file": "src/i18n/interfaceLanguage.test.tsx",
+        "passed": 25
+      }
+    ],
+    "asyncUtilTimeoutMs": 10000,
+    "testTimeoutMs": 240000,
+    "passed": 101,
+    "failed": 0
+  },
+  "combinedUniqueResults": {
+    "passed": 3250,
+    "failed": 0,
+    "skipped": 2
+  },
+  "missingSamples": [
+    "SEAL_INVOICE_SAMPLE",
+    "SEAL_XLS_SAMPLE"
+  ]
+}

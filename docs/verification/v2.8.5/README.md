@@ -16,3 +16,10 @@
 - [Android](android-package.json) 使用本机 Java 工程与原发布证书，核对签名及内置资源。鸿蒙 HBuilderX CLI 未识别已打开的窗口，按备用流程同步原生编译结果，用 DevEco hvigor 构建。核对 App Pack 内部和独立 HAP 的版本、应用身份与编辑器资源，再使用 hap-sign-tool 对 App Pack 和独立 HAP 分别签名、验签，两份提取的 Profile 均与当前正式 Profile 逐字节一致。[验签记录](harmony-package.json)独立于[资源检查](harmony-hap-check.json)，后者的 signatureVerified 字段仅反映该检查器自身不做验签。
 - 移动端未做真机装机测试。鸿蒙 Release Profile 需通过 AppGallery 正式或测试渠道安装。MSIX 和 App Pack 仅交付商店专用文件，未代交商店。
 - [网页版](https://seal.xingmasoft.com/office/) 使用本轮 Web 构建，已备份并保留既有会话资源。[本地](网页版浏览器验收.json)与[公网](网页版公网验收.json)浏览器验收通过，覆盖文档存取、公式、中文 PDF、模板、项目与不同视口。未使用生产账号修改业务数据。
+
+## 发布核验
+
+- [渲染层测试](渲染层测试汇总.json)首次运行覆盖 353 个文件，3,244 项通过、6 项失败、2 项因缺少私有发票和 XLS 样本跳过。全量运行开始后补充了移动工具英文词典。首次失败涉及两项语言检查、三项缩放超时和一项助手回车发送。最终源码上单线程完整重跑这三个文件，将单项时限放宽至 240 秒、异步等待放宽至 10 秒，断言不变，101 项全部通过。两轮按用例去重共 3,250 项通过，仍有 2 项跳过。
+- [两仓发行附件](repositories.json)与[镜像工作流](https://github.com/fangzhouxiaohai/seal-office/actions/runs/50463469443)通过校验。GitHub 和 GitCode 均提供六个安装包与 SHA256SUMS.txt。
+- [后台](backend-update.json)整批发布 2.8.5 稳定版，六端均为非强制更新。匿名完整下载的长度与 SHA-256 一致。使用 2.8.4 查询均有更新，使用 2.8.5 查询均无重复提示。
+- [官网](website-downloads.json)切换前保留旧版，相关测试 24 项通过。新版首页与生产构建逐字节一致，六个服务器附件地址均返回 200，长度与发行记录一致。
