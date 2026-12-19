@@ -47,6 +47,14 @@ describe('界面中英文适配', () => {
     expect(screen.getByText('保存')).toBeTruthy()
   })
 
+  it('移动工具目录的分组、展开按钮和全部工具名称都有英文，英文名也可搜索', async () => {
+    const { catalogGroups, quickCreateGroups, lookupEntry, searchCatalog } = await import('../../../mobile/web/toolCatalog')
+    const 组 = [...catalogGroups, ...quickCreateGroups]
+    const 标签 = ['关于', ...组.flatMap(g => [g.title, '展开' + g.title, '收起' + g.title, ...g.ids.map(id => lookupEntry(id).label)])]
+    expect([...new Set(标签.filter(x => /[㐀-鿿]/.test(翻译界面文本(x, 'en-US'))))]).toEqual([])
+    expect(searchCatalog('ID photo', false).flatMap(g => g.items.map(i => i.id))).toContain('id-photo')
+  })
+
   it('翻译常用文案和动态数量文案', () => {
     expect(翻译界面文本('首页', 'en-US')).toBe('Home')
     expect(翻译界面文本('找到 2 个匹配文件', 'en-US')).toBe('Found 2 matching files')

@@ -32,7 +32,7 @@ async function 等待窗口(计算, 检查, 总信号, 毫秒 = 30000, 间隔 = 
   const 信号 = 限时(总信号, 毫秒)
   while (!信号.aborted) {
     检查()
-    if (await 有界等待(计算(窗口表达式()), 信号)) return
+    if (await 有界等待(计算(窗口表达式(), 毫秒), 信号)) return
     await 有界等待(延迟(间隔), 信号)
   }
   throw 中断错误()

@@ -1,3 +1,4 @@
+import { 翻译界面文本 } from '../../renderer/src/i18n/interfaceLanguage'
 import type { DocType } from '../../renderer/src/mock/recentDocs'
 import { NAV_GROUPS, navigationAvailable } from '../../renderer/src/navConfig'
 import type { 扫描模式 } from '../../renderer/src/scan/scanModes'
@@ -98,7 +99,7 @@ export function searchCatalog(query: string, teamOnly: boolean) {
     items:group.ids.map(lookupEntry).filter(entry => {
       if (entry.action.kind === 'navigate' && !navigationAvailable(entry.action.key)) return false
       if (!terms.length) return true
-      const text = normalize([entry.label, entry.id, entry.aliases, group.title].join(' '))
+      const text = normalize([entry.label, entry.id, entry.aliases, group.title, 翻译界面文本(entry.label, 'en-US'), 翻译界面文本(group.title, 'en-US')].join(' '))
       if (seen.has(entry.id) || !terms.every(term => text.includes(term))) return false
       seen.add(entry.id)
       return true

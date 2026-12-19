@@ -26,6 +26,9 @@ test('上下文未初始化和主模块未就绪均可安全重试，真实异�
 })
 
 test('等待窗口只对未就绪结果重试，真实错误和总时限立即终止', async () => {
+  const 单次限时 = []
+  await 等待窗口(async (_, 超时) => { 单次限时.push(超时); return true }, () => {}, new AbortController().signal)
+  assert.deepEqual(单次限时, [30000])
   let 次数 = 0
   await 等待窗口(async () => ++次数 >= 3, () => {}, new AbortController().signal, 1000, 1)
   assert.equal(次数, 3)

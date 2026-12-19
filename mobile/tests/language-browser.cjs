@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '../..')
 const webRoot = path.join(root, 'mobile/unpackage/web')
 const output = path.join(root, '.upgrade-private/mobile-verification')
 app.setPath('userData', path.join(output, 'language-' + crypto.randomUUID()))
+app.commandLine.appendSwitch('force-device-scale-factor', '1')
 app.disableHardwareAcceleration()
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf', '.otf': 'font/otf', '.png': 'image/png', '.svg': 'image/svg+xml' }
@@ -108,6 +109,7 @@ app.whenReady().then(async () => {
       { key: 'ppt', selector: '.wps-ppt-canvas', name: '演示' },
       { key: 'pdf', selector: '.wps-main--pdf', name: 'PDF' },
     ]) {
+      await until("document.querySelectorAll('.seal-mobile-nav button').length===5", '切换文档前等待移动导航')
       await evaluate("document.querySelectorAll('.seal-mobile-nav button')[2].click()")
       await until("Boolean(document.querySelector('.seal-mobile-create'))", '移动服务入口')
       await evaluate(`document.querySelector('[data-document-type=${JSON.stringify(item.key)}]').click()`)
@@ -138,6 +140,7 @@ app.whenReady().then(async () => {
           win.setContentSize(1280, 900); await wait(200); await switchLanguage(language)
           for (const width of [320, 360, 390]) {
             win.setContentSize(width, 844); await until(`innerWidth===${width}`, '调整到 ' + width + ' 像素视口'); await wait(100)
+            await until("Boolean(document.querySelector('.seal-cloud-banner > span'))", '移动云提示就绪')
             const layout = await evaluate(`(() => { const b=document.querySelector('.seal-cloud-banner'), t=b.querySelector(':scope > span'), r=b.getBoundingClientRect(), tr=t.getBoundingClientRect(); return {width:r.width,height:r.height,textWidth:tr.width,overflow:b.scrollWidth>b.clientWidth+1,buttons:[...b.querySelectorAll('button')].map(x=>{const q=x.getBoundingClientRect();return {left:q.left,right:q.right,top:q.top,bottom:q.bottom,scroll:x.scrollWidth,client:x.clientWidth}}),textBottom:tr.bottom} })()`)
             assert.ok(layout.textWidth >= layout.width - 32 && layout.height <= 150 && !layout.overflow, `云提示文本布局异常 ${language} ${width}: ${JSON.stringify(layout)}`)
             assert.ok(layout.buttons.every(button=>button.left>=-1&&button.right<=width+1&&button.top>=layout.textBottom-1&&button.scroll<=button.client+1), `云提示按钮布局异常 ${language} ${width}: ${JSON.stringify(layout)}`)
@@ -160,9 +163,10 @@ app.whenReady().then(async () => {
       }
       if (item.key === 'pdf') { await scan('移动 PDF 工具', item.selector); continue }
       await until("Boolean(document.querySelector('.wps-ribbon-tabs'))", item.name + '功能区')
-      const tabs = await evaluate("document.querySelectorAll('.wps-ribbon-tabs button').length")
+      const tabs = await evaluate("document.querySelectorAll('.wps-ribbon-tabs .wps-ribbon-tab').length")
+      assert.ok(tabs > 0, item.name + '功能区标签缺失')
       for (let index = 0; index < tabs; index++) {
-        await evaluate(`document.querySelectorAll('.wps-ribbon-tabs button')[${index}].click()`)
+        await evaluate(`document.querySelectorAll('.wps-ribbon-tabs .wps-ribbon-tab')[${index}].click()`)
         await scan('移动' + item.name + '功能区 ' + (index + 1), '.wps-ribbon-panel')
       }
     }
