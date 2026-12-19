@@ -1,0 +1,17 @@
+{
+  "version": "2.8.5",
+  "versionCode": "20805",
+  "signatureVerified": true,
+  "files": [
+    {
+      "name": "seal-office-2.8.5-harmony.app",
+      "bytes": 45645872,
+      "sha256": "84b9ab32257c2cbb88acac62096ae439ccdb28d5cb7aba2e1968ead6addaadb5"
+    },
+    {
+      "name": "seal-office-2.8.5-harmony.hap",
+      "bytes": 75921704,
+      "sha256": "c5e471996367397cecdb53cd92df73ae5b9d3247a2bc2801653d0627b140fe80"
+    }
+  ]
+}

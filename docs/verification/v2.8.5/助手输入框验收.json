@@ -1,0 +1,1369 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "theme": "浅色",
+      "width": 1280,
+      "height": 900,
+      "mobile": false,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 901.0526123046875,
+          "width": 460,
+          "height": 844.364013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 783.0592041015625,
+          "right": 1278.1140441894531,
+          "bottom": 891.0526275634766,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 901.0526275634766
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 901,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 901.0526123046875,
+          "width": 460,
+          "height": 844.364013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 746.99560546875,
+          "right": 1278.1140441894531,
+          "bottom": 891.0526275634766,
+          "width": 452.0175476074219,
+          "height": 144.05702209472656
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 901.0526275634766
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 901,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 871.5150756835938,
+          "top": 56.6885986328125,
+          "right": 1331.5150756835938,
+          "bottom": 901.0526123046875,
+          "width": 460,
+          "height": 844.364013671875
+        },
+        "composer": {
+          "left": 875.5062866210938,
+          "top": 783.0592041015625,
+          "right": 1327.5238342285156,
+          "bottom": 891.0526275634766,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 901.0526275634766
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 901,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 9.999984741210938,
+      "multiBottomGap": 9.999984741210938,
+      "bottomGap": 9.999984741210938,
+      "leftGap": 3.9912109375,
+      "rightGap": 3.991241455078125
+    },
+    {
+      "theme": "浅色",
+      "width": 1024,
+      "height": 768,
+      "mobile": false,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 566.6666870117188,
+          "top": 56.6885986328125,
+          "right": 1026.6666870117188,
+          "bottom": 769.122802734375,
+          "width": 460,
+          "height": 712.4342041015625
+        },
+        "composer": {
+          "left": 570.6578979492188,
+          "top": 651.12939453125,
+          "right": 1022.6754455566406,
+          "bottom": 759.1228179931641,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 769.1228179931641
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1027,
+          "height": 769,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 566.6666870117188,
+          "top": 56.6885986328125,
+          "right": 1026.6666870117188,
+          "bottom": 769.122802734375,
+          "width": 460,
+          "height": 712.4342041015625
+        },
+        "composer": {
+          "left": 570.6578979492188,
+          "top": 615.493408203125,
+          "right": 1022.6754455566406,
+          "bottom": 759.122802734375,
+          "width": 452.0175476074219,
+          "height": 143.62939453125
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 769.122802734375
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1027,
+          "height": 769,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 634.6248168945312,
+          "top": 56.6885986328125,
+          "right": 1094.6247863769531,
+          "bottom": 769.122802734375,
+          "width": 459.9999694824219,
+          "height": 712.4342041015625
+        },
+        "composer": {
+          "left": 638.6160888671875,
+          "top": 651.12939453125,
+          "right": 1090.6336059570312,
+          "bottom": 759.1228179931641,
+          "width": 452.01751708984375,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 769.1228179931641
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1027,
+          "height": 769,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 9.999984741210938,
+      "multiBottomGap": 10,
+      "bottomGap": 9.999984741210938,
+      "leftGap": 3.9912109375,
+      "rightGap": 3.991241455078125
+    },
+    {
+      "theme": "浅色",
+      "width": 1280,
+      "height": 600,
+      "mobile": false,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 600,
+          "width": 460,
+          "height": 543.3114013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 482.006591796875,
+          "right": 1278.1140441894531,
+          "bottom": 590.0000152587891,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 600.0000152587891
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 600,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 600,
+          "width": 460,
+          "height": 543.3114013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 446.37060546875,
+          "right": 1278.1140441894531,
+          "bottom": 590,
+          "width": 452.0175476074219,
+          "height": 143.62939453125
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 600
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 600,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 856.6925659179688,
+          "top": 56.6885986328125,
+          "right": 1316.6925659179688,
+          "bottom": 600,
+          "width": 460,
+          "height": 543.3114013671875
+        },
+        "composer": {
+          "left": 860.6837768554688,
+          "top": 482.006591796875,
+          "right": 1312.7013244628906,
+          "bottom": 590.0000152587891,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 600.0000152587891
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 600,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 9.999984741210938,
+      "multiBottomGap": 10,
+      "bottomGap": 9.999984741210938,
+      "leftGap": 3.9912109375,
+      "rightGap": 3.991241455078125
+    },
+    {
+      "theme": "浅色",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 837.5986938476562,
+          "width": 368.27850341796875,
+          "height": 753.62939453125
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 718.2236938476562,
+          "right": 376.28289318084717,
+          "bottom": 827.5986938476562,
+          "width": 360.2960510253906,
+          "height": 109.375
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 837.5986938476562
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 238.60745239257812,
+          "width": 368.27850341796875,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 380.2741174697876,
+            "bottom": 837.5987067222595,
+            "width": 368.27850341796875,
+            "height": 829.6052856445312
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 392,
+          "height": 845,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 837.5986938476562,
+          "width": 368.27850341796875,
+          "height": 753.62939453125
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 668.0701904296875,
+          "right": 376.28289318084717,
+          "bottom": 827.5986938476562,
+          "width": 360.2960510253906,
+          "height": 159.52850341796875
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 837.5986938476562
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 238.60745239257812,
+          "width": 368.27850341796875,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 380.2741174697876,
+            "bottom": 837.5987067222595,
+            "width": 368.27850341796875,
+            "height": 829.6052856445312
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 392,
+          "height": 845,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 20.44705581665039,
+          "top": 99.52044677734375,
+          "right": 371.8226661682129,
+          "bottom": 818.5604858398438,
+          "width": 351.3756103515625,
+          "height": 719.0400390625
+        },
+        "composer": {
+          "left": 24.255098342895508,
+          "top": 704.3715209960938,
+          "right": 368.01468086242676,
+          "bottom": 809.0194854736328,
+          "width": 343.75958251953125,
+          "height": 104.64796447753906
+        },
+        "group": {
+          "top": 247.06117248535156,
+          "bottom": 818.5605010986328
+        },
+        "controls": {
+          "left": 20.44705581665039,
+          "top": 99.52044677734375,
+          "right": 371.8226661682129,
+          "bottom": 247.06117248535156,
+          "width": 351.3756103515625,
+          "height": 147.5407257080078
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 20.44705581665039,
+            "top": 27.031635284423828,
+            "right": 371.8226661682129,
+            "bottom": 818.5605659484863,
+            "width": 351.3756103515625,
+            "height": 791.5289306640625
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 392,
+          "height": 845,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 10,
+      "multiBottomGap": 10,
+      "bottomGap": 9.541000366210938,
+      "leftGap": 3.9912281036376953,
+      "rightGap": 3.9912242889404297
+    },
+    {
+      "theme": "浅色",
+      "width": 360,
+      "height": 640,
+      "mobile": true,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 631.9846801757812,
+          "width": 338.1030578613281,
+          "height": 548.015380859375
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 512.6096801757812,
+          "right": 346.10744762420654,
+          "bottom": 621.9846801757812,
+          "width": 330.12060546875,
+          "height": 109.375
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 631.9846801757812
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 238.60745239257812,
+          "width": 338.1030578613281,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 350.098671913147,
+            "bottom": 631.9846320152283,
+            "width": 338.1030578613281,
+            "height": 623.9912109375
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 362,
+          "height": 640,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 631.9846801757812,
+          "width": 338.1030578613281,
+          "height": 548.015380859375
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 462.4561462402344,
+          "right": 346.10744762420654,
+          "bottom": 621.9846496582031,
+          "width": 330.12060546875,
+          "height": 159.52850341796875
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 631.9846496582031
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 238.60745239257812,
+          "width": 338.1030578613281,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 350.098671913147,
+            "bottom": 631.9846320152283,
+            "width": 338.1030578613281,
+            "height": 623.9912109375
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 362,
+          "height": 640,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 14.881720542907715,
+          "top": 87.99870300292969,
+          "right": 347.21259212493896,
+          "bottom": 626.6581878662109,
+          "width": 332.33087158203125,
+          "height": 538.6594848632812
+        },
+        "composer": {
+          "left": 18.8048095703125,
+          "top": 509.15948486328125,
+          "right": 343.28948974609375,
+          "bottom": 616.8289260864258,
+          "width": 324.48468017578125,
+          "height": 107.66944122314453
+        },
+        "group": {
+          "top": 239.996826171875,
+          "bottom": 626.658203125
+        },
+        "controls": {
+          "left": 14.881720542907715,
+          "top": 87.99870300292969,
+          "right": 347.21259212493896,
+          "bottom": 239.99684143066406,
+          "width": 332.33087158203125,
+          "height": 151.99813842773438
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 14.881720542907715,
+            "top": 13.319905281066895,
+            "right": 347.21259212493896,
+            "bottom": 626.6582231521606,
+            "width": 332.33087158203125,
+            "height": 613.3383178710938
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 362,
+          "height": 640,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 10,
+      "multiBottomGap": 10.000030517578125,
+      "bottomGap": 9.829261779785156,
+      "leftGap": 3.9912281036376953,
+      "rightGap": 3.9912242889404297
+    },
+    {
+      "theme": "深色",
+      "width": 1280,
+      "height": 900,
+      "mobile": false,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 901.0526123046875,
+          "width": 460,
+          "height": 844.364013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 783.0592041015625,
+          "right": 1278.1140441894531,
+          "bottom": 891.0526275634766,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 901.0526275634766
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 901,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 901.0526123046875,
+          "width": 460,
+          "height": 844.364013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 748.9254150390625,
+          "right": 1278.1140441894531,
+          "bottom": 891.0526123046875,
+          "width": 452.0175476074219,
+          "height": 142.127197265625
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 901.0526123046875
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 901,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 871.5150756835938,
+          "top": 56.6885986328125,
+          "right": 1331.5150756835938,
+          "bottom": 901.0526123046875,
+          "width": 460,
+          "height": 844.364013671875
+        },
+        "composer": {
+          "left": 875.5062866210938,
+          "top": 783.0592041015625,
+          "right": 1327.5238342285156,
+          "bottom": 891.0526275634766,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 901.0526275634766
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 901,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 9.999984741210938,
+      "multiBottomGap": 10,
+      "bottomGap": 9.999984741210938,
+      "leftGap": 3.9912109375,
+      "rightGap": 3.991241455078125
+    },
+    {
+      "theme": "深色",
+      "width": 1024,
+      "height": 768,
+      "mobile": false,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 566.6666870117188,
+          "top": 56.6885986328125,
+          "right": 1026.6666870117188,
+          "bottom": 769.122802734375,
+          "width": 460,
+          "height": 712.4342041015625
+        },
+        "composer": {
+          "left": 570.6578979492188,
+          "top": 651.12939453125,
+          "right": 1022.6754455566406,
+          "bottom": 759.1228179931641,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 769.1228179931641
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1027,
+          "height": 769,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 566.6666870117188,
+          "top": 56.6885986328125,
+          "right": 1026.6666870117188,
+          "bottom": 769.122802734375,
+          "width": 460,
+          "height": 712.4342041015625
+        },
+        "composer": {
+          "left": 570.6578979492188,
+          "top": 616.99560546875,
+          "right": 1022.6754455566406,
+          "bottom": 759.122802734375,
+          "width": 452.0175476074219,
+          "height": 142.127197265625
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 769.122802734375
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1027,
+          "height": 769,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 616.0764770507812,
+          "top": 56.6885986328125,
+          "right": 1076.0764770507812,
+          "bottom": 769.122802734375,
+          "width": 460,
+          "height": 712.4342041015625
+        },
+        "composer": {
+          "left": 620.0676879882812,
+          "top": 651.12939453125,
+          "right": 1072.0852355957031,
+          "bottom": 759.1228179931641,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 769.1228179931641
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1027,
+          "height": 769,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 9.999984741210938,
+      "multiBottomGap": 10,
+      "bottomGap": 9.999984741210938,
+      "leftGap": 3.9912109375,
+      "rightGap": 3.991241455078125
+    },
+    {
+      "theme": "深色",
+      "width": 1280,
+      "height": 600,
+      "mobile": false,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 600,
+          "width": 460,
+          "height": 543.3114013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 482.006591796875,
+          "right": 1278.1140441894531,
+          "bottom": 590.0000152587891,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 600.0000152587891
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 600,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 822.1052856445312,
+          "top": 56.6885986328125,
+          "right": 1282.1052856445312,
+          "bottom": 600,
+          "width": 460,
+          "height": 543.3114013671875
+        },
+        "composer": {
+          "left": 826.0964965820312,
+          "top": 447.872802734375,
+          "right": 1278.1140441894531,
+          "bottom": 590,
+          "width": 452.0175476074219,
+          "height": 142.127197265625
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 600
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 600,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 871.5150756835938,
+          "top": 56.6885986328125,
+          "right": 1331.5150756835938,
+          "bottom": 600,
+          "width": 460,
+          "height": 543.3114013671875
+        },
+        "composer": {
+          "left": 875.5062866210938,
+          "top": 482.006591796875,
+          "right": 1327.5238342285156,
+          "bottom": 590.0000152587891,
+          "width": 452.0175476074219,
+          "height": 107.99342346191406
+        },
+        "group": {
+          "top": 56.6885986328125,
+          "bottom": 600.0000152587891
+        },
+        "controls": null,
+        "rows": "1",
+        "placeholder": "描述修改或写作需求，也可以提问…",
+        "modal": null,
+        "overflow": false,
+        "viewport": {
+          "width": 1282,
+          "height": 600,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 9.999984741210938,
+      "multiBottomGap": 10,
+      "bottomGap": 9.999984741210938,
+      "leftGap": 3.9912109375,
+      "rightGap": 3.991241455078125
+    },
+    {
+      "theme": "深色",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 837.5986938476562,
+          "width": 368.27850341796875,
+          "height": 753.62939453125
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 718.2236938476562,
+          "right": 376.28289318084717,
+          "bottom": 827.5986938476562,
+          "width": 360.2960510253906,
+          "height": 109.375
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 837.5986938476562
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 238.60745239257812,
+          "width": 368.27850341796875,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 380.2741174697876,
+            "bottom": 837.5987067222595,
+            "width": 368.27850341796875,
+            "height": 829.6052856445312
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 392,
+          "height": 845,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 837.5986938476562,
+          "width": 368.27850341796875,
+          "height": 753.62939453125
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 668.7828979492188,
+          "right": 376.28289318084717,
+          "bottom": 827.5986938476562,
+          "width": 360.2960510253906,
+          "height": 158.8157958984375
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 837.5986938476562
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 380.2741174697876,
+          "bottom": 238.60745239257812,
+          "width": 368.27850341796875,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 380.2741174697876,
+            "bottom": 837.5987067222595,
+            "width": 368.27850341796875,
+            "height": 829.6052856445312
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 392,
+          "height": 845,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 23.3897647857666,
+          "top": 104.93517303466797,
+          "right": 368.8799686431885,
+          "bottom": 811.9315719604492,
+          "width": 345.4902038574219,
+          "height": 706.9963989257812
+        },
+        "composer": {
+          "left": 27.13402557373047,
+          "top": 699.4803466796875,
+          "right": 365.13570404052734,
+          "bottom": 802.5503921508789,
+          "width": 338.0016784667969,
+          "height": 103.0700454711914
+        },
+        "group": {
+          "top": 250.00465393066406,
+          "bottom": 811.9315643310547
+        },
+        "controls": {
+          "left": 23.3897647857666,
+          "top": 104.93517303466797,
+          "right": 368.8799686431885,
+          "bottom": 250.00464630126953,
+          "width": 345.4902038574219,
+          "height": 145.06947326660156
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 23.3897647857666,
+            "top": 33.660526275634766,
+            "right": 368.8799686431885,
+            "bottom": 811.9315223693848,
+            "width": 345.4902038574219,
+            "height": 778.27099609375
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 392,
+          "height": 845,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 10,
+      "multiBottomGap": 10,
+      "bottomGap": 9.381179809570312,
+      "leftGap": 3.9912281036376953,
+      "rightGap": 3.9912242889404297
+    },
+    {
+      "theme": "深色",
+      "width": 360,
+      "height": 640,
+      "mobile": true,
+      "before": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 631.9846801757812,
+          "width": 338.1030578613281,
+          "height": 548.015380859375
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 512.6096801757812,
+          "right": 346.10744762420654,
+          "bottom": 621.9846801757812,
+          "width": 330.12060546875,
+          "height": 109.375
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 631.9846801757812
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 238.60745239257812,
+          "width": 338.1030578613281,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 350.098671913147,
+            "bottom": 631.9846320152283,
+            "width": 338.1030578613281,
+            "height": 623.9912109375
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 362,
+          "height": 640,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "multi": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 631.9846801757812,
+          "width": 338.1030578613281,
+          "height": 548.015380859375
+        },
+        "composer": {
+          "left": 15.986842155456543,
+          "top": 463.1688537597656,
+          "right": 346.10744762420654,
+          "bottom": 621.9846496582031,
+          "width": 330.12060546875,
+          "height": 158.8157958984375
+        },
+        "group": {
+          "top": 238.60745239257812,
+          "bottom": 631.9846496582031
+        },
+        "controls": {
+          "left": 11.995614051818848,
+          "top": 83.96929931640625,
+          "right": 350.098671913147,
+          "bottom": 238.60745239257812,
+          "width": 338.1030578613281,
+          "height": 154.63815307617188
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 11.995614051818848,
+            "top": 7.9934210777282715,
+            "right": 350.098671913147,
+            "bottom": 631.9846320152283,
+            "width": 338.1030578613281,
+            "height": 623.9912109375
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 362,
+          "height": 640,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "after": {
+        "outerBorder": "0px",
+        "empty": false,
+        "layout": {
+          "left": 14.881720542907715,
+          "top": 87.99870300292969,
+          "right": 347.21259212493896,
+          "bottom": 626.6581878662109,
+          "width": 332.33087158203125,
+          "height": 538.6594848632812
+        },
+        "composer": {
+          "left": 18.8048095703125,
+          "top": 509.25653076171875,
+          "right": 343.28948974609375,
+          "bottom": 616.8289184570312,
+          "width": 324.48468017578125,
+          "height": 107.5723876953125
+        },
+        "group": {
+          "top": 239.996826171875,
+          "bottom": 626.6581878662109
+        },
+        "controls": {
+          "left": 14.881720542907715,
+          "top": 87.99870300292969,
+          "right": 347.21259212493896,
+          "bottom": 239.99684143066406,
+          "width": 332.33087158203125,
+          "height": 151.99813842773438
+        },
+        "rows": "1",
+        "placeholder": "输入问题…",
+        "modal": {
+          "style": "top: calc(0px + env(safe-area-inset-top, 0px) + 8px); width: 720px;",
+          "rect": {
+            "left": 14.881720542907715,
+            "top": 13.319905281066895,
+            "right": 347.21259212493896,
+            "bottom": 626.6582231521606,
+            "width": 332.33087158203125,
+            "height": 613.3383178710938
+          }
+        },
+        "overflow": false,
+        "viewport": {
+          "width": 362,
+          "height": 640,
+          "dpr": 1.4249999523162842
+        },
+        "textareas": 2
+      },
+      "emptyBottomGap": 10,
+      "multiBottomGap": 10.000030517578125,
+      "bottomGap": 9.829269409179688,
+      "leftGap": 3.9912281036376953,
+      "rightGap": 3.9912242889404297
+    }
+  ]
+}

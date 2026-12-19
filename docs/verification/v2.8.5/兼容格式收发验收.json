@@ -1,0 +1,235 @@
+{
+  "version": "2.8.5",
+  "startedAt": "2026-12-19T07:41:21.593Z",
+  "checks": [
+    {
+      "extension": "doc",
+      "bytes": 4608,
+      "milliseconds": 338,
+      "warnings": []
+    },
+    {
+      "extension": "dot",
+      "bytes": 4608,
+      "milliseconds": 325,
+      "warnings": []
+    },
+    {
+      "extension": "dotx",
+      "bytes": 24406,
+      "milliseconds": 95,
+      "warnings": []
+    },
+    {
+      "extension": "rtf",
+      "bytes": 235,
+      "milliseconds": 123,
+      "warnings": []
+    },
+    {
+      "extension": "odt",
+      "bytes": 1614,
+      "milliseconds": 178,
+      "warnings": []
+    },
+    {
+      "extension": "ott",
+      "bytes": 1629,
+      "milliseconds": 176,
+      "warnings": []
+    },
+    {
+      "extension": "xls",
+      "bytes": 4608,
+      "milliseconds": 230,
+      "warnings": []
+    },
+    {
+      "extension": "fodt",
+      "bytes": 1297,
+      "milliseconds": 372,
+      "warnings": []
+    },
+    {
+      "extension": "xlt",
+      "bytes": 4608,
+      "milliseconds": 126,
+      "warnings": []
+    },
+    {
+      "extension": "ods",
+      "bytes": 4103,
+      "milliseconds": 73,
+      "warnings": []
+    },
+    {
+      "extension": "xltx",
+      "bytes": 17147,
+      "milliseconds": 136,
+      "warnings": []
+    },
+    {
+      "extension": "ots",
+      "bytes": 4106,
+      "milliseconds": 106,
+      "warnings": []
+    },
+    {
+      "extension": "fods",
+      "bytes": 3689,
+      "milliseconds": 101,
+      "warnings": []
+    },
+    {
+      "extension": "dbf",
+      "bytes": 374,
+      "milliseconds": 88,
+      "warnings": []
+    },
+    {
+      "extension": "prn",
+      "bytes": 30,
+      "milliseconds": 73,
+      "warnings": [
+        "PRN 按连续空格或制表符分列；无分隔的固定字段需核对边界。请另存为副本以保留来源文件"
+      ]
+    },
+    {
+      "extension": "dif",
+      "bytes": 165,
+      "milliseconds": 67,
+      "warnings": []
+    },
+    {
+      "extension": "slk",
+      "bytes": 163,
+      "milliseconds": 102,
+      "warnings": []
+    },
+    {
+      "extension": "ppt",
+      "bytes": 3072,
+      "milliseconds": 215,
+      "warnings": []
+    },
+    {
+      "extension": "pot",
+      "bytes": 3072,
+      "milliseconds": 178,
+      "warnings": []
+    },
+    {
+      "extension": "potx",
+      "bytes": 45064,
+      "milliseconds": 77,
+      "warnings": []
+    },
+    {
+      "extension": "pps",
+      "bytes": 3072,
+      "milliseconds": 89,
+      "warnings": []
+    },
+    {
+      "extension": "ppsx",
+      "bytes": 45065,
+      "milliseconds": 61,
+      "warnings": []
+    },
+    {
+      "extension": "odp",
+      "bytes": 1979,
+      "milliseconds": 97,
+      "warnings": []
+    },
+    {
+      "extension": "otp",
+      "bytes": 1997,
+      "milliseconds": 94,
+      "warnings": []
+    },
+    {
+      "extension": "fodp",
+      "bytes": 2154,
+      "milliseconds": 68,
+      "warnings": []
+    },
+    {
+      "extension": "xlsb",
+      "mode": "Microsoft Excel fixture body import; source protected"
+    },
+    {
+      "extension": "xla",
+      "mode": "Microsoft Excel fixture body import; source protected"
+    },
+    {
+      "extension": "xml",
+      "fixture": "word2003.xml",
+      "type": "word"
+    },
+    {
+      "extension": "xml",
+      "fixture": "excel2003.xml",
+      "type": "table"
+    },
+    {
+      "extension": "docm",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    },
+    {
+      "extension": "dotm",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    },
+    {
+      "extension": "xlsm",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    },
+    {
+      "extension": "xltm",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    },
+    {
+      "extension": "xlam",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    },
+    {
+      "extension": "pptm",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    },
+    {
+      "extension": "potm",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    },
+    {
+      "extension": "ppsm",
+      "mode": "macro/add-in body import; source protected",
+      "warnings": [
+        "宏、加载项或二进制专有结构无法完整回写；来源文件保持不变，请另存为普通文档格式"
+      ]
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-19T07:41:24.079Z",
+  "status": "passed"
+}

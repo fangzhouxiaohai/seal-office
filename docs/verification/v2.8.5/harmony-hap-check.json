@@ -1,0 +1,42 @@
+{
+  "inspectedAt": "2026-12-19T07:58:06.155Z",
+  "sha256": "c5e471996367397cecdb53cd92df73ae5b9d3247a2bc2801653d0627b140fe80",
+  "bytes": 75921704,
+  "bundleName": "com.sealoffice.mobile",
+  "version": "2.8.5",
+  "versionCode": "20805",
+  "build": {
+    "platform": "harmony",
+    "desktopVersion": "2.8.5",
+    "builtAt": "2026-12-19T07:54:51.201Z",
+    "architecture": "uni-app-x-local-webview",
+    "defaultPackagePlatform": "android"
+  },
+  "embeddedEditorSha256": "372291dc3e9989b641275a873d3311f9d70c83a9a1f0f594b72d32a618633e7e",
+  "embeddedPdfFonts": [
+    {
+      "name": "NotoSansSC.ttf",
+      "bytes": 17772300,
+      "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+    },
+    {
+      "name": "NotoSerifCJKsc-Regular.otf",
+      "bytes": 24543080,
+      "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca"
+    },
+    {
+      "name": "OFL.txt",
+      "bytes": 4387,
+      "sha256": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded"
+    },
+    {
+      "name": "NotoSerif-LICENSE.txt",
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    }
+  ],
+  "matchesCurrentSourceBuild": true,
+  "crcPassed": true,
+  "signatureVerified": false,
+  "deviceVerified": false
+}

@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "version": "2.8.5",
+  "group": "all",
+  "origin": "local-production-CSP",
+  "checks": [
+    "网页版显示当前版本，设置页无客户端更新入口",
+    "公开同域API diagramRealtime/realtime/collaboration/accountConversion能力正确；AI身份/共享/设备/标签/团队/转换及共享/团队实时快照匿名请求均401；未创建账号或房间",
+    "真实UI新建文字、输入中文/Unicode、Ctrl+S写本机文件并按SLDOC/DOCX实际格式读回",
+    "严格CSP下真实表格输入ROUND公式计算为1.24，XLSX公式与缓存真实往返保留",
+    "九页模板真实摄影内嵌且全部加载，使用模板后可编辑画布恢复图片，无外链图片依赖",
+    "同域中文字体PDF生成、文件读取，严格CSP下本地PDF Worker绘制和中文文字层",
+    "1280px脑图真实项目列表→连续新建两张图→重命名→按ID打开→页面重载保留，CSP下缩略图加载且无横向溢出",
+    "390px流程图真实项目列表→连续新建两张图→重命名→按ID打开→页面重载保留，CSP下缩略图加载且无横向溢出",
+    "1280px真实四协作入口、登录提示和无横向溢出",
+    "390px真实四协作入口、登录提示和无横向溢出",
+    "360px真实四协作入口、登录提示和无横向溢出"
+  ],
+  "apiCapabilities": {
+    "version": 1,
+    "collaboration": 1,
+    "accountConversion": 1,
+    "realtime": 1,
+    "diagramRealtime": 1,
+    "aiIdentity": 1
+  },
+  "anonymousStatuses": {
+    "ai/identity": 401,
+    "conversion/capabilities": 401,
+    "shares": 401,
+    "devices": 401,
+    "tags": 401,
+    "teams": 401,
+    "realtime/node/00000000-0000-4000-8000-000000000001/updates?after=0&initial=1": 401,
+    "realtime/share/00000000-0000-4000-8000-000000000001/updates?after=0&initial=1": 401,
+    "realtime/team/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002/updates?after=0&initial=1": 401
+  },
+  "template": {
+    "pages": 9,
+    "images": [
+      {
+        "valid": true,
+        "inline": true
+      },
+      {
+        "valid": true,
+        "inline": true
+      },
+      {
+        "valid": true,
+        "inline": true
+      },
+      {
+        "valid": true,
+        "inline": true
+      },
+      {
+        "valid": true,
+        "inline": true
+      },
+      {
+        "valid": true,
+        "inline": true
+      }
+    ]
+  },
+  "projectLists": [
+    {
+      "type": "脑图",
+      "width": 1280,
+      "projects": 2,
+      "independentIds": true,
+      "reloaded": true,
+      "renamed": true,
+      "previewImagesDecoded": true,
+      "unobscuredNavigation": true
+    },
+    {
+      "type": "流程图",
+      "width": 390,
+      "projects": 2,
+      "independentIds": true,
+      "reloaded": true,
+      "renamed": true,
+      "previewImagesDecoded": true,
+      "unobscuredNavigation": true
+    }
+  ],
+  "errors": [],
+  "requestCount": 37,
+  "externalRequests": 0,
+  "productionAccountOperations": 0,
+  "pdfWorker": true
+}

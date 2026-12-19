@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "version": "2.8.5",
+  "source": "MSIX 解包程序，隔离配置与包内模板副本",
+  "rows": [
+    {
+      "format": "sldoc",
+      "opened": true,
+      "launch": "cold"
+    },
+    {
+      "format": "slxls",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "slppt",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "spdf",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "docx",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "xlsx",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "pptx",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "pdf",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "doc",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "xls",
+      "opened": true,
+      "launch": "second"
+    },
+    {
+      "format": "ppt",
+      "opened": true,
+      "launch": "second"
+    }
+  ]
+}

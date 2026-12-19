@@ -1,0 +1,341 @@
+{
+  "snapshots": [
+    {
+      "label": "电脑首页",
+      "chinese": []
+    },
+    {
+      "label": "电脑新建窗口",
+      "chinese": []
+    },
+    {
+      "label": "电脑帮助手册",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 1",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 2",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 3",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 4",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 5",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 6",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 7",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 8",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 9",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 10",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 11",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 12",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 13",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 14",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 15",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 16",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 17",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 18",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 19",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 20",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 21",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 22",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 23",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 24",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 25",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 26",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 27",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 28",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 29",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 30",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 31",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 32",
+      "chinese": []
+    },
+    {
+      "label": "帮助主题 33",
+      "chinese": []
+    },
+    {
+      "label": "电脑智能助手",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 1",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 1 子页面 1",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 1 子页面 2",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 1 子页面 3",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 1 子页面 4",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 1 子页面 5",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 2",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 2 子页面 1",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 2 子页面 2",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 2 子页面 3",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 2 子页面 4",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 3",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 4",
+      "chinese": []
+    },
+    {
+      "label": "移动主页面 5",
+      "chinese": []
+    },
+    {
+      "label": "移动应用设置",
+      "chinese": []
+    },
+    {
+      "label": "移动文字顶部外框",
+      "chinese": []
+    },
+    {
+      "label": "移动文字底部状态栏",
+      "chinese": []
+    },
+    {
+      "label": "移动文字编辑模式",
+      "chinese": []
+    },
+    {
+      "label": "移动文字阅读模式",
+      "chinese": []
+    },
+    {
+      "label": "移动文字功能区 1",
+      "chinese": []
+    },
+    {
+      "label": "移动文字功能区 2",
+      "chinese": []
+    },
+    {
+      "label": "移动文字功能区 3",
+      "chinese": []
+    },
+    {
+      "label": "移动文字功能区 4",
+      "chinese": []
+    },
+    {
+      "label": "移动文字功能区 5",
+      "chinese": []
+    },
+    {
+      "label": "移动文字功能区 6",
+      "chinese": []
+    },
+    {
+      "label": "移动表格顶部外框",
+      "chinese": []
+    },
+    {
+      "label": "移动表格底部状态栏",
+      "chinese": []
+    },
+    {
+      "label": "移动表格功能区 1",
+      "chinese": []
+    },
+    {
+      "label": "移动表格功能区 2",
+      "chinese": []
+    },
+    {
+      "label": "移动表格功能区 3",
+      "chinese": []
+    },
+    {
+      "label": "移动表格功能区 4",
+      "chinese": []
+    },
+    {
+      "label": "移动表格功能区 5",
+      "chinese": []
+    },
+    {
+      "label": "移动表格功能区 6",
+      "chinese": []
+    },
+    {
+      "label": "移动表格功能区 7",
+      "chinese": []
+    },
+    {
+      "label": "移动演示顶部外框",
+      "chinese": []
+    },
+    {
+      "label": "移动演示底部状态栏",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 1",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 2",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 3",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 4",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 5",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 6",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 7",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 8",
+      "chinese": []
+    },
+    {
+      "label": "移动演示功能区 9",
+      "chinese": []
+    },
+    {
+      "label": "移动PDF顶部外框",
+      "chinese": []
+    },
+    {
+      "label": "移动 PDF 工具",
+      "chinese": []
+    }
+  ],
+  "errors": []
+}
