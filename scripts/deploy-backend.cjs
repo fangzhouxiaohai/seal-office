@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 海豹办公后端部署：Spring Boot 云服务（seal-server）+ 管理后台（seal-admin-web）。
+ * 海豹办公后端部署：Spring Boot 云服务、管理后台和内置转换服务。
  *
  * 用法：
  *   node scripts/deploy-backend.cjs --check            只读体检：服务状态、版本摘要、公网入口、nginx 上游
@@ -17,6 +17,8 @@ const { createHash, randomBytes } = require('node:crypto')
 const { spawnSync } = require('node:child_process')
 
 const ROOT = path.resolve(__dirname, '..')
+const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'))).version
+const source = file => fs.readFileSync(path.join(__dirname, file), 'utf8').replace(/\r\n/g, '\n')
 const SERVER = {
   host: '103.236.97.150',
   port: 22,
@@ -90,41 +92,97 @@ function locateArtifacts() {
   if (!html.includes(ADMIN_TITLE)) throw new Error('管理后台入口标题不正确')
   const entry = html.match(/src="\/admin\/(assets\/[^"]+\.js)"/)
   if (!entry || !fs.existsSync(path.join(dist, entry[1]))) throw new Error('管理后台入口脚本缺失')
-  return { jar, jarSha: sha256(jarBytes), dist, adminEntry: '/admin/' + entry[1], adminEntrySha: sha256(fs.readFileSync(path.join(dist, entry[1]))) }
+  const pages = fs.readdirSync(path.join(dist, 'assets')).filter(name => /^converter-[\w-]+\.js$/.test(name))
+  if (pages.length !== 1) throw new Error('未找到唯一的后台文档转换页面')
+  const page = fs.readFileSync(path.join(dist, 'assets', pages[0]))
+  if (!page.includes('seal-builtin')) throw new Error('后台未构建内置引擎状态检查')
+  return { jar, jarSha: sha256(jarBytes), dist, adminEntry: '/admin/' + entry[1], adminEntrySha: sha256(fs.readFileSync(path.join(dist, entry[1]))),
+    converterPage: '/admin/assets/' + pages[0], converterPageSha: sha256(page) }
 }
 
-/** 部署远程脚本：备份 → 替换 → 重启 → 本机与公网验收；任一步失败恢复原 jar 与后台目录。 */
-function deployScript({ id, remote, jarSha, adminEntry, adminEntrySha }) {
+function stageConverter(app) {
+  fs.mkdirSync(app)
+  for (const name of ['package.json', 'package-lock.json']) {
+    fs.copyFileSync(path.join(ROOT, 'converter', name), path.join(app, name))
+  }
+  run('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-bin-links', '--prefer-offline', '--no-audit', '--no-fund'], { cwd: app })
+  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ version }))
+  for (const file of ['main/office', 'main/documentFormats.json',
+    'main/textCodec.js', 'mobile/web/public/fonts/NotoSansSC.ttf', 'mobile/web/public/fonts/OFL.txt',
+    'converter/index.cjs', 'converter/managed.cjs', 'converter/engine.cjs', 'converter/formats.cjs', 'converter/pdf.cjs', 'converter/test.cjs']) {
+    fs.cpSync(path.join(ROOT, file), path.join(app, file), {
+      recursive: true, filter: name => !/\.test\.js$|__fixtures__$/.test(name),
+    })
+  }
+  console.log(run(process.execPath, ['converter/test.cjs'], { cwd: app }))
+}
+
+function converterControl() {
+  return `converter_control() {
+  python3 - "$1" ${quote(version)} ${quote(SERVER.siteRoot + '/data/converter-settings.json')} <<'PY'
+${source('converter-control.py')}
+PY
+}`
+}
+
+function deployScript({ id, remote, jarSha, adminEntry, adminEntrySha, archiveSha, converterPage, converterPageSha }) {
   const s = SERVER
   return `set -eu
 SITE=${quote(s.siteRoot)}; REMOTE=${quote(remote)}; JAR=${quote(s.jar)}; ID=${quote(id)}
+exec 9>/run/lock/seal-office-backend.lock
+flock -n 9
 cd "$REMOTE"
-tar -xf release.tar
+test "$(sha256sum release.tar.gz | cut -d' ' -f1)" = ${quote(archiveSha || '')}
+tar -xzf release.tar.gz
+mkdir -p app/converter/deploy
+cat >app/converter/deploy/seal-office-converter.service <<'UNITFILE'
+${source('../converter/deploy/seal-office-converter.service')}
+UNITFILE
+${converterControl()}
+${source('deploy-converter.sh')}
 test "$(sha256sum seal-server.jar | cut -d' ' -f1)" = ${quote(jarSha)}
 test -f admin/index.html
 grep -q ${quote(ADMIN_TITLE)} admin/index.html
 test -f "$JAR"
 test -d "$SITE/admin"
 cp -a "$JAR" "$REMOTE/previous-seal-server.jar"
-cp -a "$SITE/admin" "$SITE/admin.backup-$ID"
+cp -a "$SITE/admin" "$REMOTE/admin.backup-$ID"
+prepare_converter
+jar_changed=0
+admin_changed=0
 restore() {
+  trap - ERR HUP TERM
+  set +e
   echo '!! 验收失败，恢复原版本'
-  cp -a "$REMOTE/previous-seal-server.jar" "$JAR"
-  if [ -d "$SITE/admin.backup-$ID" ]; then rm -rf "$SITE/admin.failed-$ID"; [ -d "$SITE/admin" ] && mv "$SITE/admin" "$SITE/admin.failed-$ID"; cp -a "$SITE/admin.backup-$ID" "$SITE/admin"; fi
-  systemctl restart ${quote(s.service)} || true
+  rollback_converter || echo '转换服务回滚失败，请立即检查' >&2
+  if [ "$admin_changed" = 1 ]; then
+    if [ -d "$SITE/admin" ]; then mv "$SITE/admin" "$REMOTE/admin.failed"; fi
+    cp -a "$REMOTE/admin.backup-$ID" "$SITE/admin"
+  fi
+  if [ "$jar_changed" = 1 ]; then
+    cp -a "$REMOTE/previous-seal-server.jar" "$JAR"
+    systemctl restart ${quote(s.service)}
+  fi
+  exit 1
 }
+set -E
 trap restore ERR
+trap restore HUP TERM
+switch_converter
+if ! cmp -s "$JAR" seal-server.jar; then
 cp seal-server.jar "$JAR.next"
 chown --reference="$JAR" "$JAR.next"
 chmod --reference="$JAR" "$JAR.next"
 mv -f "$JAR.next" "$JAR"
-rm -rf "$SITE/admin.next-$ID"
+jar_changed=1
+systemctl restart ${quote(s.service)}
+fi
 cp -a admin "$SITE/admin.next-$ID"
+chmod -R u=rwX,go=rX "$SITE/admin.next-$ID"
 chown -R --reference="$SITE/admin" "$SITE/admin.next-$ID"
 mv "$SITE/admin" "$SITE/admin.replaced-$ID"
+admin_changed=1
 mv "$SITE/admin.next-$ID" "$SITE/admin"
-rm -rf "$SITE/admin.replaced-$ID"
-systemctl restart ${quote(s.service)}
 ok=0
 for i in $(seq 1 60); do
   if curl --fail --silent --max-time 5 http://127.0.0.1:${s.localPort}/v1/capabilities >/dev/null; then ok=1; break; fi
@@ -135,12 +193,13 @@ systemctl is-active --quiet ${quote(s.service)}
 curl --fail --silent --max-time 15 ${quote(s.publicBase + '/api/v1/capabilities')} | grep -q '"version"'
 curl --fail --silent --max-time 15 ${quote(s.publicBase + '/admin/')} | grep -q ${quote(ADMIN_TITLE)}
 test "$(curl --fail --silent --max-time 15 ${quote(s.publicBase + adminEntry)} | sha256sum | cut -d' ' -f1)" = ${quote(adminEntrySha)}
+test "$(curl --fail --silent --max-time 15 ${quote(s.publicBase + converterPage)} | sha256sum | cut -d' ' -f1)" = ${quote(converterPageSha || '')}
 code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 15 ${quote(s.publicBase + '/api/v1/admin/overview/stats')})
 test "$code" = 401
-trap - ERR
-rm -f release.tar
-# 后台目录只保留最近 3 份备份
-ls -1d "$SITE"/admin.backup-* 2>/dev/null | sort | head -n -3 | xargs -r rm -rf
+verify_converter
+trap - ERR HUP TERM
+rm -rf "$SITE/admin.replaced-$ID" "$REMOTE/app" "$REMOTE/admin"
+rm -f release.tar.gz seal-server.jar
 echo "部署完成：$ID"
 `
 }
@@ -148,7 +207,9 @@ echo "部署完成：$ID"
 /** 只读体检脚本。 */
 function checkScript() {
   const s = SERVER
-  return `set -u
+  return `set -eu
+${converterControl()}
+converter_control check
 echo "服务 ${s.service}: $(systemctl is-active ${quote(s.service)} 2>&1)"
 echo "jar 摘要: $(sha256sum ${quote(s.jar)} 2>&1 | cut -d' ' -f1)"
 echo "jar 修改时间: $(stat -c %y ${quote(s.jar)} 2>&1)"
@@ -167,7 +228,7 @@ function sshSession(credentials, id) {
   if (process.platform === 'win32') fs.writeFileSync(ask, '@echo off\r\nnode -e "process.stdout.write(process.env.SEAL_DEPLOY_PASSWORD)"\r\n')
   else { fs.writeFileSync(ask, '#!/bin/sh\nprintf %s "$SEAL_DEPLOY_PASSWORD"\n'); fs.chmodSync(ask, 0o700) }
   const env = { ...process.env, SEAL_DEPLOY_PASSWORD: credentials.password, SSH_ASKPASS: ask, SSH_ASKPASS_REQUIRE: 'force', DISPLAY: process.env.DISPLAY || 'localhost:0' }
-  const common = ['-o', 'StrictHostKeyChecking=no', '-o', 'PreferredAuthentications=password', '-o', 'PubkeyAuthentication=no', '-o', 'NumberOfPasswordPrompts=1', '-o', 'ConnectTimeout=20']
+  const common = ['-o', 'StrictHostKeyChecking=yes', '-o', 'PreferredAuthentications=password', '-o', 'PubkeyAuthentication=no', '-o', 'NumberOfPasswordPrompts=1', '-o', 'ConnectTimeout=20']
   const target = `${credentials.user}@${credentials.host}`
   return {
     ssh: script => run('ssh', ['-T', ...common, '-p', String(credentials.port), target, 'bash -s'], { input: script, env }),
@@ -188,27 +249,28 @@ async function main() {
   }
   if (!options.skipBuild) build(options)
   const artifacts = locateArtifacts()
-  const remote = `${SERVER.siteRoot}/backend-releases/${id}`
-  const script = deployScript({ id, remote, ...artifacts })
+  const remote = `/www/backup/seal-cloud/backend-${id}`
   console.log(`jar: ${path.basename(artifacts.jar)} sha256=${artifacts.jarSha}`)
   console.log(`后台入口: ${artifacts.adminEntry} sha256=${artifacts.adminEntrySha}`)
-  if (options.dryRun) { console.log('--- 将在服务器执行 ---\n' + script); return }
-
-  const stage = path.join(ROOT, '.upgrade-private', 'backend-release-' + id)
-  const archive = stage + '.tar'
-  const session = sshSession(readCredentials(), id)
+  const stage = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'seal-backend-'))
+  const archive = stage + '.tar.gz'
+  let session
   try {
-    fs.mkdirSync(stage, { recursive: true })
+    run(process.execPath, ['scripts/check-office-free.cjs', '--check'], { cwd: ROOT })
+    stageConverter(path.join(stage, 'app'))
     fs.copyFileSync(artifacts.jar, path.join(stage, 'seal-server.jar'))
     fs.cpSync(artifacts.dist, path.join(stage, 'admin'), { recursive: true })
     const gnuTar = process.platform === 'win32' && /GNU tar/i.test(run('tar', ['--version']))
-    run('tar', tarCreateArgs(archive, stage, gnuTar))
-    session.ssh(`set -eu\nmkdir -p ${quote(SERVER.siteRoot + '/backend-releases')}\ntest ! -e ${quote(remote)}\nmkdir ${quote(remote)}\n`)
-    session.scp(archive, `${remote}/release.tar`)
+    run('tar', tarCreateArgs(archive, stage, gnuTar).map(arg => arg === '-cf' ? '-czf' : arg))
+    const script = deployScript({ id, remote, ...artifacts, archiveSha: sha256(fs.readFileSync(archive)) })
+    if (options.dryRun) { console.log('--- 将在服务器执行 ---\n' + script); return }
+    session = sshSession(readCredentials(), id)
+    session.ssh(`set -eu\nmkdir -m 700 ${quote(remote)}\n`)
+    session.scp(archive, `${remote}/release.tar.gz`)
     console.log(session.ssh(script))
     console.log(session.ssh(checkScript()))
   } finally {
-    session.close()
+    session?.close()
     fs.rmSync(archive, { force: true })
     fs.rmSync(stage, { recursive: true, force: true })
   }

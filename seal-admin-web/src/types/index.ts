@@ -223,7 +223,7 @@ export interface ConverterState {
     tokenConfigured: boolean
     tokenFingerprint?: string
   }
-  engine?: { ready: boolean; version?: string }
+  engine?: { ready: boolean; id?: string; name?: string; version?: string }
   statistics?: {
     active: number
     succeeded: number

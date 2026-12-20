@@ -10,7 +10,8 @@ output.parent.mkdir(parents=True, exist_ok=True)
 files = [ROOT / 'main/documentFormats.json', ROOT / 'main/textCodec.js', ROOT / 'LICENSE']
 files += sorted((ROOT / 'main/office').rglob('*'))
 files += [ROOT / 'mobile/web/public/fonts/NotoSansSC.ttf', ROOT / 'mobile/web/public/fonts/OFL.txt']
-files += sorted((ROOT / 'converter').rglob('*'))
+files += [ROOT / 'package.json']
+files += sorted(p for p in (ROOT / 'converter').rglob('*') if 'node_modules' not in p.parts)
 with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
     for file in files:
         if file.is_file():

@@ -22,17 +22,33 @@ function textFromDocx(bytes) {
   throw new Error('转换测试未生成可读取的 DOCX')
 }
 
-async function createManagedConverter({ controlToken, convert = convertDocument, probe, origins = ['*'] } = {}) {
+async function testRoundTrips(convert) {
+  const { 写入xlsx, 读取xlsx } = require('../main/office/xlsxCodec')
+  const { 写入pptx, 读取pptx } = require('../main/office/pptxCodec')
+  const text = '中文测试 0012'
+  const book = await 写入xlsx({ 工作表: [{ 名称: '验收', 数据: [[text, 123]] }] })
+  const slides = await 写入pptx({ 页面尺寸: { 宽: 960, 高: 540 }, 幻灯片: [
+    { id: 'p1', 文本框: [{ id: 't1', x: 40, y: 50, width: 700, height: 90, text, 字号: 24 }] },
+  ] })
+  for (const [bytes, standard, legacy, type, read] of [
+    [book, 'xlsx', 'xls', 'table', 读取xlsx], [slides, 'pptx', 'ppt', 'ppt', 读取pptx],
+  ]) {
+    const binary = await convert(bytes, standard, legacy, type)
+    const back = await convert(binary, legacy, standard, type)
+    if (!JSON.stringify(await read(back)).includes(text)) throw new Error(legacy + ' 中文往返失败')
+    await validatePdf(await convert(back, standard, 'pdf', type))
+  }
+}
+
+async function createManagedConverter({ controlToken, origins = ['*'] } = {}) {
   if (!/^[A-Za-z0-9_-]{32,256}$/.test(controlToken || '')) throw new Error('管理通道未配置')
   const settings = { enabled: false, concurrency: 1, tokenHash: '', revision: '' }
   // 仅用于已通过 /internal/ 控制通道鉴权的请求；不落盘，也不向外返回。
   const gatewayToken=crypto.randomBytes(32).toString('base64url')
   let testing = false, lastTest = null
-  let engine
-  try {
-    const version = probe ? await probe() : '内置文档转换引擎'
-    engine = { ready: Boolean(version), version: String(version).slice(0, 160), checkedAt: Date.now() }
-  } catch { engine = { ready: false, version: '', checkedAt: Date.now(), error: '转换引擎不可用' } }
+  const convert = convertDocument
+  const engine = { id: 'seal-builtin', name: '海豹办公内置文档转换引擎',
+    version: require('../package.json').version, ready: true, checkedAt: Date.now() }
   const converter = createConverterServer({ convert, origins,
     authorize: authorization => {
       const token = /^Bearer ([A-Za-z0-9_-]{32,256})$/.exec(authorization)?.[1]
@@ -75,7 +91,9 @@ async function createManagedConverter({ controlToken, convert = convertDocument,
           const docx = await convert(doc, 'doc', 'docx', 'word', {})
           if (!textFromDocx(Buffer.from(docx)).includes('海豹办公转换测试 0012')) throw new Error('中文和前导零测试失败')
           await validatePdf(await convert(docx, 'docx', 'pdf', 'word', {}))
-          lastTest = { passed: true, finishedAt: Date.now(), milliseconds: Date.now() - startedAt, checks: ['真实 DOC 二进制输出', 'DOC 重开为 DOCX', '中文和前导零保留', 'DOCX 转 PDF 且实际页树有效'] }
+          await testRoundTrips(convert)
+          lastTest = { passed: true, finishedAt: Date.now(), milliseconds: Date.now() - startedAt,
+            checks: ['DOC 转 DOCX', 'XLS 转 XLSX', 'PPT 转 PPTX', '中文和前导零保留', '三类文档导出 PDF 并验证页树'] }
           reply(res, 200, lastTest)
         } catch (error) { lastTest = { passed: false, finishedAt: Date.now(), error: String(error.message).slice(0, 200) }; reply(res, 400, lastTest) }
         finally { testing = false }

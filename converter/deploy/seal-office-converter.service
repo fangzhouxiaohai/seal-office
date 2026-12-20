@@ -1,13 +1,12 @@
 [Unit]
 Description=Seal Office Managed Document Converter
-Requires=seal-office-converter-proc.service
-After=network.target seal-office-converter-proc.service
+After=network.target
 
 [Service]
 Type=simple
 User=seal-converter
 Group=seal-converter
-RootDirectory=/opt/seal-office-converter/runtime
+RootDirectory=/opt/seal-office-converter/builtin
 WorkingDirectory=/app
 EnvironmentFile=/etc/seal-cloud/converter.env
 Environment=HOME=/tmp

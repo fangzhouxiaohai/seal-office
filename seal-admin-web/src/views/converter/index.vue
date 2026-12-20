@@ -7,7 +7,11 @@
         <el-card shadow="never">
           <div class="stat-title">转换服务</div>
           <strong class="stat-value">{{ !state.connected ? '未连接' : state.config.enabled ? '已启用' : '已暂停' }}</strong>
-          <p class="text-muted">{{ state.engine?.ready ? state.engine.version : state.error || '转换引擎不可用' }}</p>
+          <p v-if="!state.connected || !state.engine?.ready" role="alert">{{ state.error || '转换引擎不可用，请检查服务状态' }}</p>
+          <p v-else-if="state.engine.id === 'seal-builtin' && state.engine.name && state.engine.version" class="text-muted">
+            {{ state.engine.name }} · v{{ state.engine.version }}
+          </p>
+          <p v-else class="engine-warning" role="alert">未确认内置引擎，请检查部署（{{ state.engine.version || '版本未知' }}）</p>
         </el-card>
         <el-card shadow="never">
           <div class="stat-title">正在运行 / 并发上限</div>
@@ -289,7 +293,7 @@ function test() {
     if (disposed) return
     state.value = await fetchConverter()
     if (result.passed) {
-      ElMessage.success('真实 DOC 转换、重开及中文前导零检查通过')
+      ElMessage.success('文档转换自检通过')
     } else {
       ElMessage.error('转换测试未通过')
     }
@@ -332,6 +336,11 @@ onUnmounted(() => {
   margin-bottom: 8px;
   color: var(--text-3);
   font-size: 12px;
+}
+
+.engine-warning {
+  color: var(--el-color-warning);
+  overflow-wrap: anywhere;
 }
 
 .stat-value {

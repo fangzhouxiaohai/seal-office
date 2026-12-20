@@ -4,7 +4,7 @@
 
 ## 项目管理后台托管
 
-现有项目管理后台增加“文档转换”：查看引擎版本、启停、设置 1/2 并发、生成/重置访问令牌、运行真实 DOC 往返测试，以及检查最近任务的元数据。手机服务地址为 `https://seal.xingmasoft.com/api/office-converter`，令牌在后台生成后只显示一次；持久化配置只保存 SHA-256。管理控制令牌与手机访问令牌分别使用，管理通道不暴露给公网。部署和验收说明见[后台文档转换部署与验收](../../docs/后台文档转换部署与验收.md)。
+现有项目管理后台增加“文档转换”：查看引擎版本、启停、设置 1/2 并发、生成/重置访问令牌、运行真实 DOC、XLS、PPT 往返及 PDF 导出测试，以及检查最近任务的元数据。手机服务地址为 `https://seal.xingmasoft.com/api/office-converter`，令牌在后台生成后只显示一次；持久化配置只保存 SHA-256。管理控制令牌与手机访问令牌分别使用，管理通道不暴露给公网。部署和验收说明见[后台文档转换部署与验收](../docs/后台文档转换部署与验收.md)。
 
 托管模式运行 `managed.cjs`，通过现有云 API 的管理员会话管理；下面的独立部署模式继续使用 `index.cjs` 与环境变量令牌，适用于其他独立服务器。
 
@@ -13,19 +13,19 @@
 ## Linux / Docker
 
 ```sh
-docker build -f converter/Dockerfile -t seal-office-converter:1.9.11 .
+docker build -f converter/Dockerfile -t seal-office-converter:local .
 # 首次生成访问令牌，保存在自己的密码管理器中：
 node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url')+'\n')"
 # 在当前终端安全设置 SEAL_CONVERTER_TOKEN，勿提交 .env。
 docker run -d --name seal-office-converter --restart unless-stopped \
   -p 127.0.0.1:8298:8298 --cap-drop=ALL --security-opt=no-new-privileges \
   --read-only --tmpfs /tmp:rw,nosuid,size=1g --memory=2g --cpus=2 \
-  -e SEAL_CONVERTER_TOKEN seal-office-converter:1.9.11
+  -e SEAL_CONVERTER_TOKEN seal-office-converter:local
 ```
 
 在已有 HTTPS 域名的 Nginx 配置中加入 [nginx.conf.example](nginx.conf.example)。手机设置中心填写 `https://你的域名/office-converter` 和访问令牌，点击“测试连接”。浏览器允许来源可通过 `SEAL_CONVERTER_ORIGINS` 设置为逗号分隔的 H5 域名；默认允许跨域请求，但全部业务接口仍校验访问令牌。公网不要直接暴露无 TLS 的 8298 端口。
 
-若不使用 Docker，在项目根目录执行 `npm --prefix converter ci --omit=dev` 后运行 `node converter/index.cjs`。默认监听 127.0.0.1:8298，不修改系统默认程序，也不自动打开防火墙。
+若不使用 Docker，在项目根目录执行 `npm ci --ignore-scripts` 后运行 `node converter/index.cjs`。默认监听 127.0.0.1:8298，不修改系统默认程序，也不自动打开防火墙。
 
 ## 行为与限制
 

@@ -1,10 +1,16 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { spawnSync } = require('node:child_process')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
 const { parseArgs, deployScript, checkScript, tarCreateArgs } = require('./deploy-backend.cjs')
 
 const sample = { id: '20261125120000-abc123', remote: '/www/wwwroot/seal.xingmasoft.com/backend-releases/20261125120000-abc123', jarSha: 'a'.repeat(64), adminEntry: '/admin/assets/index-x.js', adminEntrySha: 'b'.repeat(64) }
-const bashSyntax = script => spawnSync('bash', ['-n'], { input: script, encoding: 'utf8' })
+const git = process.platform === 'win32' && spawnSync('where.exe', ['git.exe'], { encoding: 'utf8' }).stdout?.split(/\r?\n/)[0]
+const gitBash = git && path.resolve(path.dirname(git), '../bin/bash.exe')
+const bash = gitBash && fs.existsSync(gitBash) ? gitBash : 'bash'
+const bashSyntax = script => spawnSync(bash, ['-n'], { input: script, encoding: 'utf8' })
 
 test('参数只接受已知开关', () => {
   assert.deepEqual(parseArgs(['--check']), { check: true, dryRun: false, skipBuild: false, skipTests: false })
@@ -47,4 +53,48 @@ test('Windows 下 GNU tar 使用 --force-local 避免盘符被当成远端主机
     ['--force-local', '-cf', 'E:\\tmp\\a.tar', '-C', 'E:\\tmp\\stage', '.'])
   assert.deepEqual(tarCreateArgs('E:\\tmp\\a.tar', 'E:\\tmp\\stage', false),
     ['-cf', 'E:\\tmp\\a.tar', '-C', 'E:\\tmp\\stage', '.'])
+})
+
+test('转换服务独立验收先于切换，失败恢复原服务，体检核对引擎', () => {
+  const script = deployScript(sample)
+  assert.ok(script.includes('prepare_converter'))
+  assert.ok(script.indexOf('prepare_converter\n') < script.indexOf('switch_converter\n'))
+  assert.ok(script.includes('rollback_converter'))
+  assert.ok(script.includes('verify_converter'))
+  assert.match(script, /RootDirectory=\/opt\/seal-office-converter\/builtin/)
+  assert.doesNotMatch(script, /seal-office-converter-proc|umount/)
+  assert.match(checkScript(), /seal-builtin/)
+})
+
+test('在隔离目录切换并回滚，原引擎与服务单元均恢复', t => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'seal-worker-test-'))
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }))
+  const helper = fs.readFileSync(path.join(__dirname, 'deploy-converter.sh'), 'utf8').replace(/\r\n/g, '\n')
+  const input = `set -eu
+ID=test
+${helper}
+BASE="$PWD"
+NEXT="$BASE/next"
+PREVIOUS="$BASE/previous"
+LIVE="$BASE/builtin"
+UNIT="$BASE/unit"
+REMOTE="$BASE/backup"
+mkdir -p "$NEXT" "$LIVE" "$REMOTE" app/converter/deploy
+echo original > "$LIVE/version"
+echo original > "$REMOTE/previous-worker.service"
+echo updated > "$NEXT/version"
+echo updated > app/converter/deploy/seal-office-converter.service
+systemctl() { echo "$*" >> actions; }
+converter_control() { echo "$1" >> actions; }
+switch_converter
+grep -qx updated "$LIVE/version"
+grep -qx updated "$UNIT"
+rollback_converter
+grep -qx original "$LIVE/version"
+grep -qx original "$UNIT"
+grep -qx updated "$BASE/failed-test/version"
+grep -qx restore actions
+`
+  const result = spawnSync(bash, [], { input, cwd, encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
 })

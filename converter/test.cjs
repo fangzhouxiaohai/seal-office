@@ -43,3 +43,21 @@ test('conversion failures release the worker slot, busy clients receive 429', as
     assert.equal((await fetch(url, options)).status, 400); assert.equal(count, 2)
   } finally { release?.(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)) }
 })
+
+test('托管服务报告实际内置版本并通过真实文字、表格、演示与 PDF 自检', async t => {
+  const { createManagedConverter } = require('./managed.cjs')
+  const { server } = await createManagedConverter({ controlToken: token })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const url = 'http://127.0.0.1:' + server.address().port + '/internal/'
+  const headers = { authorization: 'Bearer ' + token }
+  assert.equal((await fetch(url + 'status')).status, 401)
+  const { engine } = await (await fetch(url + 'status', { headers })).json()
+  assert.equal(engine.id, 'seal-builtin')
+  assert.equal(engine.version, require('../package.json').version)
+  assert.equal(engine.name, '海豹办公内置文档转换引擎')
+  assert.equal(engine.ready, true)
+  const result = await (await fetch(url + 'test', { method: 'POST', headers })).json()
+  assert.equal(result.passed, true, result.error)
+  for (const type of ['DOC', 'XLS', 'PPT', 'PDF']) assert.ok(result.checks.some(item => item.includes(type)))
+})

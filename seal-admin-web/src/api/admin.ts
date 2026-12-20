@@ -134,6 +134,7 @@ export type AccessScope = 'admins' | 'roles' | 'menus'
 export function listAccess(scope: 'admins'): Promise<{ items: AdminRow[] }>
 export function listAccess(scope: 'roles'): Promise<{ items: RoleRow[] }>
 export function listAccess(scope: 'menus'): Promise<{ items: MenuRow[] }>
+export function listAccess(scope: AccessScope): Promise<{ items: AdminRow[] | RoleRow[] | MenuRow[] }>
 export function listAccess(scope: AccessScope) {
   return request.get<any, any>(`/v1/admin/access/${scope}`)
 }
