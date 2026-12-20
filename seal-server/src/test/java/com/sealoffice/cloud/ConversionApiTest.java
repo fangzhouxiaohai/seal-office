@@ -312,21 +312,22 @@ class ConversionApiTest extends CloudApiTestSupport {
 
     @Test
     void 并发上限与释放() throws Exception {
-        String[] accounts = new String[5];
-        for (int index = 0; index < 5; index++) {
-            accounts[index] = enableAccount("1390000730" + (index + 1));
+        String[] accounts = new String[21];
+        for (int index = 0; index < 21; index++) {
+            accounts[index] = enableAccount("139000073" + (index + 10));
         }
+        worker.received = new CountDownLatch(20);
         worker.mode = FakeConverter.Mode.HOLD;
-        ExecutorService pool = Executors.newFixedThreadPool(4);
+        ExecutorService pool = Executors.newFixedThreadPool(20);
         try {
             List<Future<MvcResult>> running = new ArrayList<>();
-            for (int index = 0; index < 4; index++) {
+            for (int index = 0; index < 20; index++) {
                 String token = accounts[index];
                 running.add(pool.submit(() -> post("/v1/conversion/convert", payload(), token)));
             }
-            Thread.sleep(400);
-            // 第五账号触发全局并发上限；同账号第二请求触发账号并发上限
-            MvcResult globalLimited = post("/v1/conversion/convert", payload(), accounts[4]);
+            assertTrue(worker.received.await(750, TimeUnit.MILLISECONDS), "20 个账号均应进入转换通道");
+            // 第 21 个账号触发总量保护
+            MvcResult globalLimited = post("/v1/conversion/convert", payload(), accounts[20]);
             assertEquals(429, globalLimited.getResponse().getStatus());
             MvcResult userLimited = post("/v1/conversion/convert", payload(), accounts[0]);
             assertEquals(429, userLimited.getResponse().getStatus());

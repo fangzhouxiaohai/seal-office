@@ -5,6 +5,7 @@ PREVIOUS="$BASE/previous-$ID"
 UNIT=/etc/systemd/system/seal-office-converter.service
 WORKER=seal-office-converter
 LIVE="$BASE/builtin"
+MONITOR=/etc/systemd/system/seal-converter-monitor.service
 switching=0
 
 prepare_converter() {
@@ -13,6 +14,7 @@ prepare_converter() {
   test ! -e "$PREVIOUS"
   test ! -e "$NEXT"
   systemctl is-active --quiet "$WORKER"
+  if [ -f "$MONITOR" ]; then cp -a "$MONITOR" "$REMOTE/previous-monitor.service"; fi
   cp -a "$UNIT" "$REMOTE/previous-worker.service"
   # 只使用已校验的纯净 Debian 与 Node，隔离目录不继承上一版组件。
   local rootfs node
@@ -28,11 +30,14 @@ prepare_converter() {
   for entry in null:3 zero:5 random:8 urandom:9; do
     test -e "$NEXT/dev/${entry%:*}" || mknod -m 666 "$NEXT/dev/${entry%:*}" c 1 "${entry#*:}"
   done
+  install -d -m 755 -o nobody "$NEXT/run/seal-monitor"
   cp -a app "$NEXT/app"
   chown -R root:root "$NEXT/app"
   chmod -R u=rwX,go=rX "$NEXT/app"
   # 用服务身份、随机回环端口与合成文档实测完整候选包。
-  chroot --userspec="$(id -u seal-converter):$(id -g seal-converter)" "$NEXT" /usr/local/node/bin/node /app/converter/test.cjs
+  local account="$(id -u seal-converter):$(id -g seal-converter)"
+  chroot --userspec="$account" "$NEXT" /usr/local/node/bin/node /app/converter/test.cjs
+  nice -n 15 chroot --userspec="$account" "$NEXT" /usr/local/node/bin/node /app/converter/stress.cjs --smoke
 }
 
 switch_converter() {
@@ -41,6 +46,7 @@ switch_converter() {
   systemctl stop "$WORKER"
   if [ -d "$LIVE" ]; then mv "$LIVE" "$PREVIOUS"; fi
   mv "$NEXT" "$LIVE"
+  install -m 644 app/converter/deploy/seal-converter-monitor.service "$MONITOR"
   install -m 644 app/converter/deploy/seal-office-converter.service "$UNIT"
   systemctl daemon-reload
   systemctl start "$WORKER"
@@ -49,6 +55,7 @@ switch_converter() {
 
 verify_converter() {
   systemctl is-active --quiet "$WORKER"
+  systemctl is-active --quiet seal-converter-monitor
   converter_control test
 }
 
@@ -60,6 +67,11 @@ rollback_converter() {
     fi
     if [ -d "$PREVIOUS" ]; then
       mv "$PREVIOUS" "$LIVE" || return 1
+    fi
+    if [ -f "$REMOTE/previous-monitor.service" ]; then
+      cp -a "$REMOTE/previous-monitor.service" "$MONITOR" || return 1
+    else
+      rm -f "$MONITOR" || return 1
     fi
     cp -a "$REMOTE/previous-worker.service" "$UNIT" || return 1
     systemctl daemon-reload || return 1

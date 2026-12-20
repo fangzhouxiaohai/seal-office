@@ -2,7 +2,8 @@
 const http = require('node:http')
 const crypto = require('node:crypto')
 const formats = require('./formats.cjs')
-const { convertDocument } = require('./engine.cjs')
+const { isolatedConvert } = require('./worker.cjs')
+const { Scheduler, policy, failure } = require('./scheduler.cjs')
 const { validatePdf } = require('./pdf.cjs')
 const maximumBytes = 20 * 1024 * 1024
 const bodyLimit = Math.ceil(maximumBytes / 3) * 4 + 4096
@@ -21,9 +22,42 @@ function validateConversion(input) {
   if (!bytes.length || bytes.length > maximumBytes || bytes.toString('base64') !== input.data) throw new Error('文件数据无效或超过 20 MiB')
   return { ...input, bytes }
 }
-function createConverterServer({ token, origins = ['*'], convert = convertDocument, concurrency = 2, authorize, configuration = () => ({ enabled: true }), clientIp = req => req.socket.remoteAddress, onJob = () => {} } = {}) {
+function readInput(req, signal) {
+  return new Promise((resolve,reject) => {
+    const chunks = []
+    let size = 0
+    const cleanup = () => {
+      req.off('data', data)
+      req.off('end', end)
+      req.off('error', fail)
+      signal.removeEventListener('abort', abort)
+    }
+    const fail = error => { cleanup(); reject(error) }
+    const abort = () => fail(signal.reason)
+    const data = chunk => {
+      size += chunk.length
+      if (size > bodyLimit) return fail(failure(413, '文件超过 20 MiB'))
+      chunks.push(chunk)
+    }
+    const end = () => {
+      cleanup()
+      try {
+        const {bytes, inputFormat, outputFormat, type} = validateConversion(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+        resolve({bytes, inputFormat, outputFormat, type})
+      } catch (error) { reject(error) }
+    }
+    signal.addEventListener('abort', abort, {once:true})
+    req.on('data', data).once('end', end).once('error', fail)
+  })
+}
+
+function createConverterServer({ token, origins = ['*'], convert, concurrency = 2, scheduling, sample, authorize, configuration = () => ({ enabled: true }), clientIp = req => req.socket.remoteAddress, onJob = () => {} } = {}) {
   if (!authorize && (typeof token !== 'string' || token.length < 32 || !/^[A-Za-z0-9_-]+$/.test(token))) throw new Error('转换服务访问令牌需至少 32 位随机字母或数字')
-  let active = 0
+  const queue = new Scheduler(() => {
+    const limit = typeof concurrency === 'function' ? concurrency() : concurrency
+    return {concurrency: limit, policy: scheduling ? scheduling() : policy({capacity: convert ? limit : 20})}
+  }, sample)
+  let totalMs = 0, longestMs = 0
   const snapshot = { startedAt: Date.now(), succeeded: 0, failed: 0, rejected: 0, inputBytes: 0, outputBytes: 0, recent: [] }
   const record = job => { snapshot.recent.unshift(job); snapshot.recent.length = Math.min(snapshot.recent.length, 100); try { onJob({ ...job }) } catch { console.error('Converter metadata recording failed') } }
   const clients = new Map()
@@ -49,34 +83,48 @@ function createConverterServer({ token, origins = ['*'], convert = convertDocume
     const client = clientIp(req), now = Date.now()
     for (const [key, record] of clients) if (now - record.start >= 60000) clients.delete(key)
     const rate = clients.get(client) || { start: now, count: 0 }; clients.set(client, rate)
-    const maximumConcurrent = typeof concurrency === 'function' ? concurrency() : concurrency
-    if (++rate.count > 20 || active >= maximumConcurrent) { snapshot.rejected++; reply(429, { error: '转换服务繁忙，请稍后重试' }); return }
+    const accepting = configuration().accepting !== false
+    if (!accepting || (client !== null && ++rate.count > 20) || queue.pending >= queue.settings().policy.capacity) { snapshot.rejected++; reply(429, { error: '转换服务繁忙，请稍后重试' }); return }
     if (Number(req.headers['content-length']) > bodyLimit) { reply(413, { error: '文件超过 20 MiB' }); req.resume(); return }
-    active++
-    let job
-    const controller=new AbortController(),cancel=()=>controller.abort()
-    req.once('aborted',cancel);const closed=()=>{if(!res.writableEnded)cancel()};res.once('close',closed)
+    const job = { id: crypto.randomUUID() }
+    const cancel = () => queue.cancel(job.id)
+    const closed = () => { if (!res.writableEnded) cancel() }
+    req.once('aborted', cancel)
+    res.once('close', closed)
+    // 等到获取执行槽后才消费正文，让背压留在 HTTP 连接，不在内存中展开 20 份 JSON。
     try {
-      const chunks = []; let size = 0
-      for await (const chunk of req) { size += chunk.length; if (size > bodyLimit) { reply(413, { error: '文件超过 20 MiB' }); return }; chunks.push(chunk) }
-      const input = validateConversion(JSON.parse(Buffer.concat(chunks).toString('utf8')))
-      job = { id: crypto.randomUUID(), startedAt: Date.now(), inputFormat: input.inputFormat, outputFormat: input.outputFormat, type: input.type, inputBytes: input.bytes.length }
-      if(controller.signal.aborted)throw new Error('文档转换已取消')
-      const output = await convert(input.bytes, input.inputFormat, input.outputFormat, input.type, { signal: controller.signal })
-      if(controller.signal.aborted)throw new Error('文档转换已取消')
-      if (!output?.length || output.length > maximumBytes) throw new Error('转换结果为空或超过 20 MiB')
-      if (input.outputFormat === 'pdf') await validatePdf(output)
-      snapshot.succeeded++; snapshot.inputBytes += input.bytes.length; snapshot.outputBytes += output.length
-      record({ ...job, status: 'succeeded', outputBytes: output.length, finishedAt: Date.now(), milliseconds: Date.now() - job.startedAt })
-      if (!res.destroyed) reply(200, { data: Buffer.from(output).toString('base64'), outputFormat: input.outputFormat })
+      const output = await queue.submit(job, async signal => {
+        const input = await readInput(req, signal)
+        Object.assign(job, { inputFormat: input.inputFormat, outputFormat: input.outputFormat, type: input.type, inputBytes: input.bytes.length })
+        if (!convert) return isolatedConvert(input, signal)
+        const bytes = await convert(input.bytes, input.inputFormat, input.outputFormat, input.type, {signal})
+        if (!bytes?.length || bytes.length > maximumBytes) throw new Error('转换结果为空或超过 20 MiB')
+        if (input.outputFormat === 'pdf') await validatePdf(bytes)
+        return bytes
+      })
+      const milliseconds = Date.now() - job.queuedAt
+      totalMs += milliseconds
+      longestMs = Math.max(longestMs, milliseconds)
+      snapshot.succeeded++
+      snapshot.inputBytes += job.inputBytes
+      snapshot.outputBytes += output.length
+      record({ ...job, status: 'succeeded', outputBytes: output.length, finishedAt: Date.now(), milliseconds })
+      if (!res.destroyed) reply(200, { data: output.toString('base64'), outputFormat: job.outputFormat })
     } catch (error) {
       snapshot.failed++
-      if (job) record({ ...job, status: 'failed', finishedAt: Date.now(), milliseconds: Date.now() - job.startedAt, error: String(error.message || '文档转换失败').slice(0, 200) })
-      if (!res.headersSent && !res.destroyed) reply(400, { error: error instanceof SyntaxError ? '请求数据无效' : error.message || '文档转换失败' })
-    } finally { req.off('aborted',cancel);res.off('close',closed);active-- }
+      const message = error instanceof SyntaxError ? '请求数据无效' : error.message || '文档转换失败'
+      if (job.inputFormat) record({ ...job, status: 'failed', finishedAt: Date.now(), milliseconds: Date.now() - job.queuedAt, error: message.slice(0, 200) })
+      if (!res.headersSent && !res.destroyed) reply(error.status || 400, { error: message })
+      if (!req.complete) req.resume()
+    } finally {
+      req.off('aborted', cancel)
+      res.off('close', closed)
+    }
   })
+  server.queue = queue
+  server.once('close', () => queue.close())
   server.requestTimeout = 120000; server.headersTimeout = 15000; server.keepAliveTimeout = 5000
-  server.snapshot = () => ({ ...snapshot, recent: snapshot.recent.map(job => ({ ...job })), active })
+  server.snapshot = () => ({ ...snapshot, recent: snapshot.recent.map(job => ({ ...job })), ...queue.view(), longestMs, averageMs: snapshot.succeeded ? Math.round(totalMs / snapshot.succeeded) : 0 })
   return server
 }
 if (require.main === module) {

@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 账号文档转换：Node accountConversion.cjs 的 Java 等价物。
- * 限流（每分钟 6 次/账号、账号并发 1、全局并发 4）、100 秒超时、会话撤销轮询取消、
+ * 限流（每分钟 6 次/账号、账号并发 1、全局在途 20）、100 秒超时、会话撤销轮询取消、
  * 20 MiB 上限、输出 PDF 校验与 502 形态均与 Node 逐条对应。
  */
 @RestController
@@ -34,7 +34,9 @@ public class ConversionController implements AutoCloseable {
     private static final long RATE_WINDOW = 60000L;
     private static final int RATE_PER_MINUTE = 6;
     private static final int USER_CONCURRENCY = 1;
-    private static final int GLOBAL_CONCURRENCY = 4;
+    private static final int GLOBAL_CONCURRENCY = 20;
+    // 按传输体积限制同时解码的请求，避免大文件并发挤占 Java 堆。未知长度按最大值预留。
+    private final java.util.concurrent.Semaphore inputMiB = new java.util.concurrent.Semaphore(60, true);
     private static final int CAPABILITIES_PER_WINDOW = 60;
 
     private final JdbcTemplate jdbc;
@@ -97,7 +99,7 @@ public class ConversionController implements AutoCloseable {
         ConversionCancel cancel = new ConversionCancel();
         ScheduledFuture<?> deadline = watchdog.schedule(
                 () -> cancel.abort(ApiException.of(504, "文档转换超时，原文件未修改")), timeoutMs, TimeUnit.MILLISECONDS);
-        ScheduledFuture<?> revoked = watchdog.scheduleAtFixedRate(() -> {
+        ScheduledFuture<?> revoked = watchdog.scheduleWithFixedDelay(() -> {
             try {
                 authorize(client.id(), client.sessionHash());
             } catch (ApiException error) {
@@ -105,14 +107,30 @@ public class ConversionController implements AutoCloseable {
             } catch (Exception ignored) {
                 // 数据库瞬断不中断任务，下一轮继续复核
             }
-        }, 100, 100, TimeUnit.MILLISECONDS);
+        }, 100, 500, TimeUnit.MILLISECONDS);
         try {
             if (capabilities) {
                 Map<String, Object> info = gateway.accountCapabilities(cancel);
                 authorize(client.id(), client.sessionHash());
                 return info;
             }
-            return convert(request, cancel, client);
+            long size = request.getContentLengthLong();
+            if (size > ConversionValidator.BODY_LIMIT) throw ApiException.of(413, "文档转换最多支持20 MiB");
+            int permits = size < 0 ? 27 : Math.max(1, (int) ((size + 1048575) / 1048576));
+            try {
+                while (!inputMiB.tryAcquire(permits, 100, TimeUnit.MILLISECONDS)) {
+                    if (cancel.aborted()) throw cancel.reason();
+                }
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw ApiException.of(503, "转换已中断，请稍后重试");
+            }
+            try {
+                if (cancel.aborted()) throw cancel.reason();
+                return convert(request, cancel, client);
+            } finally {
+                inputMiB.release(permits);
+            }
         } finally {
             deadline.cancel(false);
             revoked.cancel(false);
@@ -167,7 +185,7 @@ public class ConversionController implements AutoCloseable {
         Object outputFormat = result.get("outputFormat");
         Object data = result.get("data");
         long stringLimit = (long) Math.ceil(ConversionValidator.MAXIMUM_BYTES / 3.0) * 4;
-        if (!input.get("outputFormat").equals(outputFormat) || !(data instanceof String text)
+        if (!forwarded.get("outputFormat").equals(outputFormat) || !(data instanceof String text)
                 || text.length() > stringLimit) {
             throw ApiException.of(502, "转换工作进程返回的文件无效");
         }
@@ -226,7 +244,7 @@ public class ConversionController implements AutoCloseable {
         }
     }
 
-    /** 每分钟 6 次、账号并发 1、全局并发 4；超限 429 且不占用额度。 */
+    /** 每分钟 6 次、账号并发 1、全局在途 20；超限 429 且不占用额度。 */
     private void acquire(Limit limit) {
         synchronized (limitLock) {
             if (limit.count >= RATE_PER_MINUTE || limit.active >= USER_CONCURRENCY

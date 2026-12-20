@@ -1,6 +1,7 @@
 // Managed worker: conversion tokens never grant access to management routes.
 const http = require('node:http')
 const crypto = require('node:crypto')
+const { policy } = require('./scheduler.cjs')
 const net = require('node:net')
 const zlib = require('node:zlib')
 const { createConverterServer, maximumBytes } = require('./index.cjs')
@@ -42,22 +43,23 @@ async function testRoundTrips(convert) {
 
 async function createManagedConverter({ controlToken, origins = ['*'] } = {}) {
   if (!/^[A-Za-z0-9_-]{32,256}$/.test(controlToken || '')) throw new Error('管理通道未配置')
-  const settings = { enabled: false, concurrency: 1, tokenHash: '', revision: '' }
+  const settings = { enabled: false, concurrency: 1, policy: policy(), tokenHash: '', revision: '' }
   // 仅用于已通过 /internal/ 控制通道鉴权的请求；不落盘，也不向外返回。
   const gatewayToken=crypto.randomBytes(32).toString('base64url')
   let testing = false, lastTest = null
   const convert = convertDocument
   const engine = { id: 'seal-builtin', name: '海豹办公内置文档转换引擎',
     version: require('../package.json').version, ready: true, checkedAt: Date.now() }
-  const converter = createConverterServer({ convert, origins,
+  const viaGateway = Symbol('viaGateway')
+  const converter = createConverterServer({ origins,
     authorize: authorization => {
       const token = /^Bearer ([A-Za-z0-9_-]{32,256})$/.exec(authorization)?.[1]
       if(token&&token.length===gatewayToken.length&&crypto.timingSafeEqual(Buffer.from(token),Buffer.from(gatewayToken)))return true
       if (!token || settings.tokenHash.length !== 64) return false
       return crypto.timingSafeEqual(crypto.createHash('sha256').update(token).digest(), Buffer.from(settings.tokenHash, 'hex'))
-    }, configuration: () => ({ enabled: settings.enabled && engine.ready }),
-    concurrency: () => testing ? 0 : settings.concurrency,
-    clientIp: req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && net.isIP(req.headers['x-real-ip'] || '') ? req.headers['x-real-ip'] : req.socket.remoteAddress,
+    }, configuration: () => ({ enabled: settings.enabled && engine.ready, accepting: !testing }),
+    concurrency: () => settings.concurrency, scheduling: () => settings.policy,
+    clientIp: req => req[viaGateway] ? null : ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && net.isIP(req.headers['x-real-ip'] || '') ? req.headers['x-real-ip'] : req.socket.remoteAddress,
   })
   const reply = (res, status, data) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(data)) }
   const server = http.createServer(async (req, res) => {
@@ -66,22 +68,30 @@ async function createManagedConverter({ controlToken, origins = ['*'] } = {}) {
     if (header.length !== expected.length || !crypto.timingSafeEqual(header, expected)) { reply(res, 401, { error: '管理通道鉴权失败' }); return }
     try {
       if((req.url==='/internal/convert'&&req.method==='POST')||(req.url==='/internal/capabilities'&&req.method==='GET')){
+        req[viaGateway] = true
         req.url=req.url==='/internal/convert'?'/v1/convert':'/v1/capabilities';req.headers.authorization='Bearer '+gatewayToken
         converter.emit('request',req,res);return
       }
-      if (req.url === '/internal/status' && req.method === 'GET') { reply(res, 200, { engine, settings: { enabled: settings.enabled, concurrency: settings.concurrency, revision: settings.revision }, statistics: converter.snapshot(), testing, lastTest, maximumBytes, timeoutSeconds: 90 }); return }
+      if (req.url === '/internal/status' && req.method === 'GET') { reply(res, 200, { engine, settings: { enabled: settings.enabled, concurrency: settings.concurrency, policy: settings.policy, revision: settings.revision }, statistics: converter.snapshot(), testing, lastTest, maximumBytes, timeoutSeconds: 90 }); return }
+      if (req.url === '/internal/cancel' && req.method === 'POST') {
+        let raw = ''
+        for await (const chunk of req) { raw += chunk; if (raw.length > 256) throw new Error() }
+        if (!converter.queue.cancel(JSON.parse(raw).id)) return reply(res, 409, {error:'任务已经结束，请刷新列表'})
+        return reply(res, 200, { cancelled: true })
+      }
       if (req.url === '/internal/config' && req.method === 'POST') {
         let raw = ''
         for await (const chunk of req) { raw += chunk; if (raw.length > 4096) throw new Error('配置过大') }
         const input = JSON.parse(raw)
         if (typeof input.enabled !== 'boolean' || ![1, 2].includes(input.concurrency) || !/^(?:[a-f0-9]{64})?$/.test(input.tokenHash || '') || typeof input.revision !== 'string' || input.revision.length > 80) throw new Error('配置无效')
         if (input.enabled && (!engine.ready || !input.tokenHash)) throw new Error('请先准备转换引擎和访问令牌')
-        Object.assign(settings, { enabled: input.enabled, concurrency: input.concurrency, tokenHash: input.tokenHash, revision: input.revision })
+        Object.assign(settings, { enabled: input.enabled, concurrency: input.concurrency, policy: policy(input.policy), tokenHash: input.tokenHash, revision: input.revision })
+        converter.queue.tick()
         reply(res, 200, { applied: true }); return
       }
       if (req.url === '/internal/test' && req.method === 'POST') {
         if (!engine.ready) { reply(res, 503, { error: '转换引擎不可用' }); return }
-        if (testing || converter.snapshot().active) { reply(res, 409, { error: '已有转换任务运行，请完成后再测试' }); return }
+        if (testing || converter.snapshot().pending) { reply(res, 409, { error: '已有转换任务运行，请完成后再测试' }); return }
         testing = true
         const startedAt = Date.now()
         try {
@@ -103,6 +113,7 @@ async function createManagedConverter({ controlToken, origins = ['*'] } = {}) {
     } catch { reply(res, 400, { error: '转换配置无效' }) }
   })
   server.requestTimeout = 120000; server.headersTimeout = 15000
+  server.once('close', () => converter.queue.close())
   return { server, converter }
 }
 if (require.main === module) createManagedConverter({ controlToken: process.env.SEAL_CONVERTER_CONTROL_TOKEN })

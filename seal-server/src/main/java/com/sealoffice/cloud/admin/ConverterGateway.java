@@ -1,6 +1,7 @@
 package com.sealoffice.cloud.admin;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sealoffice.cloud.conversion.QueuePolicy;
 import com.sealoffice.cloud.common.ApiException;
 import com.sealoffice.cloud.config.SealProperties;
 import com.sealoffice.cloud.security.CryptoUtil;
@@ -65,7 +66,7 @@ public class ConverterGateway {
     /** 与 Node [1,2].includes(concurrency) 等价：接受整数值 1 或 2（含 1.0/2.0） */
     private static boolean validConcurrency(Object value) {
         return value instanceof Number number
-                && number.doubleValue() == Math.rint(number.doubleValue())
+                && number.doubleValue() == number.intValue()
                 && (number.intValue() == 1 || number.intValue() == 2);
     }
 
@@ -95,6 +96,7 @@ public class ConverterGateway {
                 throw new IllegalStateException("转换配置文件无效", error);
             }
         }
+        initial.put("policy", QueuePolicy.parse(initial.get("policy")));
         this.settings = initial;
     }
 
@@ -104,6 +106,7 @@ public class ConverterGateway {
         String tokenHash = (String) settings.get("tokenHash");
         config.put("enabled", settings.get("enabled"));
         config.put("concurrency", settings.get("concurrency"));
+        config.put("policy", settings.get("policy"));
         config.put("tokenConfigured", !tokenHash.isEmpty());
         config.put("tokenFingerprint", tokenHash.isEmpty() ? "" : tokenHash.substring(0, 12));
         config.put("updatedAt", settings.get("updatedAt"));
@@ -160,6 +163,7 @@ public class ConverterGateway {
             if (rotate) {
                 next.put("tokenHash", CryptoUtil.sha256(token));
             } else {
+                if (input.containsKey("policy")) next.put("policy", QueuePolicy.parse(input.get("policy")));
                 next.put("enabled", input.get("enabled"));
                 next.put("concurrency", ((Number) input.get("concurrency")).intValue());
             }
@@ -189,6 +193,11 @@ public class ConverterGateway {
             }
             return result;
         }
+    }
+
+    public Map<String, Object> cancel(String id) {
+        if (id == null || !id.matches("[a-f0-9-]{36}")) throw ApiException.of(400, "任务编号无效");
+        return worker("cancel", "POST", Map.of("id", id), 10000);
     }
 
     /** 转换自检：工作进程执行一次端到端试转 */

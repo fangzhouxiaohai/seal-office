@@ -1,0 +1,16 @@
+[Unit]
+Description=Seal Office converter resource sampler
+PartOf=seal-office-converter.service
+
+[Service]
+Type=simple
+User=nobody
+ExecStart=/usr/bin/python3 -I -B /opt/seal-office-converter/builtin/app/converter/deploy/monitor.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectHome=true
+MemoryLimit=48M
+UMask=0022

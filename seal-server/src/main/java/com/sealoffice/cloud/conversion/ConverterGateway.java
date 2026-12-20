@@ -131,6 +131,7 @@ public class ConverterGateway implements AutoCloseable {
         Map<String, Object> config = new LinkedHashMap<>();
         config.put("enabled", current.enabled());
         config.put("concurrency", current.concurrency());
+        config.put("policy", current.policy());
         config.put("tokenConfigured", !current.tokenHash().isEmpty());
         config.put("tokenFingerprint", current.tokenHash().isEmpty() ? "" : current.tokenHash().substring(0, 12));
         config.put("updatedAt", current.updatedAt());
@@ -210,7 +211,7 @@ public class ConverterGateway implements AutoCloseable {
     private Map<String, Object> apply(Map<String, Object> input, boolean rotate, Runnable reauthorize) {
         boolean valid = rotate || input != null && input.get("enabled") instanceof Boolean
                 && input.get("concurrency") instanceof Number number
-                && (number.intValue() == 1 || number.intValue() == 2);
+                && (number.doubleValue() == 1 || number.doubleValue() == 2);
         if (!valid) {
             throw ApiException.of(400, "启停或并发配置无效");
         }
@@ -220,7 +221,8 @@ public class ConverterGateway implements AutoCloseable {
                 rotate ? previous.enabled() : (Boolean) input.get("enabled"),
                 rotate ? previous.concurrency() : ((Number) input.get("concurrency")).intValue(),
                 rotate ? CryptoUtil.sha256(token) : previous.tokenHash(),
-                UUID.randomUUID().toString(), System.currentTimeMillis());
+                UUID.randomUUID().toString(), System.currentTimeMillis(),
+                rotate || !input.containsKey("policy") ? previous.policy() : QueuePolicy.parse(input.get("policy")));
         reauthorize.run();
         worker("config", "POST", settingsBody(next), DEFAULT_TIMEOUT, null);
         try {
@@ -275,7 +277,7 @@ public class ConverterGateway implements AutoCloseable {
                 .header("Content-Type", "application/json");
         try {
             if (body != null) {
-                builder.method(method, HttpRequest.BodyPublishers.ofString(om.writeValueAsString(body)));
+                builder.method(method, HttpRequest.BodyPublishers.ofByteArray(om.writeValueAsBytes(body)));
             } else {
                 builder.method(method, HttpRequest.BodyPublishers.noBody());
             }
@@ -344,7 +346,7 @@ public class ConverterGateway implements AutoCloseable {
 
     private ConverterSettings load() {
         if (!Files.isRegularFile(settingsFile)) {
-            return new ConverterSettings(false, 1, "", UUID.randomUUID().toString(), System.currentTimeMillis());
+            return new ConverterSettings(false, 1, "", UUID.randomUUID().toString(), System.currentTimeMillis(), QueuePolicy.parse(null));
         }
         try {
             Map<String, Object> saved = om.readValue(Files.readString(settingsFile, StandardCharsets.UTF_8), Map.class);
@@ -353,14 +355,14 @@ public class ConverterGateway implements AutoCloseable {
             Object tokenHash = saved.get("tokenHash");
             Object revision = saved.get("revision");
             Object updatedAt = saved.get("updatedAt");
-            if (!(enabled instanceof Boolean) || !(concurrency instanceof Number)
+            if (!(enabled instanceof Boolean) || !(concurrency instanceof Number n) || n.doubleValue() != n.intValue()
                     || tokenHash != null && !(tokenHash instanceof String)
                     || !(revision instanceof String)) {
                 throw new IllegalStateException("转换配置文件无效");
             }
             return ConverterSettings.of((Boolean) enabled, ((Number) concurrency).intValue(),
                     tokenHash == null ? "" : (String) tokenHash, (String) revision,
-                    updatedAt instanceof Number ? ((Number) updatedAt).longValue() : System.currentTimeMillis());
+                    updatedAt instanceof Number ? ((Number) updatedAt).longValue() : System.currentTimeMillis(), saved.get("policy"));
         } catch (IllegalStateException error) {
             throw error;
         } catch (Exception error) {
@@ -394,6 +396,7 @@ public class ConverterGateway implements AutoCloseable {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("enabled", value.enabled());
         body.put("concurrency", value.concurrency());
+        body.put("policy", value.policy());
         body.put("tokenHash", value.tokenHash());
         body.put("revision", value.revision());
         body.put("updatedAt", value.updatedAt());

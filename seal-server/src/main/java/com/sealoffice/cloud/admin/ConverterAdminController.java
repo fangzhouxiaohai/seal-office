@@ -53,6 +53,7 @@ public class ConverterAdminController {
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("enabled", config.get("enabled"));
         detail.put("concurrency", config.get("concurrency"));
+        if (input.containsKey("policy")) detail.put("policy", config.get("policy"));
         audit.record(actor, "converter-config", writeJson(detail));
         return result;
     }
@@ -64,6 +65,17 @@ public class ConverterAdminController {
         Map<String, Object> result = converter.update(Map.of(), true, reauthorize("converter:write"));
         Map<String, Object> config = castConfig(result.get("config"));
         audit.record(actor, "converter-token-reset", String.valueOf(config.get("tokenFingerprint")));
+        return result;
+    }
+
+    @PostMapping("/v1/admin/converter/cancel")
+    public Map<String, Object> cancel(@RequestBody Map<String, Object> input) {
+        AdminPrincipal actor = AdminSessionController.actor();
+        require(actor, "converter:write");
+        reauthorize("converter:write").run();
+        String id = String.valueOf(input.get("id"));
+        Map<String, Object> result = converter.cancel(id);
+        audit.record(actor, "converter-cancel", id);
         return result;
     }
 

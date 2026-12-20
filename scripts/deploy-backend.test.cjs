@@ -57,6 +57,7 @@ test('Windows 下 GNU tar 使用 --force-local 避免盘符被当成远端主机
 
 test('转换服务独立验收先于切换，失败恢复原服务，体检核对引擎', () => {
   const script = deployScript(sample)
+  assert.match(script, /tar --no-overwrite-dir --no-same-owner -xzf release\.tar\.gz\nchmod 700 "\$REMOTE"/)
   assert.ok(script.includes('prepare_converter'))
   assert.ok(script.indexOf('prepare_converter\n') < script.indexOf('switch_converter\n'))
   assert.ok(script.includes('rollback_converter'))
@@ -78,12 +79,14 @@ NEXT="$BASE/next"
 PREVIOUS="$BASE/previous"
 LIVE="$BASE/builtin"
 UNIT="$BASE/unit"
+MONITOR="$BASE/monitor"
 REMOTE="$BASE/backup"
 mkdir -p "$NEXT" "$LIVE" "$REMOTE" app/converter/deploy
 echo original > "$LIVE/version"
 echo original > "$REMOTE/previous-worker.service"
 echo updated > "$NEXT/version"
 echo updated > app/converter/deploy/seal-office-converter.service
+echo sampler > app/converter/deploy/seal-converter-monitor.service
 systemctl() { echo "$*" >> actions; }
 converter_control() { echo "$1" >> actions; }
 switch_converter
@@ -92,6 +95,7 @@ grep -qx updated "$UNIT"
 rollback_converter
 grep -qx original "$LIVE/version"
 grep -qx original "$UNIT"
+test ! -e "$MONITOR"
 grep -qx updated "$BASE/failed-test/version"
 grep -qx restore actions
 `

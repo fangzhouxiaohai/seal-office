@@ -1,6 +1,7 @@
 [Unit]
 Description=Seal Office Managed Document Converter
 After=network.target
+Wants=seal-converter-monitor.service
 
 [Service]
 Type=simple
@@ -10,6 +11,7 @@ RootDirectory=/opt/seal-office-converter/builtin
 WorkingDirectory=/app
 EnvironmentFile=/etc/seal-cloud/converter.env
 Environment=HOME=/tmp
+Environment=SEAL_METRICS_FILE=/run/seal-monitor/resources.json
 Environment=PATH=/usr/local/node/bin:/usr/bin:/bin
 ExecStart=/usr/local/node/bin/node /app/converter/managed.cjs
 Restart=on-failure
@@ -23,6 +25,8 @@ ProtectHome=true
 CapabilityBoundingSet=
 MemoryLimit=2G
 CPUShares=512
+CPUQuota=180%
+LimitCORE=0
 LimitNOFILE=1024
 LimitNPROC=256
 TimeoutStopSec=100

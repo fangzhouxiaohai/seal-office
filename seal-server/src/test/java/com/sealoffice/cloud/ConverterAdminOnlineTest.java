@@ -112,6 +112,22 @@ class ConverterAdminOnlineTest extends AdminTestSupport {
     }
 
     @Test
+    void 保存队列策略并拒绝越界配置() throws Exception {
+        String root = rootLogin();
+        Map<String, Object> policy = Map.of("capacity", 16, "adaptive", false, "queueSeconds", 35,
+                "cpuLimit", 70, "memoryLimit", 80);
+        JsonNode saved = body(patch("/v1/admin/converter", Map.of("enabled", true, "concurrency", 2, "policy", policy), root, ip));
+        assertEquals(16, saved.path("config").path("policy").path("capacity").asInt());
+        assertEquals(policy, WORKER_CONFIG.get().get("policy"));
+        for (Object invalid : List.of(21, 0, 1.2, "20")) {
+            assertEquals(400, patch("/v1/admin/converter", Map.of("enabled", true, "concurrency", 2,
+                    "policy", Map.of("capacity", invalid)), root, ip).getResponse().getStatus());
+        }
+        assertEquals(16, body(patch("/v1/admin/converter", Map.of("enabled", true, "concurrency", 1), root, ip))
+                .path("config").path("policy").path("capacity").asInt());
+    }
+
+    @Test
     void 更新启停并发并落审计() throws Exception {
         String root = rootLogin();
         JsonNode result = body(patch("/v1/admin/converter", Map.of("enabled", true, "concurrency", 2), root, ip));

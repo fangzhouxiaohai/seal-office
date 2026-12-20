@@ -3,6 +3,7 @@ import { expireSession, readToken } from '@/utils/session'
 import type {
   AdminRow,
   ConverterState,
+  QueuePolicy,
   DashboardStats,
   MenuRow,
   OverviewData,
@@ -83,7 +84,11 @@ export function fetchConverter() {
   return request.get<any, ConverterState>('/v1/admin/converter')
 }
 
-export function saveConverter(data: { enabled: boolean; concurrency: number }) {
+export function cancelConversion(id: string) {
+  return request.post('/v1/admin/converter/cancel', { id })
+}
+
+export function saveConverter(data: { enabled: boolean; concurrency: number; policy: QueuePolicy }) {
   return request.patch<any, ConverterState>('/v1/admin/converter', data)
 }
 

@@ -57,6 +57,12 @@ function readCredentials() {
 }
 
 function run(command, args, options = {}) {
+  // npm run 注入的项目级 allow-scripts 不能传给另一份锁文件的 npm ci。
+  if (command === 'npm') {
+    const env = { ...process.env }
+    for (const key of Object.keys(env)) if (/^npm_config_allow_scripts$/i.test(key)) delete env[key]
+    options = { env, ...options }
+  }
   const result = spawnSync(command, args, { encoding: 'utf8', windowsHide: true, shell: process.platform === 'win32' && /^(npm|mvn)$/.test(command), ...options })
   if (result.error || result.status !== 0) {
     throw new Error(`${command} ${args.join(' ')} 失败：${(result.stderr || result.stdout || result.error?.message || '').trim().slice(-2000)}`)
@@ -106,15 +112,19 @@ function stageConverter(app) {
     fs.copyFileSync(path.join(ROOT, 'converter', name), path.join(app, name))
   }
   run('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-bin-links', '--prefer-offline', '--no-audit', '--no-fund'], { cwd: app })
+  run(process.execPath, [path.join(ROOT, 'converter/compact-xls.cjs')], {cwd:app})
   fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ version }))
   for (const file of ['main/office', 'main/documentFormats.json',
     'main/textCodec.js', 'mobile/web/public/fonts/NotoSansSC.ttf', 'mobile/web/public/fonts/OFL.txt',
-    'converter/index.cjs', 'converter/managed.cjs', 'converter/engine.cjs', 'converter/formats.cjs', 'converter/pdf.cjs', 'converter/test.cjs']) {
+    'converter/index.cjs', 'converter/managed.cjs', 'converter/engine.cjs', 'converter/formats.cjs', 'converter/pdf.cjs', 'converter/test.cjs', 'converter/worker.cjs',
+    'converter/scheduler.cjs','converter/scheduler.test.cjs','converter/stress.cjs','converter/deploy/monitor.py','converter/deploy/seal-converter-monitor.service']) {
     fs.cpSync(path.join(ROOT, file), path.join(app, file), {
       recursive: true, filter: name => !/\.test\.js$|__fixtures__$/.test(name),
     })
   }
-  console.log(run(process.execPath, ['converter/test.cjs'], { cwd: app }))
+  for (const args of [['converter/test.cjs'], ['converter/scheduler.test.cjs'], ['converter/stress.cjs','--memory']]) {
+    console.log(run(process.execPath, args, { cwd: app }))
+  }
 }
 
 function converterControl() {
@@ -133,7 +143,8 @@ exec 9>/run/lock/seal-office-backend.lock
 flock -n 9
 cd "$REMOTE"
 test "$(sha256sum release.tar.gz | cut -d' ' -f1)" = ${quote(archiveSha || '')}
-tar -xzf release.tar.gz
+tar --no-overwrite-dir --no-same-owner -xzf release.tar.gz
+chmod 700 "$REMOTE"
 mkdir -p app/converter/deploy
 cat >app/converter/deploy/seal-office-converter.service <<'UNITFILE'
 ${source('../converter/deploy/seal-office-converter.service')}
@@ -277,4 +288,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error('后端部署中止：' + error.message); process.exitCode = 1 })
-module.exports = { parseArgs, deployScript, checkScript, locateArtifacts, tarCreateArgs }
+module.exports = { stageConverter, parseArgs, deployScript, checkScript, locateArtifacts, tarCreateArgs }

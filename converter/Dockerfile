@@ -2,6 +2,8 @@ FROM node:22-bookworm-slim
 WORKDIR /app
 COPY converter/package.json converter/package-lock.json /app/
 RUN npm ci --omit=dev --no-audit --no-fund
+COPY converter/compact-xls.cjs /app/converter/
+RUN node converter/compact-xls.cjs
 COPY package.json /app/package.json
 COPY main/documentFormats.json main/textCodec.js /app/main/
 COPY main/office /app/main/office

@@ -31,7 +31,7 @@ for attempt in range(20):
         time.sleep(1)
 
 if mode == 'idle':
-    if state['statistics']['active'] or state['testing']:
+    if state['statistics'].get('pending',state['statistics']['active']) or state['testing']:
         sys.exit('转换服务仍有任务，请稍后重试')
     sys.exit(0)
 
@@ -49,6 +49,20 @@ engine = state['engine']
 if not engine['ready'] or engine.get('id') != 'seal-builtin' or engine['version'] != version:
     sys.exit('工作进程引擎或版本不符合预期')
 print(engine['name'], engine['version'], 'enabled=', config['enabled'], 'concurrency=', config['concurrency'])
+if mode in ('test', 'check'):
+    # 同一 JAR 重发时无需等待 Java 启动，采样器此时可能还没有首个完整样本。
+    for _ in range(8):
+        if state['statistics'].get('resources'):
+            break
+        time.sleep(1)
+        state = request('status')
+    stats = state['statistics']
+    policy = dict(capacity=20, adaptive=True, queueSeconds=60, cpuLimit=75, memoryLimit=80)
+    policy.update(config.get('policy', {}))
+    if (not stats.get('resources') or stats['resources'].get('limitMiB') != 2048 or
+            state['settings'].get('policy') != policy or stats.get('capacity') != policy['capacity']):
+        sys.exit('资源采样或任务容量异常')
+    print('容量', stats['capacity'], '执行中', stats['active'], '排队', stats['queued'], '资源', stats['resources'])
 if mode == 'test':
     result = request('test', {})
     if not result['passed']:

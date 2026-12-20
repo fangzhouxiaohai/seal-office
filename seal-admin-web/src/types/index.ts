@@ -212,6 +212,14 @@ export interface ConverterJob {
   error?: string
 }
 
+export interface QueuePolicy {
+  adaptive: boolean
+  capacity: number
+  queueSeconds: number
+  cpuLimit: number
+  memoryLimit: number
+}
+
 export interface ConverterState {
   connected: boolean
   error?: string
@@ -219,6 +227,7 @@ export interface ConverterState {
   config: {
     enabled: boolean
     concurrency: number
+    policy?: QueuePolicy
     endpoint: string
     tokenConfigured: boolean
     tokenFingerprint?: string
@@ -228,6 +237,19 @@ export interface ConverterState {
     active: number
     succeeded: number
     failed: number
+    effective: number
+    pending: number
+    capacity: number
+    queued: number
+    timedOut: number
+    rejected: number
+    cancelled: number
+    crashes: number
+    averageMs: number
+    longestMs: number
+    reason: string
+    tasks: { id: string; queuedAt: number; startedAt?: number; inputFormat?: string; outputFormat?: string }[]
+    resources?: { cpu: number; memory: number; totalMiB: number; availableMiB: number; serviceMiB: number; limitMiB: number }
     recent: ConverterJob[]
   }
   lastTest?: { passed: boolean; finishedAt: number }

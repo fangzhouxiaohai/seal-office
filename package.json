@@ -23,6 +23,7 @@
     "verify:dialogs": "node scripts/verify-dialog-viewport.cjs",
     "verify:cloud-drag": "electron scripts/verify-cloud-drag-electron.cjs",
     "check:office-free": "node scripts/check-office-free.cjs --check",
+    "test:converter:stress": "node scripts/stress-converter.cjs",
     "icons:files": "electron build/make-file-icons.cjs",
     "pack": "npm --prefix mobile run pack:android",
     "dist": "npm --prefix mobile run pack:android",
