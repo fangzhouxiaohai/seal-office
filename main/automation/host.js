@@ -1,12 +1,16 @@
 const { BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
 const { pathToFileURL } = require('url')
-const { validate, catalog, runPDF, check, limit } = require('./protocol')
+const { validate, catalog, runPDF, check, limit, verifyRoundTrip } = require('./protocol')
 
 // Windows GUI 子进程没有可靠的标准输入，使用随机命名的单连接管道。
-function receive(key) {
+function receive(key, dir) {
   const name = require('crypto').createHash('sha256').update(key).digest('hex')
-  const pipe = '\\\\.\\pipe\\seal-' + name
+  const pipe = process.platform === 'win32' ? '\\\\.\\pipe\\seal-' + name : path.join(dir, 'task.sock')
+  if (process.platform !== 'win32') {
+    const stat = require('fs').lstatSync(dir)
+    check(stat.isDirectory() && stat.uid === process.getuid() && !(stat.mode & 0o077), '任务目录权限错误')
+  }
   return new Promise((resolve, reject) => {
     const server = require('net').createServer((socket) => {
       server.close()
@@ -102,6 +106,11 @@ async function execute(req) {
     source = await read(bytes)
     if (save) check(!source.警告?.length, '导入存在兼容风险，已停止写入。' + (source.警告 || []).join('、'))
   }
+  for (const step of req.steps)
+    if (step.op === 'image') {
+      step.mime = 'image/' + require('../office/imageData').解码图片数据(step.data).格式
+      step.id = require('crypto').createHash('sha256').update(Buffer.from(step.data, 'base64')).digest('hex')
+    }
   const { model, summary } = await edit({ format: req.format, steps: req.steps, source, save })
   const result = { summary, warnings: source?.警告 || [] }
   if (save) {
@@ -109,6 +118,7 @@ async function execute(req) {
     const bytes = Buffer.from(await write(model))
     check(bytes.length <= limit, '结果超过 8 MiB')
     const reopened = await read(bytes)
+    verifyRoundTrip(req.format, model, reopened)
     check(!reopened.警告?.length, '回读存在兼容风险。' + (reopened.警告 || []).join('、'))
     result.data = bytes.toString('base64')
   }
@@ -119,13 +129,13 @@ exports.start = async (app) => {
   const key = process.env.SEAL_AUTOMATION_NONCE
   delete process.env.SEAL_AUTOMATION_NONCE
   if (
-    process.platform !== 'win32' ||
+    !['win32', 'linux', 'darwin'].includes(process.platform) ||
     !/^[a-f0-9]{64}$/.test(key || '') ||
     !app.commandLine.hasSwitch('user-data-dir')
   )
     return app.exit(2)
   setTimeout(() => app.exit(3), 45000).unref()
-  const connection = await receive(key).catch(() => null)
+  const connection = await receive(key, app.commandLine.getSwitchValue('user-data-dir')).catch(() => null)
   if (!connection) return app.exit(2)
   const { socket, raw } = connection
   let authenticated = false

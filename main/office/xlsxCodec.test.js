@@ -548,6 +548,17 @@ describe('xlsxCodec：工作表图片往返', () => {
     expect(读回.警告).not.toContain('绘图对象未导入')
   })
 
+  it('单锚点图片保留单元格内的精确偏移',async()=>{
+    const book=new ExcelJS.Workbook()
+    const id=book.addImage({buffer:Buffer.from(一像素png,'base64'),extension:'png'})
+    book.addWorksheet('图片').addImage(id,{tl:{nativeCol:1,nativeRow:2,nativeColOff:12345,nativeRowOff:67890},ext:{width:40,height:24}})
+    const first=await 读取xlsx(await book.xlsx.writeBuffer())
+    const 图片=first.工作表列表[0].元数据.图片
+    expect(图片[0]).toMatchObject({横偏移:12345,纵偏移:67890})
+    const second=await 读取xlsx(await 写入xlsx({工作表:[{名称:'图片',数据:[],图片}]}))
+    expect(second.工作表列表[0].元数据.图片).toEqual(图片)
+    expect(second.警告).not.toContain('绘图对象未导入')
+  })
   it('普通双锚点图片读入为像素尺寸', async () => {
     const 工作簿 = new ExcelJS.Workbook()
     const 表 = 工作簿.addWorksheet('图片')

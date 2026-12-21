@@ -87,7 +87,10 @@ async function 读取正文图片(压缩包, 正文, 警告, 部件 = 'word/docu
         信息 = { 字节, ...读取图片信息(字节) }
         缓存.set(包内路径, 信息)
       }
-      const 尺寸 = 内容.match(/<wp:extent(?=[\s/>])[^>]*>/)?.[0] || ''
+      // 某些导出器只在图片自身的变换节点记录尺寸，避免误用扩展列表中的 a:ext。
+      const 尺寸 = 内容.match(/<wp:extent(?=[\s/>])[^>]*>/)?.[0] ??
+        内容.match(/<pic:spPr\b[^>]*>[\s\S]*?<a:xfrm\b[^>]*>([\s\S]*?)<\/a:xfrm>/)?.[1]
+          ?.match(/<a:ext(?=[\s/>])[^>]*>/)?.[0] ?? ''
       const Vml = 匹配[1] === 'pict'
       const 宽 = Vml ? Vml尺寸(内容, 'width') ?? 信息.宽 : Number(属性(尺寸, 'cx')) / 9525
       const 高 = Vml ? Vml尺寸(内容, 'height') ?? 信息.高 : Number(属性(尺寸, 'cy')) / 9525

@@ -4,17 +4,23 @@
 
 # 海豹办公 Seal Office
 
-海豹办公提供 Windows、Ubuntu、移动端及网页版，支持文字、表格、演示文稿编辑，以及 PDF 阅读和页面处理。**[直接使用网页版](https://seal.xingmasoft.com/office/)**。首页与打开的文件共用固定在窗口底部的多标签栏。界面采用海豹办公自己的布局与操作语言；Office 文件只支持部分格式和对象往返，基础功能范围见[功能范围与已知限制](docs/v1.6.3-WPS对标与已知限制.md)，新建弹窗、打印和模板内容见[1.8.1 升级说明](docs/v1.8.1-打印与模板升级.md)，DOCX 导入修复见[1.8.2 升级说明](docs/v1.8.2-DOCX导入修复.md)与[1.8.3 升级说明](docs/v1.8.3-DOCX导入修复.md)。
+海豹办公提供 Windows、macOS、Ubuntu、移动端及网页版，支持文字、表格、演示文稿编辑，以及 PDF 阅读和页面处理。**[直接使用网页版](https://seal.xingmasoft.com/office/)**。首页与打开的文件共用固定在窗口底部的多标签栏。界面采用海豹办公自己的布局与操作语言；Office 文件只支持部分格式和对象往返，基础功能范围见[功能范围与已知限制](docs/v1.6.3-WPS对标与已知限制.md)，新建弹窗、打印和模板内容见[1.8.1 升级说明](docs/v1.8.1-打印与模板升级.md)，DOCX 导入修复见[1.8.2 升级说明](docs/v1.8.2-DOCX导入修复.md)与[1.8.3 升级说明](docs/v1.8.3-DOCX导入修复.md)。
 
 主进程按文件、Office、PDF、系统和模型服务拆分 IPC；渲染层统一通过 `renderer/src/ipc/bridge.ts` 类型安全调用。
 
-当前桌面与移动客户端版本为 **2.8.6**，移动构建号为 **20806**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.5 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.5) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.5)，成品校验与限制见[2.8.5 打包与发布验收](docs/verification/v2.8.5/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
+当前桌面与移动客户端版本为 **2.8.7**，移动构建号为 **20807**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.5 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.5) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.5)，成品校验与限制见[2.8.5 打包与发布验收](docs/verification/v2.8.5/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
 
-见 [2.8.6 更新说明](docs/release-notes/v2.8.6.md)。Windows 右键新建文件时，建议选择桌面或文档目录。系统应用目录可能限制文件读取。
+见 [2.8.7 更新说明](docs/release-notes/v2.8.7.md)。Windows 右键新建文件时，建议选择桌面或文档目录。系统应用目录可能限制文件读取。
 
 [2.8.6 发布验收与后续兼容性回归](docs/verification/v2.8.6/README.md)记录了各端构建、更新检查和下载校验。主分支在发布后修复了部分 PPTX 母版占位符误报、标题正文重叠、默认文字格式丢失和保存后多出页码的问题。已发布的 2.8.6 安装包不含这些后续修复。
 
 账号、云空间、PPT 市场与知识库的范围及验收门槛见[云端与知识库升级计划](docs/下一版云端与知识库升级计划.md)。
+
+## 2.8.7 文档兼容与自动化
+
+[新版特性](docs/release-notes/v2.8.7.md) · [升级计划](2.8.7升级计划.md)
+
+修复 DOCX 图片缺少外框尺寸时丢失、XLSX 单锚点图片偏移丢失、PPTX 空段落解析错误和 PDF 新页方向不一致。桌面接口新增图片、图表、排版、分组汇总、幻灯片对象和 PDF 页面操作，共 115 项。技能在独立进程内调用编辑器并回读保存结果。文字和表格图表为图片，PPT 图表为原生对象。分组汇总输出静态工作表，尚不能刷新 Excel 原生透视缓存。
 
 ## 海豹办公本机技能
 
@@ -26,7 +32,7 @@
 
 > $seal-office 根据这份费用明细生成一张带合计公式的预算表和两页汇报，保留原件，用海豹办公打开并核对。
 
-### Windows 本机编辑接口 v1（主分支新增）
+### Windows、macOS 与 Linux 本机编辑接口 v1
 
 技能的 `native` 命令可直接调用海豹办公内置编辑器。Word 可排版和替换文字，表格可批量读写、计算和排序，演示可调整文本框、备注和切换效果，PDF 可合并、重排和添加文字。完整参数以 `native --list` 为准。[使用说明和示例](https://github.com/fangzhouxiaohai/seal-office-skill#直接调用内置编辑器)。
 
@@ -40,7 +46,7 @@ Set-Location ..\seal-office-skill
 .\seal.ps1 native --spec examples/native-inspect.json --source 预算.xlsx
 ```
 
-每次任务使用独立的临时配置和随机命名管道。普通窗口不监听命令。任务只接收文件字节和白名单步骤，无权操作当前窗口、运行脚本或指定保存路径。技能负责在本机另存副本。输入合计与输出各限 8 MiB，最多 200 步。Office 导入或回读产生兼容性警告时停止写入，请保留原件并在桌面端核对。详见[协议和安全边界](main/automation/README.md)。
+每次任务使用独立的临时配置，Windows 使用随机命名管道，macOS 和 Linux 使用私有目录内的 Unix 域套接字。普通窗口不监听命令。任务只接收文件字节和白名单步骤，无权操作当前窗口、运行脚本或指定保存路径。技能负责在本机另存副本。输入合计与输出各限 8 MiB，最多 200 步。Office 导入或回读产生兼容性警告时停止写入，请保留原件并在桌面端核对。详见[协议和安全边界](main/automation/README.md)。
 
 技能采用独立的 MIT 许可，海豹办公本体仍适用下方许可。
 

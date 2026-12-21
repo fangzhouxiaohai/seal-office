@@ -71,6 +71,9 @@ export interface SheetCell {
 }
 
 export interface SheetImage {
+  /** 单元格左上角起算，保留 OOXML 原始 EMU 精度。 */
+  横偏移?: number
+  纵偏移?: number
   id: string
   格式: 'png' | 'jpeg'
   /** 不含数据网址前缀的 Base64 图片字节。 */
@@ -313,6 +316,7 @@ export function 添加图片(工作表: Sheet, 图片: SheetImage): Sheet {
     字节数(图片.数据) > 5 * 1024 * 1024 ||
     !Number.isInteger(图片.行) || 图片.行 < 0 || 图片.行 >= 工作表.行数 || 图片.行 >= 500 ||
     !Number.isInteger(图片.列) || 图片.列 < 0 || 图片.列 >= 工作表.列数 || 图片.列 >= 50 ||
+    ![图片.横偏移 ?? 0, 图片.纵偏移 ?? 0].every(v=>Number.isInteger(v) && v>=0 && v<=4096*9525) ||
     !Number.isInteger(图片.宽) || 图片.宽 < 1 || 图片.宽 > 4096 ||
     !Number.isInteger(图片.高) || 图片.高 < 1 || 图片.高 > 4096) {
     throw new Error('图片格式、大小或位置无效')

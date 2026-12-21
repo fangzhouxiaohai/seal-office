@@ -4,6 +4,11 @@ const JSZip = require('jszip')
 
 const 读取pptx = pptxCodec['读取pptx']
 const 写入pptx = pptxCodec['写入pptx']
+it('保留自闭合空段落和空文本节点后的中文',async()=>{
+  const xml=文字幻灯片('甲').replace('</a:p>','</a:p><a:p/><a:p><a:r><a:t/></a:r><a:r><a:t>乙</a:t></a:r></a:p>')
+  const doc=await 读取pptx(await 构造有效演示([xml]))
+  expect(doc.演示文稿.幻灯片列表[0].文本框列表[0].text).toBe('甲\n\n乙')
+})
 
 const 空白幻灯片 = '<p:sld><p:cSld><p:spTree/></p:cSld></p:sld>'
 const 文字幻灯片 = (内容) => `<p:sld><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>${内容}</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>`

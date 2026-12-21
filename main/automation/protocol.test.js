@@ -2,6 +2,28 @@ const { validate, runPDF } = require('./protocol')
 const key = 'a'.repeat(64)
 const request = { nonce: key, version: 1, format: 'docx', steps: [{ op: 'paragraph', text: '周报' }] }
 describe('一次性本机任务', () => {
+  it('回读丢失表格、图片、演示对象或正文时停止交付', () => {
+    const { verifyRoundTrip } = require('./protocol')
+    expect(typeof verifyRoundTrip).toBe('function')
+    expect(() => verifyRoundTrip('docx', { 段落: [{ 类型: '表格' }] }, { html: '<p></p>' })).toThrow()
+    expect(() =>
+      verifyRoundTrip('xlsx', { 工作表: [{ 名称: '表', 图片: [{}] }] }, { 工作表列表: [{ 名称: '表' }] }),
+    ).toThrow()
+    expect(() =>
+      verifyRoundTrip(
+        'pptx',
+        { 幻灯片: [{ 文本框: [{ text: '原文' }] }] },
+        { 演示文稿: { 幻灯片列表: [{ 文本框列表: [{ text: '变更' }] }] } },
+      ),
+    ).toThrow()
+    expect(() =>
+      verifyRoundTrip(
+        'pptx',
+        { 幻灯片: [{ 对象列表: [{ 类型: '图表' }] }] },
+        { 演示文稿: { 幻灯片列表: [{}] } },
+      ),
+    ).toThrow()
+  })
   it('拒绝越权、公式注入、隐藏路径与跨格式参数', () => {
     for (const step of [
       { op: 'write', cell: 'A1', rows: [[' =HYPERLINK(A1)']] },

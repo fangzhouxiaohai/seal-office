@@ -79,7 +79,8 @@ function 解码图片(图片, 状态) {
   if (数据.length === 0 || 数据.length > 单张图片字节上限 || 数据.toString('base64') !== 图片.数据 || 识别图片格式(数据) !== 图片.格式) {
     throw new Error('图片格式或数据无效')
   }
-  if (!Number.isInteger(图片.行) || 图片.行 < 0 || 图片.行 >= 图片行上限 ||
+  if (![图片.横偏移 ?? 0, 图片.纵偏移 ?? 0].every(v=>Number.isInteger(v) && v>=0 && v<=图片尺寸上限*9525) ||
+    !Number.isInteger(图片.行) || 图片.行 < 0 || 图片.行 >= 图片行上限 ||
     !Number.isInteger(图片.列) || 图片.列 < 0 || 图片.列 >= 图片列上限 ||
     !Number.isInteger(图片.宽) || 图片.宽 < 1 || 图片.宽 > 图片尺寸上限 ||
     !Number.isInteger(图片.高) || 图片.高 < 1 || 图片.高 > 图片尺寸上限) {
@@ -140,9 +141,14 @@ function 读取工作表图片(工作表, 工作簿, 状态) {
         typeof 超链接.rId === 'string' && 超链接.rId.length > 0 ||
         typeof 超链接.tooltip === 'string' && 超链接.tooltip.length > 0)
     const 锚点规则不同 = 图片.range.editAs !== undefined && 图片.range.editAs !== 'oneCell'
-    if (起点.nativeColOff || 起点.nativeRowOff || 图片.range.br?.nativeColOff || 图片.range.br?.nativeRowOff ||
+    const 偏移 = {}
+    if (!图片.range.br && [起点.nativeColOff,起点.nativeRowOff].every(v=>Number.isInteger(v) && v>=0 && v<=图片尺寸上限*9525)) {
+      if (起点.nativeColOff) 偏移.横偏移 = 起点.nativeColOff
+      if (起点.nativeRowOff) 偏移.纵偏移 = 起点.nativeRowOff
+    }
+    if ((起点.nativeColOff && !偏移.横偏移) || (起点.nativeRowOff && !偏移.纵偏移) || 图片.range.br?.nativeColOff || 图片.range.br?.nativeRowOff ||
       锚点规则不同 || 有超链接) 状态.警告.add('绘图对象未导入')
-    图片列表.push({ 格式, 数据: 数据.toString('base64'), 行, 列, 宽: 尺寸宽, 高: 尺寸高 })
+    图片列表.push({ 格式, 数据: 数据.toString('base64'), 行, 列, 宽: 尺寸宽, 高: 尺寸高, ...偏移 })
   }
   return 图片列表
 }
@@ -947,7 +953,7 @@ async function 写入xlsx(模型) {
     for (const 图片 of 表定义.图片 ?? []) {
       const 数据 = 解码图片(图片, 图片状态)
       const 图片编号 = 工作簿.addImage({ buffer: 数据, extension: 图片.格式 })
-      工作表.addImage(图片编号, { tl: { col: 图片.列, row: 图片.行 }, ext: { width: 图片.宽, height: 图片.高 } })
+      工作表.addImage(图片编号, { tl: { nativeCol: 图片.列, nativeRow: 图片.行, nativeColOff: 图片.横偏移 ?? 0, nativeRowOff: 图片.纵偏移 ?? 0 }, ext: { width: 图片.宽, height: 图片.高 } })
     }
   })
   let 原数据 = await 移除生成表格的筛选(await 工作簿.xlsx.writeBuffer(), JSZip, 无筛选表格)

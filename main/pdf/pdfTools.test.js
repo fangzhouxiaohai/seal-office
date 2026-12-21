@@ -1,6 +1,15 @@
 // PDF 功能测试：验证页面提取、合并、删除、旋转
 const pdfTools = require('./pdfTools')
 const { PDFDocument } = require('pdf-lib')
+it('插入页面沿用参考页可见裁剪尺寸及旋转方向',async()=>{
+  const source=await PDFDocument.create()
+  const page=source.addPage([600,800])
+  page.setCropBox(30,40,400,500)
+  page.setRotation(require('pdf-lib').degrees(90))
+  const result=await PDFDocument.load(await pdfTools.插入空白页(await source.save(),2))
+  expect(result.getPage(1).getCropBox()).toEqual(page.getCropBox())
+  expect(result.getPage(1).getRotation().angle).toBe(90)
+})
 
 const { 提取页面, 合并文档, 删除页面, 旋转页面, 插入空白页, 插入文件页, 编辑页面 } = pdfTools
 

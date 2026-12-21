@@ -73,7 +73,12 @@ async function 插入空白页(数据, 位置) {
   if (!Number.isInteger(位置) || 位置 < 1 || 位置 > 页数 + 1) throw new Error('插入位置超出文档范围')
   const 参照 = 文档.getPage(Math.min(位置 - 1, 页数 - 1))
   const { width, height } = 参照.getSize()
-  文档.insertPage(位置 - 1, [width, height])
+  const 新页 = 文档.insertPage(位置 - 1, [width, height])
+  for (const box of ['MediaBox','CropBox','BleedBox','TrimBox','ArtBox']) {
+    const bounds = 参照['get' + box]()
+    新页['set' + box](bounds.x, bounds.y, bounds.width, bounds.height)
+  }
+  新页.setRotation(参照.getRotation())
   return Buffer.from(await 文档.save())
 }
 

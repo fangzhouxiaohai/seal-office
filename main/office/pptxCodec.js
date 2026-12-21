@@ -320,7 +320,8 @@ async function 读取pptx(数据) {
       throw new Error(`演示文件无效：幻灯片内容损坏（${名称}）`)
     }
     const 页脚字段 = 读取页脚形状(xml)
-    const 正文Xml = 移除字段形状(xml)
+    // 空段和空文本也参与换行。先展开自闭合标记，避免跨到下一个节点的结束标签。
+    const 正文Xml = 移除字段形状(xml).replace(/<a:(p|t)(\s[^<>]*?)?\/>/g, '<a:$1$2></a:$1>')
     const 嵌入 = await 读取附件对象(压缩包, 名称, 正文Xml)
     const 图示 = await 读取图示对象(压缩包, 名称, 嵌入.剩余)
     const 图片 = await 读取图片对象(压缩包, 名称, 图示.剩余, 幻灯片列表.length + 1)

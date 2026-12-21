@@ -378,6 +378,7 @@ const GridView = ({
         gridColumn: 图片.列 + 2,
         gridRow: 图片.行 + 2,
         width: 图片.宽,
+        translate: 图片.横偏移 || 图片.纵偏移 ? String((图片.横偏移 ?? 0)/9525)+'px '+String((图片.纵偏移 ?? 0)/9525)+'px' : undefined,
         height: 图片.高,
         zIndex: 2,
         ...(图片.行 < 冻结行 || 图片.列 < 冻结列 ? {

@@ -19,6 +19,11 @@ const 标准关系 = '<Relationship Id="pic1" Type="http://schemas.openxmlformat
 const 标准图片 = '<w:drawing><wp:inline><wp:extent cx="1524000" cy="762000"/><wp:docPr descr="平面图 &amp; 说明"/><pic:pic><a:blip r:embed="pic1"/></pic:pic></wp:inline></w:drawing>'
 
 describe('DOCX 图片数据与来源关系', () => {
+  it('缺少外框时从图片变换尺寸恢复宽高', async () => {
+    const xml=标准图片.replace('<wp:extent cx="1524000" cy="762000"/>','').replace('</pic:pic>','<pic:spPr><a:xfrm><a:ext cx="1524000" cy="762000"/></a:xfrm></pic:spPr></pic:pic>')
+    const result=await 读取docx(await 构造来源(xml,标准关系))
+    expect(result.html).toContain('width="160" height="80"')
+  })
   it.each([{ 旋转: NaN }, { 旋转: 360 }, { 旋转: -1 }, { 水平翻转: 'true' }, { 垂直翻转: 1 }])('错误变换参数阻止写盘：%j', async (参数) => {
     await expect(生成docx({ 段落: [{ 类型: '段落', 文字: [{ 图片: { ...构造图片(), ...参数 } }] }] })).rejects.toThrow('图片旋转或翻转参数无效')
   })
