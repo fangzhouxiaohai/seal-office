@@ -1,0 +1,119 @@
+{
+  "voice": {
+    "name": "zh-CN-XiaoxiaoNeural",
+    "rate": "+5%",
+    "pitch": "+4Hz",
+    "userConfirmed": true,
+    "reference": "D:/yewu/女声配音试听.mp3",
+    "referenceSha256": "a13d2c5a81acd7a4e30522958393b21b0478a91ef24165bc4df16d6f82c4aa0b"
+  },
+  "highlight": {
+    "color": "#A855F7",
+    "purpose": "紫色光晕标出真实操作目标，标注层不遮挡文字或拦截输入。"
+  },
+  "version": "2.8.6",
+  "cloud": false,
+  "source": "当前生产网页版和正式安卓 APK 的工作台资源。竖版为模拟手机宿主录制。",
+  "pc": [
+    {
+      "id": "new-intro",
+      "chapter": "海豹办公 2.8.6",
+      "title": "一键开启护眼模式",
+      "narration": "海豹办公二点八点六，新增护眼模式。我们用一份周报，看看怎样切换页面颜色。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-word",
+      "chapter": "海豹办公 2.8.6",
+      "title": "新建工作周报",
+      "narration": "新建文字文档，输入本周的工作安排。长时间写作，想让白色页面柔和一些，可以这样做。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-on",
+      "chapter": "海豹办公 2.8.6",
+      "title": "轻点眼睛图标",
+      "narration": "找到页面下方的眼睛图标，轻点一下，纸张就换成了浅绿色。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "sheet-open",
+      "chapter": "海豹办公 2.8.6",
+      "title": "切换到预算表",
+      "narration": "再打开项目预算表，护眼模式会沿用刚才的设置。核对数量和单价时，不必重新开启。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-slides",
+      "chapter": "海豹办公 2.8.6",
+      "title": "演示文稿也能切换",
+      "narration": "制作演示时，也能在下方切换护眼模式。需要核对配色，点一下就能恢复原色。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-pdf",
+      "chapter": "海豹办公 2.8.6",
+      "title": "在 PDF 工具栏开启",
+      "narration": "阅读电子资料时，在阅读工具栏点一下眼睛图标。页面变成浅绿色，原文件的颜色保持不变。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-off",
+      "chapter": "海豹办公 2.8.6",
+      "title": "随时恢复原色",
+      "narration": "再点一次，回到原色。护眼模式只改变屏幕显示，打印和导出仍然使用文档原来的配色。",
+      "minimumSeconds": 7
+    }
+  ],
+  "android": [
+    {
+      "id": "new-intro",
+      "chapter": "海豹办公 2.8.6",
+      "title": "一键开启护眼模式",
+      "narration": "海豹办公二点八点六，新增护眼模式。我们用一份周报，看看怎样切换页面颜色。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-word",
+      "chapter": "海豹办公 2.8.6",
+      "title": "新建工作周报",
+      "narration": "新建文字文档，输入本周的工作安排。长时间写作，想让白色页面柔和一些，可以这样做。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-on",
+      "chapter": "海豹办公 2.8.6",
+      "title": "轻点眼睛图标",
+      "narration": "找到页面下方的眼睛图标，轻点一下，纸张就换成了浅绿色。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "sheet-open",
+      "chapter": "海豹办公 2.8.6",
+      "title": "切换到预算表",
+      "narration": "再打开项目预算表，护眼模式会沿用刚才的设置。核对数量和单价时，不必重新开启。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-slides",
+      "chapter": "海豹办公 2.8.6",
+      "title": "演示文稿也能切换",
+      "narration": "制作演示时，也能在下方切换护眼模式。需要核对配色，点一下就能恢复原色。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-pdf",
+      "chapter": "海豹办公 2.8.6",
+      "title": "在 PDF 工具栏开启",
+      "narration": "阅读电子资料时，在阅读工具栏点一下眼睛图标。页面变成浅绿色，原文件的颜色保持不变。",
+      "minimumSeconds": 7
+    },
+    {
+      "id": "eye-off",
+      "chapter": "海豹办公 2.8.6",
+      "title": "随时恢复原色",
+      "narration": "再点一次，回到原色。护眼模式只改变屏幕显示，打印和导出仍然使用文档原来的配色。",
+      "minimumSeconds": 7
+    }
+  ]
+}

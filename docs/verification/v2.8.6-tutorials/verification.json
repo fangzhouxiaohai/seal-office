@@ -1,0 +1,243 @@
+{
+  "passed": true,
+  "version": "2.8.6",
+  "kind": "hands-on-tutorial",
+  "videos": [
+    {
+      "platform": "android",
+      "file": "seal-office-2.8.6-android-intro-1080p.mp4",
+      "bytes": 3490507,
+      "sha256": "bfbd770bbe0a6d375b1d5dcca4cbfa099c617f8762156f5e478e1f98b924f131",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "durationSeconds": 66.76666666666667,
+      "videoAndAudioFullyDecoded": true,
+      "integratedLufs": -16.24,
+      "truePeakDb": -1.49,
+      "narrationVoice": "zh-CN-XiaoxiaoNeural",
+      "voiceRate": "+5%",
+      "voicePitch": "+4Hz",
+      "voiceConfirmedByUser": true,
+      "sourceReferenceSha256": "a13d2c5a81acd7a4e30522958393b21b0478a91ef24165bc4df16d6f82c4aa0b",
+      "steps": 7,
+      "actions": 39,
+      "functionalAssertions": 5,
+      "nativeDeviceRecording": false,
+      "sourceDisclosure": "Actual production Web/Android-layout interactions in isolated Electron browser windows, with recording-only pointer, click and purple target overlays. Mobile touch gestures use Chromium touch input; not a native APK physical-device recording.",
+      "sourceBundleSha256": "6029d36f8af83d11e7d3424a159255d349ec14c89cf738b73238504c1b6a7894",
+      "sourceArchive": {
+        "name": "seal-office-2.8.6-android.apk",
+        "sha256": "8385543f40919a3a5e5b54ea97624cda309b4136345e3fb6b925a627aa1179e1"
+      },
+      "webDeployment": null,
+      "subtitles": 13,
+      "subtitleTiming": "语音服务句子边界，按每段配音实际开始时间放入成片。",
+      "purpleOutlineFrameChecks": [
+        {
+          "step": "new-intro",
+          "seconds": 1.15,
+          "purplePixels": 7317
+        },
+        {
+          "step": "eye-word",
+          "seconds": 14.7,
+          "purplePixels": 18776
+        },
+        {
+          "step": "eye-on",
+          "seconds": 21.4,
+          "purplePixels": 6977
+        },
+        {
+          "step": "sheet-open",
+          "seconds": 27.85,
+          "purplePixels": 8316
+        },
+        {
+          "step": "eye-slides",
+          "seconds": 37.8,
+          "purplePixels": 9211
+        },
+        {
+          "step": "eye-pdf",
+          "seconds": 48.25,
+          "purplePixels": 9271
+        },
+        {
+          "step": "eye-off",
+          "seconds": 58.45,
+          "purplePixels": 7278
+        }
+      ],
+      "typingFrameChanges": [
+        {
+          "step": "eye-word",
+          "label": "逐字输入周报",
+          "meanPixelChange": 2.6004
+        }
+      ],
+      "visualReview": "已核对操作联系表、紫色点击提示及 PDF 切换前后代表帧",
+      "timeline": [
+        {
+          "title": "一键开启护眼模式",
+          "start": 0,
+          "end": 9.35
+        },
+        {
+          "title": "新建工作周报",
+          "start": 9.35,
+          "end": 19.3
+        },
+        {
+          "title": "轻点眼睛图标",
+          "start": 19.3,
+          "end": 26.7
+        },
+        {
+          "title": "切换到预算表",
+          "start": 26.7,
+          "end": 36.65
+        },
+        {
+          "title": "演示文稿也能切换",
+          "start": 36.65,
+          "end": 45.95
+        },
+        {
+          "title": "在 PDF 工具栏开启",
+          "start": 45.95,
+          "end": 56.35
+        },
+        {
+          "title": "随时恢复原色",
+          "start": 56.35,
+          "end": 66.75
+        }
+      ]
+    },
+    {
+      "platform": "pc",
+      "file": "seal-office-2.8.6-pc-intro-1080p.mp4",
+      "bytes": 2633715,
+      "sha256": "9d1f03e3ec343ef660307f994f820c7aaa7cb9ab00ca3306a07f9afd61bd6758",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "durationSeconds": 66.96666666666667,
+      "videoAndAudioFullyDecoded": true,
+      "integratedLufs": -16.25,
+      "truePeakDb": -1.49,
+      "narrationVoice": "zh-CN-XiaoxiaoNeural",
+      "voiceRate": "+5%",
+      "voicePitch": "+4Hz",
+      "voiceConfirmedByUser": true,
+      "sourceReferenceSha256": "a13d2c5a81acd7a4e30522958393b21b0478a91ef24165bc4df16d6f82c4aa0b",
+      "steps": 7,
+      "actions": 39,
+      "functionalAssertions": 5,
+      "nativeDeviceRecording": false,
+      "sourceDisclosure": "Actual production Web/Android-layout interactions in isolated Electron browser windows, with recording-only pointer, click and purple target overlays. Mobile touch gestures use Chromium touch input; not a native APK physical-device recording.",
+      "sourceBundleSha256": "1c04af7991aee9f7f1ddc1a737e9ff88977c4152cce39a135f9ee94ee1cabf9d",
+      "sourceArchive": null,
+      "webDeployment": {
+        "publicUrl": "https://seal.xingmasoft.com/office/",
+        "hashes": {
+          "index.html": "9ee4d0531edbe0fb3f11c410e665a3082e0960070679aba4ddd3a890bf34d843",
+          "build-info.json": "d8b451e4705b94549adce0f83e994d29e70ab0ad091290d869207e831fc98eb2",
+          "assets/index-0a9da326.js": "1c04af7991aee9f7f1ddc1a737e9ff88977c4152cce39a135f9ee94ee1cabf9d"
+        }
+      },
+      "subtitles": 13,
+      "subtitleTiming": "语音服务句子边界，按每段配音实际开始时间放入成片。",
+      "purpleOutlineFrameChecks": [
+        {
+          "step": "new-intro",
+          "seconds": 1.15,
+          "purplePixels": 6232
+        },
+        {
+          "step": "eye-word",
+          "seconds": 14.65,
+          "purplePixels": 10651
+        },
+        {
+          "step": "eye-on",
+          "seconds": 21.45,
+          "purplePixels": 6741
+        },
+        {
+          "step": "sheet-open",
+          "seconds": 27.95,
+          "purplePixels": 6953
+        },
+        {
+          "step": "eye-slides",
+          "seconds": 37.85,
+          "purplePixels": 6148
+        },
+        {
+          "step": "eye-pdf",
+          "seconds": 48.4,
+          "purplePixels": 5638
+        },
+        {
+          "step": "eye-off",
+          "seconds": 58.7,
+          "purplePixels": 6199
+        }
+      ],
+      "typingFrameChanges": [
+        {
+          "step": "eye-word",
+          "label": "逐字输入周报",
+          "meanPixelChange": 0.8893
+        }
+      ],
+      "visualReview": "已核对操作联系表、紫色点击提示及 PDF 切换前后代表帧",
+      "timeline": [
+        {
+          "title": "一键开启护眼模式",
+          "start": 0,
+          "end": 9.35
+        },
+        {
+          "title": "新建工作周报",
+          "start": 9.35,
+          "end": 19.3
+        },
+        {
+          "title": "轻点眼睛图标",
+          "start": 19.35,
+          "end": 26.75
+        },
+        {
+          "title": "切换到预算表",
+          "start": 26.8,
+          "end": 36.75
+        },
+        {
+          "title": "演示文稿也能切换",
+          "start": 36.75,
+          "end": 46.05
+        },
+        {
+          "title": "在 PDF 工具栏开启",
+          "start": 46.1,
+          "end": 56.5
+        },
+        {
+          "title": "随时恢复原色",
+          "start": 56.55,
+          "end": 66.95
+        }
+      ]
+    }
+  ],
+  "runtimeChanges": false,
+  "visualReview": {
+    "passed": true
+  },
+  "sourceCommit": "47ca319ef068ac1a0e72fdd5e2ce7ab38191047a",
+  "storyboardSha256": "4fca6c6cbaf74d4aff517638c30fae2aef7019a16eabe34be44d46b9501b9ca6"
+}

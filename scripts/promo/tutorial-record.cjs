@@ -448,6 +448,41 @@ try{
       'outro':async()=>{await home();await focus(sel(mobile?'.seal-mobile-nav':'.wps-homesidebar__actions'),'海豹办公 2.8.0');await pause(1800)},
     })
   }
+  const eye=sel('.seal-eye-button')
+  const eyeState=enabled=>until(`(${eye})?.getAttribute('aria-pressed')==='${enabled}'`,'护眼模式状态 '+enabled)
+  const changeEye=async enabled=>{
+    await eyeState(!enabled)
+    await focus(eye,'护眼模式')
+    await pause(1100)
+    await tap(eye,enabled?'开启护眼模式':'恢复原色')
+    await eyeState(enabled)
+    await check(`(${eye}).getAttribute('aria-pressed')==='${enabled}'`,'护眼开关状态已更新')
+  }
+  Object.assign(operations,{
+    'eye-word':async()=>{
+      await newWord()
+      await type(sel('.wps-editor-canvas__content'),'项目周报\n本周完成预算核对，下周准备产品演示。','逐字输入周报')
+      await check(`document.querySelector('.wps-editor-canvas__content').innerText.includes('预算核对')`,'周报正文')
+      await eyeState(false)
+    },
+    'eye-on':()=>changeEye(true),
+    'eye-slides':async()=>{
+      await eyeState(true)
+      await home()
+      if(mobile){await click('服务');await tap(sel('[data-document-type="ppt"]'),'新建演示文稿')}
+      else{await tap(sel('.wps-homesidebar__actions button:first-child'),'新建');await tap(`[...document.querySelectorAll('.wps-newdoc-option')].find(e=>e.querySelector('strong')?.textContent==='演示文稿')`,'演示文稿')}
+      await until(`!!document.querySelector('.wps-ppt-canvas')`,'演示页面')
+      await pause(1300)
+      await changeEye(false)
+    },
+    'eye-pdf':async()=>{
+      const file=await ev(`(async()=>{const a=window.electronAPI,r=await a.printPreview('<h1>项目周报</h1><h2>本周进展</h2><p>项目预算核对完成，产品演示材料已整理。</p><h2>下周计划</h2><p>周二进行产品演示，周五整理反馈。</p>','html');if(!r.成功)throw Error(r.错误);const file=await a.showSaveDialog('项目周报.pdf');const result=await a.saveToFile(file,r.数据,'二进制');if(!result.成功)throw Error(result.错误);return file})()`)
+      await openFile(file,'pdf')
+      await until(`document.querySelector('.pdf-viewer__canvas')?.width>0`,'PDF 页面完成渲染')
+      await changeEye(true)
+    },
+    'eye-off':()=>changeEye(false),
+  })
   const fontControl=sel('[data-seal-command-menu="font.name"]')
   const printControl=label=>sel('.seal-print-settings label:nth-last-child('+(label==='深度'?2:1)+') select')
   const assistantInput=sel('[aria-label="发送给智能助手的消息"]')

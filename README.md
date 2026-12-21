@@ -16,6 +16,18 @@
 
 账号、云空间、PPT 市场与知识库的范围及验收门槛见[云端与知识库升级计划](docs/下一版云端与知识库升级计划.md)。
 
+## 海豹办公本机技能
+
+[seal-office-skill 开源项目](https://github.com/fangzhouxiaohai/seal-office-skill)提供独立的 Codex 技能和命令行。可以让助手根据资料生成 Word 周报、整理 Excel 预算表、制作 PPT、合并或重排 PDF，再调用海豹办公打开文件，检查实际显示效果。
+
+在 Windows 上，技能可以按窗口和文档标签定位控件，读取状态、切换功能区、输入、点击、拖动和截图。重复任务可保存为 [JSON 文件批处理](https://github.com/fangzhouxiaohai/seal-office-skill/blob/main/examples/batch.json)或[界面操作流程](https://github.com/fangzhouxiaohai/seal-office-skill/blob/main/examples/view.json)。
+
+按[安装说明](https://github.com/fangzhouxiaohai/seal-office-skill#快速开始)注册后，可以在新会话中试试下面这条指令。
+
+> $seal-office 根据这份费用明细生成一张带合计公式的预算表和两页汇报，保留原件，用海豹办公打开并核对。
+
+文件处理使用独立的本地 Python 环境。需要核对 Office 文件导入兼容性时，可以额外连接本仓库的读写模块。技能采用独立的 MIT 许可，海豹办公本体仍适用下方许可。
+
 ## 使用许可
 
 - 个人和企业均可免费下载、安装并使用官方发布的海豹办公成品，包括企业日常办公。
