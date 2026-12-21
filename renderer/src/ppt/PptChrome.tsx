@@ -1,4 +1,5 @@
 // 幻灯片缩略图列表与演示状态栏。
+import { EyeButton } from '../editor/EyeComfort'
 import React from 'react'
 import Icon from '../components/Icon'
 import { SlidePreview, 预览页属性 } from './PptViews'
@@ -72,6 +73,7 @@ export const PptStatusBar = ({ 文稿, 缩放, on缩放变化 }: StatusProps) =>
       React.createElement('span', { className: 'wps-editor-status__dot' }, '·'),
       React.createElement('span', null, `文本框：${框数}`)
     ),
+    React.createElement(EyeButton),
     React.createElement(
       'div',
       { className: 'wps-editor-status__right' },

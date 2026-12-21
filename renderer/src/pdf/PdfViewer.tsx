@@ -1,3 +1,4 @@
+import { EyeButton } from '../editor/EyeComfort'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
@@ -618,6 +619,7 @@ const PdfViewer = ({ 来源路径, 数据, 工作区文件标识, 文件名 = 'P
       <div className="pdf-viewer__toolbar" data-reading-chrome hidden={!chrome.visible}>
         <span className="pdf-viewer__name" title={文件名}>{数据 ? 文件名 : '文档预览'}</span>
         <div className="pdf-viewer__controls">
+          <EyeButton/>
           {on模式切换 && <select aria-label="PDF 操作模式" value={编辑模式 ? '编辑' : 拖拽模式 ? '拖拽查看' : '只读可复制'} onChange={事件 => on模式切换(事件.target.value)}>
             {['只读可复制', '拖拽查看', '编辑'].map(模式 => <option key={模式}>{模式}</option>)}
           </select>}

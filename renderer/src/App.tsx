@@ -1,4 +1,5 @@
 // 应用外壳：按当前模块装配首页视图或编辑器视图，并统一挂载顶栏、侧栏与状态栏。
+import { EyeDisplay } from './editor/EyeComfort'
 import React, { useEffect, useState } from 'react'
 import { 页面设置相同 } from './office/docModel'
 import { 演示内容快照 } from './ppt/model/migrations'
@@ -467,6 +468,7 @@ const 外壳 = ({ 跨端首页 }: { 跨端首页?: React.ComponentType<{children
     React.createElement(
     'div',
     { className: 'wps-app', 'data-module': module, 'data-compact-workspace': 简洁工作区 || undefined },
+    React.createElement(EyeDisplay),
     // 简洁模式原有「返回首页/设置中心」导航行已彻底删除，两个按钮迁入
     // RibbonTabs 右侧（随编辑器图标节点一起注入），不再独占顶部一整行。
     是首页 ? React.createElement(TitleBar, {

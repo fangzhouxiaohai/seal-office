@@ -1,4 +1,5 @@
 // 工作表标签栏与表格状态栏。
+import { EyeButton } from '../editor/EyeComfort'
 import React from 'react'
 import Icon from '../components/Icon'
 import { type 选区统计 } from './selectionStats'
@@ -83,6 +84,7 @@ export const SheetStatusBar = ({ 统计, 缩放, on缩放变化 }: StatusProps) 
       React.createElement('span', { className: 'wps-editor-status__dot' }, '·'),
       React.createElement('span', null, `平均值：${Number.isFinite(统计.平均值) ? Number(统计.平均值.toFixed(2)) : 0}`)
     ),
+    React.createElement(EyeButton),
     React.createElement(
       'div',
       { className: 'wps-editor-status__right' },

@@ -1,4 +1,5 @@
 // 编辑器状态栏：页码、字数、缩放控制与视图模式。
+import { EyeButton } from '../editor/EyeComfort'
 import React from 'react'
 import Icon from '../components/Icon'
 import { 放大一档, 缩小一档, 缩放百分比文本 } from './wheelZoom'
@@ -30,6 +31,7 @@ const EditorStatusBar = ({ 页码, 总页数, 字数, 缩放, 视图模式, on�
       React.createElement('span', { className: 'wps-editor-status__dot' }, '·'),
       React.createElement('span', null, `字数：${字数}`)
     ),
+    React.createElement(EyeButton),
     React.createElement(
       'div',
       { className: 'wps-editor-status__right' },

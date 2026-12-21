@@ -1,0 +1,17 @@
+.wps-editor-status > .seal-eye-button { margin-left: auto; margin-right: 8px; }
+button.seal-eye-button {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  height: 24px; width: 30px; padding: 0; border-radius: 5px; border: 0;
+  background: transparent; color: var(--text-2); cursor: pointer;
+}
+button.seal-eye-button:hover { background: #4aa97522; }
+button.seal-eye-button[aria-pressed="true"] { color: #136b45; background: #ccebd9; }
+button.seal-eye-button:focus-visible { outline: 2px solid #2e9968; }
+@media (pointer: coarse) {
+  button.seal-eye-button { min-width: 38px; min-height: 32px; }
+}
+@media screen and (forced-colors: none) {
+  html[data-eye-comfort="on"] :is(.wps-editor-stage,.wps-sheet-stage,.wps-ppt-canvas-space,.wps-ppt-sorter__grid,.pdf-viewer__canvas):not(.seal-print-preview *) {
+    filter: url("#seal-green-paper");
+  }
+}

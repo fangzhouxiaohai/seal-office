@@ -8,9 +8,9 @@
 
 主进程按文件、Office、PDF、系统和模型服务拆分 IPC；渲染层统一通过 `renderer/src/ipc/bridge.ts` 类型安全调用。
 
-当前桌面与移动客户端版本为 **2.8.5**，移动构建号为 **20805**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.5 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.5) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.5)，成品校验与限制见[2.8.5 打包与发布验收](docs/verification/v2.8.5/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
+当前桌面与移动客户端版本为 **2.8.6**，移动构建号为 **20806**。各端共用编辑器与服务。鸿蒙沿用 UTS 宿主，安卓使用 [Android Studio Java 原生宿主](android-studio/README.md)，原 HBuilderX 工程继续保留。历史移动成品保留在对应发行页，iOS 尚未生成 IPA。Windows 安装程序与商店包使用 `dist:windows:all`，Ubuntu 打包使用 `pack:ubuntu` 或 `dist:ubuntu`。2.8.5 安装包见 [GitHub 发行页](https://github.com/fangzhouxiaohai/seal-office/releases/tag/v2.8.5) 与 [GitCode 发行页](https://gitcode.com/gcw_pGfMiWVg/seal-office/releases/v2.8.5)，成品校验与限制见[2.8.5 打包与发布验收](docs/verification/v2.8.5/README.md)。参见[移动与网页版项目](mobile/README.md)与[打包规范](docs/打包规范.md)。
 
-见 [2.8.5 更新说明](docs/release-notes/v2.8.5.md)。Windows 右键新建文件时，建议选择桌面或文档目录。系统应用目录可能限制文件读取。
+见 [2.8.6 更新说明](docs/release-notes/v2.8.6.md)。Windows 右键新建文件时，建议选择桌面或文档目录。系统应用目录可能限制文件读取。
 
 账号、云空间、PPT 市场与知识库的范围及验收门槛见[云端与知识库升级计划](docs/下一版云端与知识库升级计划.md)。
 
@@ -27,6 +27,10 @@
 云端服务端已整体重构为 Spring Boot 3 + Vue3 + MySQL：`seal-server/`（Java 17，客户端接口与历史 Node 版一比一兼容）、`seal-admin-web/`（Element Plus 管理后台）。接口契约见[后端重构接口契约](docs/后端重构-接口契约.md)，迁移与切换流程见[后端重构迁移与切换方案](docs/后端重构-迁移与切换方案.md)及[升级计划](升级计划-服务器迁移与后端重构.md)。旧版 Node + PHP 服务端（`server/`）已彻底删除；文档转换网关独立为 `converter/`（与客户端共用的内置纯 JavaScript 转换引擎，经 8298 控制通道由 Java 后端调用）。后端与管理后台部署使用 `npm run deploy:server`（`scripts/deploy-backend.cjs`，重启宝塔 Java 项目托管的 `spring_seal-cloud` 单元，支持 `--check` 只读体检、`--dry-run` 预演、失败自动回滚），管理后台的数据概览图表与短信服务模块说明见[功能修改说明](功能修改说明-数据概览与短信模块.md)，版本管理下载次数说明见[功能修改说明](功能修改说明-版本管理下载次数.md)。线上旧 Node/PHP 服务、旧发布目录与旧后台构建已于 2026-11-25 停用并清理，验收见[旧后端下线验收](docs/verification/v2.7.10/legacy-retirement.json)。
 
 后端部署已包含内置文档转换服务。执行 `npm run deploy:server:check` 核对运行引擎、版本及后台配置。部署、真实转换自检和回滚步骤见[后台文档转换部署与验收](docs/后台文档转换部署与验收.md)。
+
+## 2.8.6 护眼模式
+
+在文字、表格和演示的底部状态栏，或 PDF 阅读工具栏点击眼睛图标，将白色工作区调成浅绿色。再次点击还原。本机记住选择，文档原色、打印与导出保持不变。
 
 ## 2.8.5 云端文档转换队列
 

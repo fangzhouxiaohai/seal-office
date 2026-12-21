@@ -20,8 +20,8 @@ android {
         applicationId 'com.sealoffice.mobile'
         minSdk 28
         targetSdk 36
-        versionCode 20805
-        versionName '2.8.5'
+        versionCode 20806
+        versionName '2.8.6'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         manifestPlaceholders = [appLabel: '海豹办公']
     }
