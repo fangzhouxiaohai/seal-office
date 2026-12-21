@@ -110,6 +110,8 @@ html[data-seal-platform="app"] { --seal-bottom-inset: 0px; }
   .wps-editor-workspace--reading .wps-editor-canvas__content pre { white-space: pre-wrap; }
   .wps-ruler { display: none; }
   .wps-editor-status { min-height: 32px; padding: 4px 12px; overflow-x: auto; }
+  /* 避开右下角可拖动的助手，窄屏表格也能直接触达。 */
+  .wps-editor-status > button.seal-eye-button { order: -1; margin: 0 8px 0 0; min-width: 36px; min-height: 32px; }
   .wps-app[data-module="word"] .wps-editor-status__left > :nth-child(-n + 4), .wps-app[data-module="word"] .wps-editor-status__right { display: none; }
   .wps-app[data-module="word"] .wps-editor-status__left::before { content: '手机编辑视图'; color: var(--text-2); margin-right: 12px; }
   .seal-reading-toolbar[data-reading="true"] ~ .wps-editor-status .wps-editor-status__left::before { content: '手机阅读视图'; }
