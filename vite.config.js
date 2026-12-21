@@ -30,6 +30,7 @@ export default defineConfig({
     hmr: true,
   },
   build: {
+    rollupOptions: { input: ['renderer/index.html', 'renderer/automation.html'] },
     target: 'chrome114',
     // 图片签名、图表与公式语法校验由浏览器和主进程共用同一批纯函数模块。
     commonjsOptions: { include: [/node_modules/, /main[\\/]office[\\/]imageData\.js$/, /main[\\/]office[\\/]pptx[\\/]chartData\.js$/, /main[\\/]office[\\/]pptx[\\/]formulaSyntax\.js$/, /main[\\/]fonts[\\/]fontMeta\.js$/, /main[\\/]skins[\\/]skinFormat\.js$/] },

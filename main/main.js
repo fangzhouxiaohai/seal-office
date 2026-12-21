@@ -13,7 +13,8 @@ const MAX_LOAD_RETRY = 30
 const RETRY_INTERVAL = 500
 
 // 单实例锁：二次启动唤起已有窗口，避免同一文档被两个实例并发打开
-const 获得单实例锁 = app.requestSingleInstanceLock()
+const 自动化任务 = process.argv.includes('--seal-automation-v1')
+const 获得单实例锁 = !自动化任务 && app.requestSingleInstanceLock()
 let 主窗口 = null
 // 演示文稿会话：同文件多个窗口共享内容、版本与保存结果
 const 演示会话 = 创建文稿会话服务()
@@ -215,7 +216,9 @@ function 建立窗口管理器() {
   return 窗口管理器
 }
 
-if (!获得单实例锁) {
+if (自动化任务) {
+  require('./automation/host').start(app)
+} else if (!获得单实例锁) {
   app.quit()
 } else {
   let 苹果初始化完成 = false

@@ -26,7 +26,23 @@
 
 > $seal-office 根据这份费用明细生成一张带合计公式的预算表和两页汇报，保留原件，用海豹办公打开并核对。
 
-文件处理使用独立的本地 Python 环境。需要核对 Office 文件导入兼容性时，可以额外连接本仓库的读写模块。技能采用独立的 MIT 许可，海豹办公本体仍适用下方许可。
+### Windows 本机编辑接口 v1（主分支新增）
+
+技能的 `native` 命令可直接调用海豹办公内置编辑器。Word 可排版和替换文字，表格可批量读写、计算和排序，演示可调整文本框、备注和切换效果，PDF 可合并、重排和添加文字。完整参数以 `native --list` 为准。[使用说明和示例](https://github.com/fangzhouxiaohai/seal-office-skill#直接调用内置编辑器)。
+
+在本仓库安装依赖并运行 `npm run build` 后，在 PowerShell 里执行下列命令。请把第二行换成独立技能仓库的实际路径。已发布的旧安装包不会随主分支更新自动获得接口。
+
+```powershell
+$env:SEAL_OFFICE_SOURCE = (Get-Location).Path
+Set-Location ..\seal-office-skill
+.\seal.ps1 native --list
+.\seal.ps1 native --spec examples/native-budget.json --output 预算.xlsx
+.\seal.ps1 native --spec examples/native-inspect.json --source 预算.xlsx
+```
+
+每次任务使用独立的临时配置和随机命名管道。普通窗口不监听命令。任务只接收文件字节和白名单步骤，无权操作当前窗口、运行脚本或指定保存路径。技能负责在本机另存副本。输入合计与输出各限 8 MiB，最多 200 步。Office 导入或回读产生兼容性警告时停止写入，请保留原件并在桌面端核对。详见[协议和安全边界](main/automation/README.md)。
+
+技能采用独立的 MIT 许可，海豹办公本体仍适用下方许可。
 
 ## 使用许可
 
