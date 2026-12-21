@@ -55,24 +55,34 @@ function 版式转母版参数(母版, 版式, 主题) {
       },
       text: '',
     })),
-    // 页脚、日期与页码由页面级形状写入，母版只提供版式结构
-    ...(版式.占位符列表.some((项) => 项.类型 === '页码')
-      ? { slideNumber: { x: 9.5, y: 6.9, color: '5A6472', fontSize: 12 } }
-      : {}),
+    // 页码占位区不代表启用页码，实际显示由页面级页脚设置控制。
   }
 }
 
+// 母版按类型提供位置，单页则通过 idx 引用当前版式中的占位符。
+function 母版位置表(xml) {
+  const 表 = new Map()
+  for (const [形状] of xml.matchAll(/<p:sp\b[^>]*>[\s\S]*?<\/p:sp>/gi)) {
+    const 标签 = 形状.match(/<p:ph\b[^>]*>/i)?.[0]
+    const 变换 = 形状.match(/<a:xfrm\b[^>]*>[\s\S]*?<\/a:xfrm>/i)?.[0]
+    if (标签 && 变换) 表.set(属性(标签, 'type') ?? 'body', 变换)
+  }
+  return 表
+}
+
 /** 读取版式部件中的占位符：类型、位置、字号与对齐。 */
-function 读取版式占位符(版式Xml) {
+function 读取版式占位符(版式Xml, 母版位置 = new Map(), 位置表 = new Map()) {
   const 结果 = []
   const 已用标识 = new Set()
   for (const 匹配 of String(版式Xml ?? '').matchAll(/<p:sp\b[^>]*>[\s\S]*?<\/p:sp>/gi)) {
     const 形状 = 匹配[0]
     const 占位符标签 = 形状.match(/<p:ph\b[^>]*\/?>/i)?.[0]
     if (!占位符标签) continue
-    const 类型 = 占位符类型映射[属性(占位符标签, 'type') ?? 'body']
+    const 原类型 = 属性(占位符标签, 'type') ?? 'obj'
+    const 键 = 原类型 === 'ctrTitle' ? 'title' : ['obj', 'subTitle'].includes(原类型) ? 'body' : 原类型
+    const 类型 = 占位符类型映射[键]
     if (!类型) continue
-    const 变换 = 形状.match(/<a:xfrm\b[^>]*>[\s\S]*?<\/a:xfrm>/i)?.[0]
+    const 变换 = 形状.match(/<a:xfrm\b[^>]*>[\s\S]*?<\/a:xfrm>/i)?.[0] ?? 母版位置.get(键)
     const 位置 = 变换?.match(/<a:off\b[^>]*>/i)?.[0]
     const 尺寸 = 变换?.match(/<a:ext\b[^>]*>/i)?.[0]
     if (!位置 || !尺寸) continue
@@ -88,6 +98,7 @@ function 读取版式占位符(版式Xml) {
       do { 标识 = `${基名}-${序号++}` } while (已用标识.has(标识))
     }
     已用标识.add(标识)
+    位置表.set(属性(占位符标签, 'idx') ?? '0', 变换)
     结果.push({
       标识,
       类型,
@@ -127,6 +138,7 @@ async function 读取母版结构(压缩包) {
   const 版式索引 = new Map()
   for (const [序号, 母版路径] of 母版路径列表.entries()) {
     const 母版Xml = await 读取部件(压缩包, 母版路径).async('string')
+    const 母版位置 = 母版位置表(母版Xml)
     const 母版关系 = await 读取关系(压缩包, 母版路径)
     const 名称 = 属性(母版Xml.match(/<p:cSld\b[^>]*>/i)?.[0], 'name') || `母版 ${序号 + 1}`
     const 版式列表 = []
@@ -139,14 +151,15 @@ async function 读取母版结构(压缩包) {
       if (版式名称 === 'DEFAULT') continue
       const 版式标识 = 生成版式标识(名称, 版式名称)
       const 背景填充 = 读取背景填充(版式Xml)
+      const 位置表 = new Map()
       版式列表.push({
         标识: 版式标识,
         名称: 版式名称,
         母版标识: 名称,
-        占位符列表: 读取版式占位符(版式Xml),
+        占位符列表: 读取版式占位符(版式Xml, 母版位置, 位置表),
         ...(背景填充 ? { 背景填充 } : {}),
       })
-      版式索引.set(项.目标, { 母版标识: 名称, 版式标识 })
+      版式索引.set(项.目标, { 母版标识: 名称, 版式标识, 位置表 })
     }
     const 母版背景 = 读取背景填充(母版Xml)
     母版列表.push({

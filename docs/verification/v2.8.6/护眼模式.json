@@ -1,0 +1,54 @@
+[
+  {
+    "selector": ".wps-editor-stage",
+    "before": [
+      255,
+      255,
+      255
+    ],
+    "after": [
+      204,
+      232,
+      207
+    ]
+  },
+  {
+    "selector": ".wps-sheet-stage",
+    "before": [
+      255,
+      255,
+      255
+    ],
+    "after": [
+      204,
+      232,
+      207
+    ]
+  },
+  {
+    "selector": ".wps-ppt-canvas-space",
+    "before": [
+      255,
+      255,
+      255
+    ],
+    "after": [
+      204,
+      232,
+      207
+    ]
+  },
+  {
+    "selector": ".pdf-viewer__canvas",
+    "before": [
+      255,
+      255,
+      255
+    ],
+    "after": [
+      204,
+      232,
+      207
+    ]
+  }
+]

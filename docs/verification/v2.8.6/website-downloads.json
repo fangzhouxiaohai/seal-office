@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "version": "2.8.6",
+  "checks": [
+    {
+      "platform": "windows",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/d7c5643c-60e7-473e-ae3e-d04f694e984b/seal-office-setup-2.8.6.exe",
+      "bytes": 190319108,
+      "status": 200
+    },
+    {
+      "platform": "linux",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/66de1dd3-89a2-4ff2-87ac-28cd69ceac5e/seal-office-2.8.6-amd64.deb",
+      "bytes": 172354852,
+      "status": 200
+    },
+    {
+      "platform": "macos-arm64",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/09b8549b-483a-47ef-8d51-6b0562e3d916/seal-office-2.8.6-macos-arm64.dmg",
+      "bytes": 234153501,
+      "status": 200
+    },
+    {
+      "platform": "macos-intel",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/591b5735-e9b8-47a5-a56a-ad23e43f87ce/seal-office-2.8.6-macos-intel.dmg",
+      "bytes": 240755469,
+      "status": 200
+    },
+    {
+      "platform": "android",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/6bc2c5c8-84c7-49f8-a877-c3f0fd1a2e4a/seal-office-2.8.6-android.apk",
+      "bytes": 56847045,
+      "status": 200
+    },
+    {
+      "platform": "harmony",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/606eb03f-d736-4959-b853-670f6d43c846/seal-office-2.8.6-harmony.hap",
+      "bytes": 75925793,
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "version": "2.8.6",
+  "checks": [
+    {
+      "platform": "windows",
+      "filename": "seal-office-setup-2.8.6.exe",
+      "bytes": 190319108,
+      "sha256": "4b27d99a8b4b89f1ac938af1b547f1747515cbf22207682171af69daa34e0530",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/d7c5643c-60e7-473e-ae3e-d04f694e984b/seal-office-setup-2.8.6.exe",
+      "oldVersion": "2.8.5",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.6",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.6 更新说明\n\n- 新增护眼模式。写文档、核对表格、制作演示或阅读 PDF 时，轻点眼睛图标，白色页面就会换成柔和的浅绿色。文字、网格线和选区仍然清晰可见。\n- 文字、表格和演示的开关位于底部状态栏，PDF 的开关位于阅读工具栏。电脑、网页和移动端均可使用。切换文档时沿用当前设置，下次打开也会记住本机选择。\n- 护眼模式只改变屏幕显示，原文件、打印和导出保留原有配色。需要核对图片或版式原色时，再点一次即可恢复。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/d7c5643c-60e7-473e-ae3e-d04f694e984b/seal-office-setup-2.8.6.exe",
+        "sha256": "4b27d99a8b4b89f1ac938af1b547f1747515cbf22207682171af69daa34e0530",
+        "bytes": 190319108,
+        "publishedAt": 1797860722882
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "linux",
+      "filename": "seal-office-2.8.6-amd64.deb",
+      "bytes": 172354852,
+      "sha256": "4c550323d28652834ff17db578dab43d6c312863000973d588b949b67c10afe1",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/66de1dd3-89a2-4ff2-87ac-28cd69ceac5e/seal-office-2.8.6-amd64.deb",
+      "oldVersion": "2.8.5",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.6",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.6 更新说明\n\n- 新增护眼模式。写文档、核对表格、制作演示或阅读 PDF 时，轻点眼睛图标，白色页面就会换成柔和的浅绿色。文字、网格线和选区仍然清晰可见。\n- 文字、表格和演示的开关位于底部状态栏，PDF 的开关位于阅读工具栏。电脑、网页和移动端均可使用。切换文档时沿用当前设置，下次打开也会记住本机选择。\n- 护眼模式只改变屏幕显示，原文件、打印和导出保留原有配色。需要核对图片或版式原色时，再点一次即可恢复。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/66de1dd3-89a2-4ff2-87ac-28cd69ceac5e/seal-office-2.8.6-amd64.deb",
+        "sha256": "4c550323d28652834ff17db578dab43d6c312863000973d588b949b67c10afe1",
+        "bytes": 172354852,
+        "publishedAt": 1797860722886
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-arm64",
+      "filename": "seal-office-2.8.6-macos-arm64.dmg",
+      "bytes": 234153501,
+      "sha256": "aa7c558bdebae7309842bceff12253f35c35bb59dfa52c6554015ac4639620e9",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/09b8549b-483a-47ef-8d51-6b0562e3d916/seal-office-2.8.6-macos-arm64.dmg",
+      "oldVersion": "2.8.5",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.6",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.6 更新说明\n\n- 新增护眼模式。写文档、核对表格、制作演示或阅读 PDF 时，轻点眼睛图标，白色页面就会换成柔和的浅绿色。文字、网格线和选区仍然清晰可见。\n- 文字、表格和演示的开关位于底部状态栏，PDF 的开关位于阅读工具栏。电脑、网页和移动端均可使用。切换文档时沿用当前设置，下次打开也会记住本机选择。\n- 护眼模式只改变屏幕显示，原文件、打印和导出保留原有配色。需要核对图片或版式原色时，再点一次即可恢复。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/09b8549b-483a-47ef-8d51-6b0562e3d916/seal-office-2.8.6-macos-arm64.dmg",
+        "sha256": "aa7c558bdebae7309842bceff12253f35c35bb59dfa52c6554015ac4639620e9",
+        "bytes": 234153501,
+        "publishedAt": 1797860722889
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-intel",
+      "filename": "seal-office-2.8.6-macos-intel.dmg",
+      "bytes": 240755469,
+      "sha256": "9e5ff214bb4fba9d6e497bc12290fdbdef039a8cedddd6be6b89ab36f3c5d28c",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/591b5735-e9b8-47a5-a56a-ad23e43f87ce/seal-office-2.8.6-macos-intel.dmg",
+      "oldVersion": "2.8.5",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.6",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.6 更新说明\n\n- 新增护眼模式。写文档、核对表格、制作演示或阅读 PDF 时，轻点眼睛图标，白色页面就会换成柔和的浅绿色。文字、网格线和选区仍然清晰可见。\n- 文字、表格和演示的开关位于底部状态栏，PDF 的开关位于阅读工具栏。电脑、网页和移动端均可使用。切换文档时沿用当前设置，下次打开也会记住本机选择。\n- 护眼模式只改变屏幕显示，原文件、打印和导出保留原有配色。需要核对图片或版式原色时，再点一次即可恢复。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/591b5735-e9b8-47a5-a56a-ad23e43f87ce/seal-office-2.8.6-macos-intel.dmg",
+        "sha256": "9e5ff214bb4fba9d6e497bc12290fdbdef039a8cedddd6be6b89ab36f3c5d28c",
+        "bytes": 240755469,
+        "publishedAt": 1797860722892
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "android",
+      "filename": "seal-office-2.8.6-android.apk",
+      "bytes": 56847045,
+      "sha256": "8385543f40919a3a5e5b54ea97624cda309b4136345e3fb6b925a627aa1179e1",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/6bc2c5c8-84c7-49f8-a877-c3f0fd1a2e4a/seal-office-2.8.6-android.apk",
+      "oldVersion": "2.8.5",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.6",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.6 更新说明\n\n- 新增护眼模式。写文档、核对表格、制作演示或阅读 PDF 时，轻点眼睛图标，白色页面就会换成柔和的浅绿色。文字、网格线和选区仍然清晰可见。\n- 文字、表格和演示的开关位于底部状态栏，PDF 的开关位于阅读工具栏。电脑、网页和移动端均可使用。切换文档时沿用当前设置，下次打开也会记住本机选择。\n- 护眼模式只改变屏幕显示，原文件、打印和导出保留原有配色。需要核对图片或版式原色时，再点一次即可恢复。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/6bc2c5c8-84c7-49f8-a877-c3f0fd1a2e4a/seal-office-2.8.6-android.apk",
+        "sha256": "8385543f40919a3a5e5b54ea97624cda309b4136345e3fb6b925a627aa1179e1",
+        "bytes": 56847045,
+        "publishedAt": 1797860722896
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "harmony",
+      "filename": "seal-office-2.8.6-harmony.hap",
+      "bytes": 75925793,
+      "sha256": "b8befaa61214afd7c89f8dbff4c86f37d327c42e4f10b93f9837e6998951e3c2",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/606eb03f-d736-4959-b853-670f6d43c846/seal-office-2.8.6-harmony.hap",
+      "oldVersion": "2.8.5",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.6",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.6 更新说明\n\n- 新增护眼模式。写文档、核对表格、制作演示或阅读 PDF 时，轻点眼睛图标，白色页面就会换成柔和的浅绿色。文字、网格线和选区仍然清晰可见。\n- 文字、表格和演示的开关位于底部状态栏，PDF 的开关位于阅读工具栏。电脑、网页和移动端均可使用。切换文档时沿用当前设置，下次打开也会记住本机选择。\n- 护眼模式只改变屏幕显示，原文件、打印和导出保留原有配色。需要核对图片或版式原色时，再点一次即可恢复。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/606eb03f-d736-4959-b853-670f6d43c846/seal-office-2.8.6-harmony.hap",
+        "sha256": "b8befaa61214afd7c89f8dbff4c86f37d327c42e4f10b93f9837e6998951e3c2",
+        "bytes": 75925793,
+        "publishedAt": 1797860722898
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    }
+  ]
+}

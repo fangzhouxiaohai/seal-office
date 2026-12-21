@@ -31,6 +31,24 @@ const 构造有效演示 = async (幻灯片列表, 额外文件 = {}) => {
 }
 
 describe('读取 PPTX 文件结构', () => {
+  it('按实际版式和 idx 继承母版坐标，保留单页覆盖', async () => {
+    const 关系 = (类型, 路径, id = 'rId1') => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${类型}" Target="${路径}"/>`
+    const 坐标 = y => `<a:xfrm><a:off x="127000" y="${y * 12700}"/><a:ext cx="1270000" cy="254000"/></a:xfrm>`
+    const 框 = (属性, 位置 = '') => `<p:sp><p:nvSpPr><p:nvPr><p:ph ${属性}/></p:nvPr></p:nvSpPr><p:spPr>${位置}</p:spPr><p:txBody><a:p><a:r><a:t>内容</a:t></a:r></a:p></p:txBody></p:sp>`
+    const xml = '<p:sld><p:cSld><p:spTree>' + 框('type="title"') + 框('idx="7"') + 框('idx="8"', 坐标(90)) + '</p:spTree></p:cSld></p:sld>'
+    const 数据 = await 构造有效演示([xml], {
+      'ppt/_rels/presentation.xml.rels': '<Relationships>' + 关系('slide','slides/slide1.xml') + 关系('slideMaster','slideMasters/master.xml','rId2') + '</Relationships>',
+      'ppt/slides/_rels/slide1.xml.rels': '<Relationships>' + 关系('slideLayout','../slideLayouts/layout.xml') + '</Relationships>',
+      'ppt/slideMasters/master.xml': '<p:sldMaster><p:sldLayoutId r:id="rId1"/>' + 框('type="title"', 坐标(10)) + 框('type="body"', 坐标(50)) + '</p:sldMaster>',
+      'ppt/slideMasters/_rels/master.xml.rels': '<Relationships>' + 关系('slideLayout','../slideLayouts/layout.xml') + '</Relationships>',
+      'ppt/slideLayouts/layout.xml': '<p:sldLayout>' + 框('type="title"') + 框('idx="7"') + 框('idx="8"', 坐标(70)) + 框('type="sldNum" idx="12"', 坐标(200)) + '</p:sldLayout>',
+    })
+    const { 演示文稿 } = await 读取pptx(数据)
+    expect(演示文稿.幻灯片列表[0].文本框列表.map(框 => 框.y)).toEqual([10, 50, 90])
+    const 重开 = await 读取pptx(await 写入pptx(演示文稿))
+    expect(重开.演示文稿.幻灯片列表[0].文本框列表.map(框 => 框.text)).toEqual(['内容', '内容', '内容'])
+  })
+
   it('主清单关系标识重复不能静默覆盖前一个目标', async () => {
     const 包 = await JSZip.loadAsync(await 构造有效演示([空白幻灯片]))
     const 路径 = 'ppt/_rels/presentation.xml.rels'
@@ -401,6 +419,20 @@ describe('读取 PPTX 的保真警告', () => {
     expect(结果.警告).toContain('幻灯片切换效果未完整导入')
   })
 
+  it.each([
+    ['普通占位符', '', false],
+    ['彩色占位符', '<a:solidFill><a:srgbClr val="CC0000"/></a:solidFill>', true],
+    ['复合母版', '</p:spPr></p:sp><p:sp><p:spPr><a:prstGeom prst="rect"/>', true],
+  ])('按单个对象区分母版中的%s', async (_, 附加, 风险) => {
+    const 数据 = await 构造演示(文字幻灯片('正文'), {
+      'ppt/slides/_rels/slide1.xml.rels': '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>',
+      'ppt/slideLayouts/slideLayout1.xml': '<p:sldLayout/>',
+      'ppt/slideLayouts/_rels/slideLayout1.xml.rels': '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>',
+      'ppt/slideMasters/slideMaster1.xml': '<p:sldMaster><p:spTree><p:sp><p:nvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:prstGeom prst="rect"/>' + 附加 + '</p:spPr></p:sp></p:spTree></p:sldMaster>',
+    })
+    expect((await 读取pptx(数据)).警告.includes('母版图形未导入')).toBe(风险)
+  })
+
   it('母版实际包含图形时提示母版对象未导入', async () => {
     const 数据 = await 构造演示(文字幻灯片('正文'), {
       'ppt/slides/_rels/slide1.xml.rels': '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>',
@@ -410,5 +442,14 @@ describe('读取 PPTX 的保真警告', () => {
     })
     const 结果 = await 读取pptx(数据)
     expect(结果.警告).toContain('母版图形未导入')
+  })
+
+  it('文本框继承段落默认格式，字符单独指定的属性优先', async () => {
+    const xml = 文字幻灯片('汇报').replace('<a:r>', '<a:pPr><a:defRPr sz="3200" b="1" i="1"><a:solidFill><a:srgbClr val="17324B"/></a:solidFill></a:defRPr></a:pPr><a:r><a:rPr i="0"/>')
+    const { 演示文稿 } = await 读取pptx(await 构造演示(xml))
+    const 期待 = { text: '汇报', 字号: 32, 加粗: true, 斜体: false, 颜色: '#17324B' }
+    expect(演示文稿.幻灯片列表[0].文本框列表[0]).toMatchObject(期待)
+    const 重开 = await 读取pptx(await 写入pptx(演示文稿))
+    expect(重开.演示文稿.幻灯片列表[0].文本框列表[0]).toMatchObject(期待)
   })
 })

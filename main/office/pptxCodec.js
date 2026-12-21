@@ -176,13 +176,25 @@ function 存在混合文字样式(形状Xml) {
 }
 
 async function 收集母版警告(压缩包, 幻灯片文件名, 警告) {
+  const 已检查 = new Set()
   for (const 幻灯片路径 of 幻灯片文件名) {
     for (const 版式路径 of await 关联目标(压缩包, 幻灯片路径, 'slideLayout')) {
       for (const 母版路径 of await 关联目标(压缩包, 版式路径, 'slideMaster')) {
+        if (已检查.has(母版路径)) continue
+        已检查.add(母版路径)
         const 母版文件 = 压缩包.file(母版路径)
         if (母版文件 === null) continue
-        const xml = await 母版文件.async('string')
-        if (/<p:(?:pic|graphicFrame|cxnSp)[\s/>]/i.test(xml) || /<p:sp(?:\s[^>]*)?>[\s\S]*?<a:prstGeom[\s/>]/i.test(xml)) {
+        const xml = await 读取部件(压缩包, 母版路径).async('string')
+        // 标准母版常把标题、正文与日期占位区声明为矩形。这只是排版边界。
+        // 逐个检查以免前一个占位符掩盖后面的装饰图形。
+        const 图形 = Array.from(xml.matchAll(/<p:sp\b[^>]*>[\s\S]*?<\/p:sp>/gi), ([块]) => 块)
+        if (/<p:(?:pic|graphicFrame|cxnSp)\b/i.test(xml) || 图形.some(块 => {
+          const 属性 = 块.match(/<p:spPr\b[^>]*>[\s\S]*?<\/p:spPr>/i)?.[0] ?? ''
+          if (/<a:(?:solidFill|gradFill|pattFill|blipFill|ln|custGeom|effectLst|effectDag|sp3d)\b|<p:style\b/i.test(属性)
+              || /<p:style\b/i.test(块)) return true
+          if (!/<a:prstGeom\b/i.test(块)) return false
+          return !/<p:ph\b/i.test(块) || !/<a:prstGeom\b[^>]*\bprst=["']rect["']/i.test(属性)
+        })) {
           警告.add('母版图形未导入')
           return
         }
@@ -324,7 +336,8 @@ async function 读取pptx(数据) {
     })
     const 动画序列 = 读取动画(正文Xml, 媒体列表)
     收集幻灯片警告(动画序列 ? 公式补充.剩余.replace(/<p:timing>[\s\S]*?<\/p:timing>/, '') : 公式补充.剩余, 警告)
-    const 幻灯片 = 解析幻灯片Xml(公式补充.剩余, 幻灯片列表.length, 页面标识, 主题)
+    const 归属 = 母版结构.幻灯片位置[名称]
+    const 幻灯片 = 解析幻灯片Xml(公式补充.剩余, 幻灯片列表.length, 页面标识, 主题, 归属?.位置表)
     if (动画序列) 幻灯片.动画序列 = 动画序列
     const 原生切换 = 读取切换(正文Xml), 扩展 = 读取播放扩展(正文Xml)
     if (原生切换.切换 && 扩展.切换) {
@@ -370,7 +383,6 @@ async function 读取pptx(数据) {
     const 备注 = await 读取幻灯片备注(压缩包, 名称, 警告)
     if (备注 !== null) 幻灯片.备注 = 备注
     // 版式归属：按关系还原母版与版式标识，不使用文件名推断
-    const 归属 = 母版结构.幻灯片位置[名称]
     if (归属) { 幻灯片.母版标识 = 归属.母版标识; 幻灯片.版式标识 = 归属.版式标识 }
     // 背景：纯色、渐变与图片均已支持；图片背景进入同一资源链路
     const 背景填充 = 读取背景填充(正文Xml)
@@ -473,7 +485,7 @@ async function 解析背景图片资源(压缩包, 幻灯片路径, 关系标识
 }
 
 /** 解析单张幻灯片 XML：背景色 + 各形状的位置与文字样式 */
-function 解析幻灯片Xml(xml, 序号, 页面标识, 主题 = null) {
+function 解析幻灯片Xml(xml, 序号, 页面标识, 主题 = null, 位置表) {
   // 幻灯片背景色
   let 背景色 = '#FFFFFF'
   const 背景匹配 = xml.match(/<p:bg>[\s\S]*?<a:srgbClr val="([0-9A-Fa-f]{6})"[\s\S]*?<\/p:bg>/)
@@ -486,7 +498,7 @@ function 解析幻灯片Xml(xml, 序号, 页面标识, 主题 = null) {
   const 形状正则 = /<p:sp\b[^>]*>([\s\S]*?)<\/p:sp>/gi
   let 形状匹配
   while ((形状匹配 = 形状正则.exec(xml)) !== null) {
-    const 解析 = 解析形状Xml(形状匹配[1], 稳定页面标识, 文本框列表.length, 主题)
+    const 解析 = 解析形状Xml(形状匹配[1], 稳定页面标识, 文本框列表.length, 主题, 位置表)
     if (解析 !== null) 文本框列表.push(解析)
   }
   const 首框 = 文本框列表[0]
@@ -505,7 +517,7 @@ function 解析幻灯片Xml(xml, 序号, 页面标识, 主题 = null) {
 }
 
 /** 解析单个 <p:sp> 形状；无文字时返回 null */
-function 解析形状Xml(形状Xml, 页面标识, 框序号, 主题 = null) {
+function 解析形状Xml(形状Xml, 页面标识, 框序号, 主题 = null, 位置表) {
   const 段落列表 = Array.from(形状Xml.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/gi), (匹配) => 匹配[1])
   // 无文字的装饰形状不导入为文本框
   const 合并文本 = 段落列表.map((段落) => {
@@ -517,23 +529,32 @@ function 解析形状Xml(形状Xml, 页面标识, 框序号, 主题 = null) {
     return null
   }
   // 位置与尺寸（EMU → 画布像素），缺省时给一个居中偏上的默认框
-  const 位置 = 形状Xml.match(/<a:off x="(-?\d+)" y="(-?\d+)"\s*\/>/)
-  const 尺寸 = 形状Xml.match(/<a:ext cx="(\d+)" cy="(\d+)"\s*\/>/)
-  // 字符样式取首个带样式的 rPr；对齐取首个 pPr
-  const 首个rPr = 形状Xml.match(/<a:rPr([^>]*)\/?>/)
-  const 字号 = 首个rPr !== null && /sz="(\d+)"/.test(首个rPr[1]) ? Number(RegExp.$1) / 100 : 24
-  const 字体 = 形状Xml.match(/<a:ea\b[^>]*typeface="([^"]+)"/i)?.[1]
-    ?? 形状Xml.match(/<a:latin\b[^>]*typeface="([^"]+)"/i)?.[1]
-  const 下划线 = 首个rPr?.[1].match(/\bu="([^"]+)"/i)?.[1]
+  const 占位符标签 = 形状Xml.match(/<p:ph\b[^>]*\/?>/i)?.[0] ?? ''
+  const 继承 = 占位符标签 && 位置表?.get(读取Xml属性(占位符标签, 'idx') ?? '0')
+  const 坐标 = (标签, 属性) => {
+    const 值 = 读取Xml属性(标签, 属性)
+    return /^-?\d+$/.test(值) ? EMU转像素(值) : undefined
+  }
+  const 位置 = 形状Xml.match(/<a:off\b[^>]*>/i)?.[0] ?? 继承?.match(/<a:off\b[^>]*>/i)?.[0] ?? ''
+  const 尺寸 = 形状Xml.match(/<a:ext\b[^>]*\bcx=[^>]*>/i)?.[0] ?? 继承?.match(/<a:ext\b[^>]*>/i)?.[0] ?? ''
+  // 仅在同一段内继承。字符属性可显式取消段落默认的粗体或斜体。
+  const 首段 = 形状Xml.match(/<a:p\b[^>]*>[\s\S]*?<\/a:p>/i)?.[0] ?? 形状Xml
+  const 默认 = 首段.match(/<a:defRPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:defRPr>)/i)?.[0] ?? ''
+  const 字符 = 首段.match(/<a:rPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:rPr>)/i)?.[0] ?? ''
+  const 样式值 = 键 => 读取Xml属性(字符.split('>')[0], 键) ?? 读取Xml属性(默认.split('>')[0], 键)
+  const 字号 = /^\d+$/.test(样式值('sz')) ? Number(样式值('sz')) / 100 : 24
+  const 取字体 = xml => xml.match(/<a:ea\b[^>]*typeface="([^"]+)"/i)?.[1]
+    ?? xml.match(/<a:latin\b[^>]*typeface="([^"]+)"/i)?.[1]
+  const 字体 = 取字体(字符) ?? 取字体(默认) ?? 取字体(形状Xml)
+  const 下划线 = 样式值('u')
   // 主题色引用优先于显式颜色：schemeClr 表示这段文字仍由主题驱动
   const 引用槽 = 读取主题色引用(形状Xml)
-  const 颜色匹配 = 形状Xml.match(/<a:rPr[^>]*>[\s\S]{0,400}?<a:srgbClr val="([0-9A-Fa-f]{6})"/)
+  const 颜色匹配 = (字符 + 默认).match(/<a:srgbClr\b[^>]*\bval="([0-9A-Fa-f]{6})"/i)
   const 对齐匹配 = 形状Xml.match(/<a:pPr[^>]*algn="(\w+)"/)
   const 属性标签 = 形状Xml.match(/<p:cNvPr\b[^>]*>/i)?.[0] ?? ''
   const 形状标识 = 读取Xml属性(属性标签, 'id') ?? String(框序号)
   const 框标识 = 解码标识(读取Xml属性(属性标签, 'name')) ?? `box-${页面标识}-${形状标识}`
   // 占位符：原生 p:ph 类型 + 海豹办公标记（占位符标识与单页覆盖状态）
-  const 占位符标签 = 形状Xml.match(/<p:ph\b[^>]*\/?>/i)?.[0] ?? ''
   const 占位符类型 = 读取Xml属性(占位符标签, 'type')
   const 占位符 = 占位符类型 === 'title' ? '标题' : 占位符类型 === 'body' ? '正文'
     : 占位符类型 === 'sldNum' ? '页码' : 占位符类型 === 'dt' ? '日期' : 占位符类型 === 'ftr' ? '页脚' : undefined
@@ -542,15 +563,15 @@ function 解析形状Xml(形状Xml, 页面标识, 框序号, 主题 = null) {
   const 占位标识 = 描述.match(/seal-ph-id:([^;]+)/)?.[1]
   return {
     id: 框标识,
-    x: 位置 !== null ? EMU转像素(位置[1]) : 80,
-    y: 位置 !== null ? EMU转像素(位置[2]) : 60,
-    width: 尺寸 !== null ? EMU转像素(尺寸[1]) : 800,
-    height: 尺寸 !== null ? EMU转像素(尺寸[2]) : 120,
+    x: 坐标(位置, 'x') ?? 80,
+    y: 坐标(位置, 'y') ?? 60,
+    width: 坐标(尺寸, 'cx') ?? 800,
+    height: 坐标(尺寸, 'cy') ?? 120,
     text: 合并文本,
     字号: Math.min(Math.max(Math.round(字号), 8), 96),
     ...(字体 && !字体.startsWith('+') ? { 字体 } : {}),
-    加粗: 首个rPr !== null && /b="1"/.test(首个rPr[1]),
-    斜体: 首个rPr !== null && /i="1"/.test(首个rPr[1]),
+    加粗: ['1','true'].includes(样式值('b')),
+    斜体: ['1','true'].includes(样式值('i')),
     下划线: Boolean(下划线 && 下划线 !== 'none'),
     ...(引用槽
       ? { 颜色引用: 引用槽, 颜色: 主题?.配色?.[引用槽] ?? (颜色匹配 !== null ? `#${颜色匹配[1].toUpperCase()}` : '#1A1D24') }
