@@ -555,7 +555,10 @@ describe('xlsxCodec：工作表图片往返', () => {
     const first=await 读取xlsx(await book.xlsx.writeBuffer())
     const 图片=first.工作表列表[0].元数据.图片
     expect(图片[0]).toMatchObject({横偏移:12345,纵偏移:67890})
-    const second=await 读取xlsx(await 写入xlsx({工作表:[{名称:'图片',数据:[],图片}]}))
+    const bytes=await 写入xlsx({工作表:[{名称:'图片',数据:[],图片}]})
+    const drawing=await (await JSZip.loadAsync(bytes)).file('xl/drawings/drawing1.xml').async('string')
+    expect(drawing).not.toMatch(/<xdr:oneCellAnchor\b[^>]*\beditAs=/)
+    const second=await 读取xlsx(bytes)
     expect(second.工作表列表[0].元数据.图片).toEqual(图片)
     expect(second.警告).not.toContain('绘图对象未导入')
   })

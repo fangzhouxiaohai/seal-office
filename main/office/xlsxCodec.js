@@ -957,6 +957,16 @@ async function 写入xlsx(模型) {
     }
   })
   let 原数据 = await 移除生成表格的筛选(await 工作簿.xlsx.writeBuffer(), JSZip, 无筛选表格)
+  // ExcelJS 4 把双锚点专用的 editAs 写进单锚点。严格读取器会因此丢弃整张工作表的绘图。
+  if (表定义列表.some(表 => 表.图片?.length)) {
+    const 包 = await JSZip.loadAsync(原数据)
+    for (const part of 包.file(/^xl\/drawings\/drawing\d+\.xml$/)) {
+      const xml = await part.async('string')
+      const 标准 = xml.replace(/<xdr:oneCellAnchor\s+editAs="oneCell">/g, '<xdr:oneCellAnchor>')
+      if (标准 !== xml) 包.file(part.name, 标准)
+    }
+    原数据 = await 包.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+  }
   if (表定义列表.some(表 => 表.页面设置?.打印区域)) 原数据 = await 规范打印定义名(原数据)
   return 写入公式兼容模式(await 写入动态元数据(await 写入筛选Xml(原数据, 表定义列表.map((表) => 表.筛选)), 动态数组地址列表), 公式兼容模式)
 }
