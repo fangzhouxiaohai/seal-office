@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "version": "2.8.7",
+  "checks": [
+    {
+      "platform": "windows",
+      "filename": "seal-office-setup-2.8.7.exe",
+      "bytes": 190321802,
+      "sha256": "73838a06d10900026ccfa6515e5874b88b284c243cf24287a00806d8a2dfbd87",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/a4044152-e679-4662-bfb8-bb8ce5d38afb/seal-office-setup-2.8.7.exe",
+      "oldVersion": "2.8.6",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.7",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.7 更新说明\n\n这次更新重点改进文档兼容性和本机自动化。\n\n- 文字文档遇到只在图片自身记录尺寸的 DOCX 时，可以恢复图片宽高，减少正文缺图。自动化支持插图、图表、分页、首行缩进和段落间距。\n- 表格保留单锚点图片在单元格内的偏移，减少保存后图片移位。可用本机技能按分组生成求和、计数、平均值、最大值或最小值汇总。\n- 演示文稿修复空段落消失和空文本节点后出现 XML 标签的问题。技能支持插入图形、图片、原生表格和图表，调整对象位置、尺寸与旋转角度。\n- PDF 插入空白页时沿用参考页的裁剪范围和方向。新增本机插图、插入其他文件页面、裁剪和可视文字替换。遮盖和可视替换不会删除底层文字，请勿用于敏感信息脱敏。\n- Windows、macOS 和 Linux 桌面端提供独立本机编辑任务。编辑后另存副本，回读核对表格、图片、幻灯片文字和对象，发现不一致时停止交付。任务不会接管正在编辑的窗口。\n\n文字和表格中的图表按图片插入，透视汇总生成独立结果表。复杂对象和第三方模板仍可能存在差异，建议保留原件并核对排版。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/a4044152-e679-4662-bfb8-bb8ce5d38afb/seal-office-setup-2.8.7.exe",
+        "sha256": "73838a06d10900026ccfa6515e5874b88b284c243cf24287a00806d8a2dfbd87",
+        "bytes": 190321802,
+        "publishedAt": 1797912597231
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "linux",
+      "filename": "seal-office-2.8.7-amd64.deb",
+      "bytes": 172387404,
+      "sha256": "7ffc6aeefc8e68f79d6193fd39219990c048827879459b01604b88d5ce7ecfdf",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/df5f5f8a-961e-4ec5-b917-a59c97ee17dd/seal-office-2.8.7-amd64.deb",
+      "oldVersion": "2.8.6",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.7",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.7 更新说明\n\n这次更新重点改进文档兼容性和本机自动化。\n\n- 文字文档遇到只在图片自身记录尺寸的 DOCX 时，可以恢复图片宽高，减少正文缺图。自动化支持插图、图表、分页、首行缩进和段落间距。\n- 表格保留单锚点图片在单元格内的偏移，减少保存后图片移位。可用本机技能按分组生成求和、计数、平均值、最大值或最小值汇总。\n- 演示文稿修复空段落消失和空文本节点后出现 XML 标签的问题。技能支持插入图形、图片、原生表格和图表，调整对象位置、尺寸与旋转角度。\n- PDF 插入空白页时沿用参考页的裁剪范围和方向。新增本机插图、插入其他文件页面、裁剪和可视文字替换。遮盖和可视替换不会删除底层文字，请勿用于敏感信息脱敏。\n- Windows、macOS 和 Linux 桌面端提供独立本机编辑任务。编辑后另存副本，回读核对表格、图片、幻灯片文字和对象，发现不一致时停止交付。任务不会接管正在编辑的窗口。\n\n文字和表格中的图表按图片插入，透视汇总生成独立结果表。复杂对象和第三方模板仍可能存在差异，建议保留原件并核对排版。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/df5f5f8a-961e-4ec5-b917-a59c97ee17dd/seal-office-2.8.7-amd64.deb",
+        "sha256": "7ffc6aeefc8e68f79d6193fd39219990c048827879459b01604b88d5ce7ecfdf",
+        "bytes": 172387404,
+        "publishedAt": 1797912597236
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-arm64",
+      "filename": "seal-office-2.8.7-macos-arm64.dmg",
+      "bytes": 234199667,
+      "sha256": "0b85e2f0b5a262d6400a2ea360c249fb665501b8dd44869852af446e6c159dea",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/a760b9e9-cc7b-4b32-b517-cd6362f17641/seal-office-2.8.7-macos-arm64.dmg",
+      "oldVersion": "2.8.6",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.7",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.7 更新说明\n\n这次更新重点改进文档兼容性和本机自动化。\n\n- 文字文档遇到只在图片自身记录尺寸的 DOCX 时，可以恢复图片宽高，减少正文缺图。自动化支持插图、图表、分页、首行缩进和段落间距。\n- 表格保留单锚点图片在单元格内的偏移，减少保存后图片移位。可用本机技能按分组生成求和、计数、平均值、最大值或最小值汇总。\n- 演示文稿修复空段落消失和空文本节点后出现 XML 标签的问题。技能支持插入图形、图片、原生表格和图表，调整对象位置、尺寸与旋转角度。\n- PDF 插入空白页时沿用参考页的裁剪范围和方向。新增本机插图、插入其他文件页面、裁剪和可视文字替换。遮盖和可视替换不会删除底层文字，请勿用于敏感信息脱敏。\n- Windows、macOS 和 Linux 桌面端提供独立本机编辑任务。编辑后另存副本，回读核对表格、图片、幻灯片文字和对象，发现不一致时停止交付。任务不会接管正在编辑的窗口。\n\n文字和表格中的图表按图片插入，透视汇总生成独立结果表。复杂对象和第三方模板仍可能存在差异，建议保留原件并核对排版。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/a760b9e9-cc7b-4b32-b517-cd6362f17641/seal-office-2.8.7-macos-arm64.dmg",
+        "sha256": "0b85e2f0b5a262d6400a2ea360c249fb665501b8dd44869852af446e6c159dea",
+        "bytes": 234199667,
+        "publishedAt": 1797912597238
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "macos-intel",
+      "filename": "seal-office-2.8.7-macos-intel.dmg",
+      "bytes": 240779068,
+      "sha256": "ea263a6f4bddde4b43db953854fa157283dd8be414fafb198f13a43ac49b66d9",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/ad60e0e7-83eb-41d8-9bfe-95b5e1bcc1a4/seal-office-2.8.7-macos-intel.dmg",
+      "oldVersion": "2.8.6",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.7",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.7 更新说明\n\n这次更新重点改进文档兼容性和本机自动化。\n\n- 文字文档遇到只在图片自身记录尺寸的 DOCX 时，可以恢复图片宽高，减少正文缺图。自动化支持插图、图表、分页、首行缩进和段落间距。\n- 表格保留单锚点图片在单元格内的偏移，减少保存后图片移位。可用本机技能按分组生成求和、计数、平均值、最大值或最小值汇总。\n- 演示文稿修复空段落消失和空文本节点后出现 XML 标签的问题。技能支持插入图形、图片、原生表格和图表，调整对象位置、尺寸与旋转角度。\n- PDF 插入空白页时沿用参考页的裁剪范围和方向。新增本机插图、插入其他文件页面、裁剪和可视文字替换。遮盖和可视替换不会删除底层文字，请勿用于敏感信息脱敏。\n- Windows、macOS 和 Linux 桌面端提供独立本机编辑任务。编辑后另存副本，回读核对表格、图片、幻灯片文字和对象，发现不一致时停止交付。任务不会接管正在编辑的窗口。\n\n文字和表格中的图表按图片插入，透视汇总生成独立结果表。复杂对象和第三方模板仍可能存在差异，建议保留原件并核对排版。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/ad60e0e7-83eb-41d8-9bfe-95b5e1bcc1a4/seal-office-2.8.7-macos-intel.dmg",
+        "sha256": "ea263a6f4bddde4b43db953854fa157283dd8be414fafb198f13a43ac49b66d9",
+        "bytes": 240779068,
+        "publishedAt": 1797912597240
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "android",
+      "filename": "seal-office-2.8.7-android.apk",
+      "bytes": 56850289,
+      "sha256": "7c746b9da71914ab451d109fc9ccb3d41a4994fe8a0315dd712c5c7e9a2c1c9f",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/e0feae0a-d2fe-4eb7-98f7-bfdc9d598e08/seal-office-2.8.7-android.apk",
+      "oldVersion": "2.8.6",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.7",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.7 更新说明\n\n这次更新重点改进文档兼容性和本机自动化。\n\n- 文字文档遇到只在图片自身记录尺寸的 DOCX 时，可以恢复图片宽高，减少正文缺图。自动化支持插图、图表、分页、首行缩进和段落间距。\n- 表格保留单锚点图片在单元格内的偏移，减少保存后图片移位。可用本机技能按分组生成求和、计数、平均值、最大值或最小值汇总。\n- 演示文稿修复空段落消失和空文本节点后出现 XML 标签的问题。技能支持插入图形、图片、原生表格和图表，调整对象位置、尺寸与旋转角度。\n- PDF 插入空白页时沿用参考页的裁剪范围和方向。新增本机插图、插入其他文件页面、裁剪和可视文字替换。遮盖和可视替换不会删除底层文字，请勿用于敏感信息脱敏。\n- Windows、macOS 和 Linux 桌面端提供独立本机编辑任务。编辑后另存副本，回读核对表格、图片、幻灯片文字和对象，发现不一致时停止交付。任务不会接管正在编辑的窗口。\n\n文字和表格中的图表按图片插入，透视汇总生成独立结果表。复杂对象和第三方模板仍可能存在差异，建议保留原件并核对排版。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/e0feae0a-d2fe-4eb7-98f7-bfdc9d598e08/seal-office-2.8.7-android.apk",
+        "sha256": "7c746b9da71914ab451d109fc9ccb3d41a4994fe8a0315dd712c5c7e9a2c1c9f",
+        "bytes": 56850289,
+        "publishedAt": 1797912597243
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    },
+    {
+      "platform": "harmony",
+      "filename": "seal-office-2.8.7-harmony.hap",
+      "bytes": 75929890,
+      "sha256": "791967381ae11ad9fe15352c527c40f76c5911074df8ff2c3fd5c6cae44b6aac",
+      "publicDownload": "https://seal.xingmasoft.com/api/v1/release-assets/4010626d-d40b-4662-aedf-a4ebb7d26a1c/seal-office-2.8.7-harmony.hap",
+      "oldVersion": "2.8.6",
+      "oldResponse": {
+        "hasUpdate": true,
+        "version": "2.8.7",
+        "mandatory": false,
+        "notes": "# 海豹办公 2.8.7 更新说明\n\n这次更新重点改进文档兼容性和本机自动化。\n\n- 文字文档遇到只在图片自身记录尺寸的 DOCX 时，可以恢复图片宽高，减少正文缺图。自动化支持插图、图表、分页、首行缩进和段落间距。\n- 表格保留单锚点图片在单元格内的偏移，减少保存后图片移位。可用本机技能按分组生成求和、计数、平均值、最大值或最小值汇总。\n- 演示文稿修复空段落消失和空文本节点后出现 XML 标签的问题。技能支持插入图形、图片、原生表格和图表，调整对象位置、尺寸与旋转角度。\n- PDF 插入空白页时沿用参考页的裁剪范围和方向。新增本机插图、插入其他文件页面、裁剪和可视文字替换。遮盖和可视替换不会删除底层文字，请勿用于敏感信息脱敏。\n- Windows、macOS 和 Linux 桌面端提供独立本机编辑任务。编辑后另存副本，回读核对表格、图片、幻灯片文字和对象，发现不一致时停止交付。任务不会接管正在编辑的窗口。\n\n文字和表格中的图表按图片插入，透视汇总生成独立结果表。复杂对象和第三方模板仍可能存在差异，建议保留原件并核对排版。",
+        "url": "https://seal.xingmasoft.com/api/v1/release-assets/4010626d-d40b-4662-aedf-a4ebb7d26a1c/seal-office-2.8.7-harmony.hap",
+        "sha256": "791967381ae11ad9fe15352c527c40f76c5911074df8ff2c3fd5c6cae44b6aac",
+        "bytes": 75929890,
+        "publishedAt": 1797912597245
+      },
+      "currentResponse": {
+        "hasUpdate": false
+      }
+    }
+  ]
+}

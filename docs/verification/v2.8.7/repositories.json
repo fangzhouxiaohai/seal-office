@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "channel": "github",
+      "tagCommit": "8fec5ccdf43e80c730f5d12aa049721e1c6660d8",
+      "mainAtVerification": "8fec5ccdf43e80c730f5d12aa049721e1c6660d8",
+      "uploadedAssets": 7,
+      "verified": true
+    },
+    {
+      "channel": "gitcode",
+      "tagCommit": "8fec5ccdf43e80c730f5d12aa049721e1c6660d8",
+      "mainAtVerification": "8fec5ccdf43e80c730f5d12aa049721e1c6660d8",
+      "uploadedAssets": 7,
+      "verified": true
+    }
+  ],
+  "assets": [
+    {
+      "name": "seal-office-setup-2.8.7.exe",
+      "size": 190321802,
+      "sha256": "73838a06d10900026ccfa6515e5874b88b284c243cf24287a00806d8a2dfbd87"
+    },
+    {
+      "name": "seal-office-2.8.7-amd64.deb",
+      "size": 172387404,
+      "sha256": "7ffc6aeefc8e68f79d6193fd39219990c048827879459b01604b88d5ce7ecfdf"
+    },
+    {
+      "name": "seal-office-2.8.7-macos-arm64.dmg",
+      "size": 234199667,
+      "sha256": "0b85e2f0b5a262d6400a2ea360c249fb665501b8dd44869852af446e6c159dea"
+    },
+    {
+      "name": "seal-office-2.8.7-macos-intel.dmg",
+      "size": 240779068,
+      "sha256": "ea263a6f4bddde4b43db953854fa157283dd8be414fafb198f13a43ac49b66d9"
+    },
+    {
+      "name": "seal-office-2.8.7-android.apk",
+      "size": 56850289,
+      "sha256": "7c746b9da71914ab451d109fc9ccb3d41a4994fe8a0315dd712c5c7e9a2c1c9f"
+    },
+    {
+      "name": "seal-office-2.8.7-harmony.hap",
+      "size": 75929890,
+      "sha256": "791967381ae11ad9fe15352c527c40f76c5911074df8ff2c3fd5c6cae44b6aac"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 580,
+      "sha256": "bd51d4975874a5da42c2e72e4c66baa8b133d24f3bd1f565593f5227287457fd"
+    }
+  ]
+}

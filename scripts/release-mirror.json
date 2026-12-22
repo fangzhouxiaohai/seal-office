@@ -1,41 +1,41 @@
 {
-  "tag": "v2.8.6",
-  "buildSourceCommit": "178c74b104c52bbfee17b48bb14d019c3cfb67b5",
+  "tag": "v2.8.7",
+  "buildSourceCommit": "8fec5ccdf43e80c730f5d12aa049721e1c6660d8",
   "assets": [
     {
-      "name": "seal-office-setup-2.8.6.exe",
-      "size": 190319108,
-      "sha256": "4b27d99a8b4b89f1ac938af1b547f1747515cbf22207682171af69daa34e0530"
+      "name": "seal-office-setup-2.8.7.exe",
+      "size": 190321802,
+      "sha256": "73838a06d10900026ccfa6515e5874b88b284c243cf24287a00806d8a2dfbd87"
     },
     {
-      "name": "seal-office-2.8.6-amd64.deb",
-      "size": 172354852,
-      "sha256": "4c550323d28652834ff17db578dab43d6c312863000973d588b949b67c10afe1"
+      "name": "seal-office-2.8.7-amd64.deb",
+      "size": 172387404,
+      "sha256": "7ffc6aeefc8e68f79d6193fd39219990c048827879459b01604b88d5ce7ecfdf"
     },
     {
-      "name": "seal-office-2.8.6-macos-arm64.dmg",
-      "size": 234153501,
-      "sha256": "aa7c558bdebae7309842bceff12253f35c35bb59dfa52c6554015ac4639620e9"
+      "name": "seal-office-2.8.7-macos-arm64.dmg",
+      "size": 234199667,
+      "sha256": "0b85e2f0b5a262d6400a2ea360c249fb665501b8dd44869852af446e6c159dea"
     },
     {
-      "name": "seal-office-2.8.6-macos-intel.dmg",
-      "size": 240755469,
-      "sha256": "9e5ff214bb4fba9d6e497bc12290fdbdef039a8cedddd6be6b89ab36f3c5d28c"
+      "name": "seal-office-2.8.7-macos-intel.dmg",
+      "size": 240779068,
+      "sha256": "ea263a6f4bddde4b43db953854fa157283dd8be414fafb198f13a43ac49b66d9"
     },
     {
-      "name": "seal-office-2.8.6-android.apk",
-      "size": 56847045,
-      "sha256": "8385543f40919a3a5e5b54ea97624cda309b4136345e3fb6b925a627aa1179e1"
+      "name": "seal-office-2.8.7-android.apk",
+      "size": 56850289,
+      "sha256": "7c746b9da71914ab451d109fc9ccb3d41a4994fe8a0315dd712c5c7e9a2c1c9f"
     },
     {
-      "name": "seal-office-2.8.6-harmony.hap",
-      "size": 75925793,
-      "sha256": "b8befaa61214afd7c89f8dbff4c86f37d327c42e4f10b93f9837e6998951e3c2"
+      "name": "seal-office-2.8.7-harmony.hap",
+      "size": 75929890,
+      "sha256": "791967381ae11ad9fe15352c527c40f76c5911074df8ff2c3fd5c6cae44b6aac"
     },
     {
       "name": "SHA256SUMS.txt",
       "size": 580,
-      "sha256": "ee2384da069af5b971a8715ffbc4f8493caf7fa42adf63eb4f1b5b16dfe2bc38"
+      "sha256": "bd51d4975874a5da42c2e72e4c66baa8b133d24f3bd1f565593f5227287457fd"
     }
   ]
 }
