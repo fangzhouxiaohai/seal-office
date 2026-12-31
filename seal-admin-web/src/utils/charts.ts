@@ -8,17 +8,17 @@ import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/compon
 use([CanvasRenderer, BarChart, LineChart, PieChart, GridComponent, LegendComponent, TooltipComponent])
 
 // 分类色固定顺序：品牌紫、深灰、中灰、浅灰；同一条数据不随排名换色。
-export const SERIES = ['#6a5cf5', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6']
+export const SERIES = ['#2b6cf6', '#6a5cff', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#ef4444', '#14b8a6']
 // 状态色只表达成功/失败，配合文字标签使用
-export const STATUS = { good: '#247b50', critical: '#b4232b' }
+export const STATUS = { good: '#06825a', critical: '#c53643' }
 
 const INK = {
-  get primary() { return dark.value ? '#f1f2f6' : '#17191c' },
-  get secondary() { return dark.value ? '#c6cbd6' : '#4f5862' },
-  get muted() { return dark.value ? '#a5adbc' : '#646d78' },
-  get grid() { return dark.value ? '#303641' : '#eceef0' },
-  get axis() { return dark.value ? '#373d48' : '#e3e6e9' },
-  get surface() { return dark.value ? '#1e222d' : '#ffffff' }
+  get primary() { return dark.value ? '#eef1f7' : '#1b2436' },
+  get secondary() { return dark.value ? '#c3cad9' : '#58627a' },
+  get muted() { return dark.value ? '#9aa3b5' : '#8d95a8' },
+  get grid() { return dark.value ? '#283244' : '#edf0f5' },
+  get axis() { return dark.value ? '#2f394c' : '#e2e6ee' },
+  get surface() { return dark.value ? '#1b2232' : '#ffffff' }
 }
 
 const tooltip = () => ({

@@ -132,6 +132,9 @@ public class SessionAuthFilter extends OncePerRequestFilter {
             if (route.startsWith("/v1/release-assets/") || route.startsWith("/v1/public/")) {
                 return true;
             }
+            if ("/v1/pay/channels".equals(route) || "/v1/vip/plans".equals(route)) {
+                return true;
+            }
             return SHARE_LINK_ID.matcher(route).matches() || SHARE_LINK_CONTENT.matcher(route).matches();
         }
         if ("HEAD".equals(method)) {
@@ -140,6 +143,7 @@ public class SessionAuthFilter extends OncePerRequestFilter {
         if ("POST".equals(method)) {
             return "/v1/auth/code".equals(route) || "/v1/auth/login".equals(route)
                     || "/v1/auth/password-login".equals(route) || "/v1/auth/deletion-status".equals(route)
+                    || "/v1/pay/wechat/notify".equals(route) || "/v1/pay/alipay/notify".equals(route)
                     || SHARE_LINK_VERIFY.matcher(route).matches();
         }
         return false;
@@ -148,7 +152,8 @@ public class SessionAuthFilter extends OncePerRequestFilter {
     /** 与 Node 一致：这些路径在统一 401 检查之前分发，由控制器内部判定。 */
     private boolean isControllerChecked(String route) {
         return "/v1/auth/password".equals(route) || "/v1/auth/delete-account".equals(route)
-                || "/v1/ai/identity".equals(route);
+                || "/v1/ai/identity".equals(route) || "/v1/ai/config".equals(route)
+                || "/v1/ai/quota".equals(route) || "/v1/ai/chat".equals(route);
     }
 
     /**
@@ -161,7 +166,8 @@ public class SessionAuthFilter extends OncePerRequestFilter {
                 || "/v1/me".equals(route) || "/v1/ai/identity".equals(route)
                 || route.startsWith("/v1/public/") || route.endsWith("/report")
                 || route.startsWith("/v1/realtime") || route.startsWith("/v1/account-conversion")
-                || route.startsWith("/v1/shares") || route.startsWith("/v1/tags") || route.startsWith("/v1/teams");
+                || route.startsWith("/v1/shares") || route.startsWith("/v1/tags") || route.startsWith("/v1/teams")
+                || route.startsWith("/v1/ai/") || route.startsWith("/v1/vip/") || route.startsWith("/v1/pay/");
     }
 
     /**

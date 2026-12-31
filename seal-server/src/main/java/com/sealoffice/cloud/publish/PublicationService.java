@@ -13,6 +13,7 @@ import com.sealoffice.cloud.store.entity.UserEntity;
 import com.sealoffice.cloud.store.mapper.NodeMapper;
 import com.sealoffice.cloud.store.mapper.PublicationMapper;
 import com.sealoffice.cloud.store.mapper.UserMapper;
+import com.sealoffice.cloud.vip.VipService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -49,11 +50,12 @@ public class PublicationService {
     private final SealProperties properties;
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
+    private final VipService vip;
 
     public PublicationService(PublicationMapper publicationMapper, NodeMapper nodeMapper, UserMapper userMapper,
                               UsageService usageService, PublicationValidator validator, ObjectWriter objectWriter,
                               ObjectStorageService storage, AuditRecorder audit, ClockHolder clock,
-                              SealProperties properties, JdbcTemplate jdbc, TransactionTemplate tx) {
+                              SealProperties properties, JdbcTemplate jdbc, TransactionTemplate tx, VipService vip) {
         this.publicationMapper = publicationMapper;
         this.nodeMapper = nodeMapper;
         this.userMapper = userMapper;
@@ -66,6 +68,7 @@ public class PublicationService {
         this.properties = properties;
         this.jdbc = jdbc;
         this.tx = tx;
+        this.vip = vip;
     }
 
     /** 发布申请：对应 Node POST /v1/publications，写对象成功后入库 status=pending。 */
@@ -98,7 +101,8 @@ public class PublicationService {
         if (rawLength > MAX_PUBLIC_BYTES || !canonical) {
             throw ApiException.of(413, "公开文件上限为 10 MiB");
         }
-        if (usageService.usage(userId) + usageService.reservation(userId) + rawLength + publicMetaBytes > properties.getQuota()) {
+        vip.requireWritable(userId, rawLength + publicMetaBytes);
+        if (usageService.usage(userId) + usageService.reservation(userId) + rawLength + publicMetaBytes > vip.effectiveQuota(userId)) {
             throw ApiException.of(413, "云空间不足");
         }
         String effectiveName = name == null || name.isEmpty() ? title : name;
@@ -111,7 +115,8 @@ public class PublicationService {
             throw ApiException.of(403, "云空间已停用");
         }
         nodeFor(nodeId, userId);
-        if (usageService.usage(userId) + usageService.reservation(userId) + rawLength + publicMetaBytes > properties.getQuota()) {
+        vip.requireWritable(userId, rawLength + publicMetaBytes);
+        if (usageService.usage(userId) + usageService.reservation(userId) + rawLength + publicMetaBytes > vip.effectiveQuota(userId)) {
             throw ApiException.of(413, "云空间不足");
         }
         if (utf8(text) > MAX_TEXT_BYTES || utf8(cover) > MAX_COVER_BYTES) {

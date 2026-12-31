@@ -1,6 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <h1 class="sr-only">短信服务</h1>
+    <div class="page-head"><div><h1>短信服务</h1><p>配置验证码短信通道、签名模板与防刷限制；密钥只显示末 4 位，修改后需重新连通测试</p></div></div>
 
     <el-skeleton v-if="!data && busy" :rows="10" animated />
 

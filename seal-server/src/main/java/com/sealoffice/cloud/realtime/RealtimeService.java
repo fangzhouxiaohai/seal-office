@@ -7,6 +7,7 @@ import com.sealoffice.cloud.security.ClockHolder;
 import com.sealoffice.cloud.security.CryptoUtil;
 import com.sealoffice.cloud.security.SessionContext;
 import com.sealoffice.cloud.space.UsageService;
+import com.sealoffice.cloud.vip.VipService;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -53,6 +54,7 @@ public class RealtimeService {
     private final RealtimeAuthorizer authorizer;
     private final UsageService usageService;
     private final SealProperties properties;
+    private final VipService vip;
     private final ClockHolder clock;
     private final ObjectMapper om;
 
@@ -63,12 +65,13 @@ public class RealtimeService {
 
     public RealtimeService(JdbcTemplate jdbc, TransactionTemplate tx, RealtimeAuthorizer authorizer,
                            UsageService usageService, SealProperties properties, ClockHolder clock,
-                           ObjectMapper om) {
+                           ObjectMapper om, VipService vip) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.authorizer = authorizer;
         this.usageService = usageService;
         this.properties = properties;
+        this.vip = vip;
         this.clock = clock;
         this.om = om;
     }
@@ -422,7 +425,8 @@ public class RealtimeService {
     /** budget：磁盘余量与所有者配额双重闸口，文案与 Node 逐字一致。 */
     private void budget(String owner, long added) {
         ensureDisk(Math.max(0, added));
-        if (usageService.usage(owner) + usageService.reservation(owner) + added > properties.getQuota()) {
+        vip.requireWritable(owner, added);
+        if (usageService.usage(owner) + usageService.reservation(owner) + added > vip.effectiveQuota(owner)) {
             throw ApiException.of(413, "实时协作云空间不足；本机修改已保留");
         }
     }

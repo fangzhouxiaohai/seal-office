@@ -5,6 +5,12 @@ import Layout from '@/layout/index.vue'
 // 菜单键到页面组件的固定映射；审核与访问控制三页共用组件、按属性区分
 const pageMap: Record<string, { component: () => Promise<any>; props?: Record<string, string> }> = {
   overview: { component: () => import('@/views/overview/index.vue') },
+  'ai-config': { component: () => import('@/views/ai-config/index.vue') },
+  'ai-usage': { component: () => import('@/views/ai-usage/index.vue') },
+  'vip-plans': { component: () => import('@/views/vip-plans/index.vue') },
+  'vip-members': { component: () => import('@/views/vip-members/index.vue') },
+  quota: { component: () => import('@/views/quota/index.vue') },
+  pay: { component: () => import('@/views/pay/index.vue') },
   users: { component: () => import('@/views/users/index.vue') },
   template: { component: () => import('@/views/review/index.vue'), props: { section: 'template' } },
   knowledge: { component: () => import('@/views/review/index.vue'), props: { section: 'knowledge' } },

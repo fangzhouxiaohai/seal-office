@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <h1 class="sr-only">数据概览</h1>
+    <div class="page-head"><div><h1>数据概览</h1><p>云端运行、会员与 AI 使用情况总览</p></div></div>
 
     <el-skeleton v-if="!stats && busy" :rows="12" animated />
 

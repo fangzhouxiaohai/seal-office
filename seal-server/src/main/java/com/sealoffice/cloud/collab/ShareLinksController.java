@@ -188,9 +188,7 @@ public class ShareLinksController {
         if (shareLinkMapper.findById(id) != null) {
             throw ApiException.of(409, "分享链接标识已存在");
         }
-        if (usageService.usage(userId) + 1024 > properties.getQuota()) {
-            throw ApiException.of(413, "云空间不足");
-        }
+        common.budget(userId, 1024);
         Long finalExpires = expires;
         String finalCodeSalt = codeSalt;
         String finalCodeDigest = codeDigest;

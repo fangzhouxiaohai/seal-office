@@ -17,6 +17,7 @@ import com.sealoffice.cloud.security.ClockHolder;
 import com.sealoffice.cloud.security.SessionContext;
 import com.sealoffice.cloud.space.UsageService;
 import com.sealoffice.cloud.config.SealProperties;
+import com.sealoffice.cloud.vip.VipService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -55,6 +56,7 @@ public class TeamsController {
     private final CollabObjectStore objects;
     private final UsageService usageService;
     private final SealProperties properties;
+    private final VipService vip;
     private final ClockHolder clock;
     private final TransactionTemplate tx;
     private final JdbcTemplate jdbc;
@@ -63,7 +65,7 @@ public class TeamsController {
                            TeamInviteMapper inviteMapper, TeamNodeMapper teamNodeMapper,
                            TeamVersionMapper teamVersionMapper, CollabObjectStore objects,
                            UsageService usageService, SealProperties properties, ClockHolder clock,
-                           TransactionTemplate transactionTemplate, JdbcTemplate jdbc) {
+                           TransactionTemplate transactionTemplate, JdbcTemplate jdbc, VipService vip) {
         this.common = common;
         this.teamMapper = teamMapper;
         this.memberMapper = memberMapper;
@@ -73,6 +75,7 @@ public class TeamsController {
         this.objects = objects;
         this.usageService = usageService;
         this.properties = properties;
+        this.vip = vip;
         this.clock = clock;
         this.tx = transactionTemplate;
         this.jdbc = jdbc;
@@ -145,9 +148,11 @@ public class TeamsController {
             throw ApiException.of(400, "加密团队信息无效");
         }
         String meta = (String) input.get("meta");
+        long added = (long) CollabCommon.utf8Length(meta) - CollabCommon.utf8Length(current.meta());
+        vip.requireWritable(current.ownerId(), Math.max(0, added));
         if (usageService.usage(current.ownerId()) - CollabCommon.utf8Length(current.meta())
                 + CollabCommon.utf8Length(meta) + usageService.reservation(current.ownerId())
-                > properties.getQuota()) {
+                > vip.effectiveQuota(current.ownerId())) {
             throw ApiException.of(413, "团队所有者云空间不足");
         }
         tx.executeWithoutResult(status -> teamMapper.updateMeta(id, meta));
@@ -414,8 +419,9 @@ public class TeamsController {
             throw ApiException.of(409, "团队文件标识已存在");
         }
         String meta = (String) input.get("meta");
+        vip.requireWritable(current.ownerId(), CollabCommon.utf8Length(meta));
         if (usageService.usage(current.ownerId()) + usageService.reservation(current.ownerId())
-                + CollabCommon.utf8Length(meta) > properties.getQuota()) {
+                + CollabCommon.utf8Length(meta) > vip.effectiveQuota(current.ownerId())) {
             throw ApiException.of(413, "团队所有者云空间不足");
         }
         tx.executeWithoutResult(status -> {
@@ -505,9 +511,11 @@ public class TeamsController {
             walking = common.teamNode(id, walking).getParent();
         }
         String meta = (String) input.get("meta");
+        long added = (long) CollabCommon.utf8Length(meta) - CollabCommon.utf8Length(node.getMeta());
+        vip.requireWritable(current.ownerId(), Math.max(0, added));
         if (usageService.usage(current.ownerId()) - CollabCommon.utf8Length(node.getMeta())
                 + CollabCommon.utf8Length(meta) + usageService.reservation(current.ownerId())
-                > properties.getQuota()) {
+                > vip.effectiveQuota(current.ownerId())) {
             throw ApiException.of(413, "团队所有者云空间不足");
         }
         tx.executeWithoutResult(status -> teamNodeMapper.updateMetaParent(nodeId, parent, meta, clock.now()));

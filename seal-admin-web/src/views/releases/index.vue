@@ -1,6 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <h1 class="sr-only">版本管理</h1>
+    <div class="page-head"><div><h1>版本管理</h1><p>管理客户端版本、安装包与下载渠道；发行文件名统一使用 seal-office 前缀，界面仍显示「海豹办公」</p></div></div>
 
     <el-card shadow="never">
       <FilterBar

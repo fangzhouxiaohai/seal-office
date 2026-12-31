@@ -24,6 +24,7 @@ import com.sealoffice.cloud.store.entity.VersionEntity;
 import com.sealoffice.cloud.store.mapper.NodeMapper;
 import com.sealoffice.cloud.store.mapper.UserMapper;
 import com.sealoffice.cloud.store.mapper.VersionMapper;
+import com.sealoffice.cloud.vip.VipService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -76,6 +77,7 @@ public class CollabCommon {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final ObjectMapper objectMapper;
+    private final VipService vip;
 
     public CollabCommon(UserMapper userMapper, NodeMapper nodeMapper, VersionMapper versionMapper,
                         ShareMapper shareMapper, TeamNodeMapper teamNodeMapper,
@@ -83,7 +85,7 @@ public class CollabCommon {
                         UsageService usageService, VersionRetentionService retention, SealProperties properties,
                         ClockHolder clock, AuditRecorder audit, CollabObjectStore objects,
                         com.sealoffice.cloud.space.ObjectStorageService objectStorage, JdbcTemplate jdbc,
-                        TransactionTemplate transactionTemplate, ObjectMapper objectMapper) {
+                        TransactionTemplate transactionTemplate, ObjectMapper objectMapper, VipService vip) {
         this.userMapper = userMapper;
         this.nodeMapper = nodeMapper;
         this.versionMapper = versionMapper;
@@ -101,6 +103,7 @@ public class CollabCommon {
         this.jdbc = jdbc;
         this.tx = transactionTemplate;
         this.objectMapper = objectMapper;
+        this.vip = vip;
     }
 
     // ---------- 基础校验 ----------
@@ -241,7 +244,8 @@ public class CollabCommon {
 
     /** Node budget：usage + reservation + added 超过配额即 413 */
     public void budget(String ownerId, long added) {
-        if (usageService.usage(ownerId) + usageService.reservation(ownerId) + added > properties.getQuota()) {
+        vip.requireWritable(ownerId, Math.max(0, added));
+        if (usageService.usage(ownerId) + usageService.reservation(ownerId) + added > vip.effectiveQuota(ownerId)) {
             throw ApiException.of(413, "云空间不足");
         }
     }
@@ -384,7 +388,8 @@ public class CollabCommon {
             throw ApiException.of(413, "加密文件须在 100 MiB 内");
         }
         ensureDisk(length);
-        if (usageService.usage(ownerId) + usageService.reservation(ownerId) + length > properties.getQuota()) {
+        vip.requireWritable(ownerId, length);
+        if (usageService.usage(ownerId) + usageService.reservation(ownerId) + length > vip.effectiveQuota(ownerId)) {
             throw ApiException.of(413, "云空间不足");
         }
     }

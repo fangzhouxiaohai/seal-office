@@ -2,6 +2,16 @@ import request from './request'
 import { expireSession, readToken } from '@/utils/session'
 import type {
   AdminRow,
+  AiProvider,
+  AiSettings,
+  AiUsageData,
+  PayChannel,
+  PayState,
+  QuotaSettings,
+  VipMember,
+  VipOrder,
+  VipPlan,
+  VipPurgeRecord,
   ConverterState,
   QueuePolicy,
   DashboardStats,
@@ -222,4 +232,128 @@ export function uploadReleaseAsset(
     signal.addEventListener('abort', abort, { once: true })
     request2.send(file)
   })
+}
+
+// ------------------------------------------------------------------ 海豹 AI 配置与用量
+export function fetchAiProviders() {
+  return request.get<any, { items: AiProvider[]; settings: AiSettings }>('/v1/admin/ai/providers')
+}
+
+export function createAiProvider(data: Record<string, unknown>) {
+  return request.post<any, AiProvider>('/v1/admin/ai/providers', data)
+}
+
+export function updateAiProvider(id: string, data: Record<string, unknown>) {
+  return request.put<any, AiProvider>(`/v1/admin/ai/providers/${encodeURIComponent(id)}`, data)
+}
+
+export function deleteAiProvider(id: string) {
+  return request.delete<any, { deleted: boolean }>(`/v1/admin/ai/providers/${encodeURIComponent(id)}`)
+}
+
+export function testAiProvider(id: string) {
+  return request.post<any, { ok: boolean; message?: string; latencyMs?: number; model?: string }>(
+    `/v1/admin/ai/providers/${encodeURIComponent(id)}/test`
+  )
+}
+
+export function toggleAiProvider(id: string, enabled: boolean) {
+  return request.patch<any, AiProvider>(`/v1/admin/ai/providers/${encodeURIComponent(id)}/toggle`, { enabled })
+}
+
+export function fetchAiSettings() {
+  return request.get<any, AiSettings>('/v1/admin/ai/settings')
+}
+
+export function updateAiSettings(data: Record<string, unknown>) {
+  return request.put<any, AiSettings>('/v1/admin/ai/settings', data)
+}
+
+export function fetchAiUsage() {
+  return request.get<any, AiUsageData>('/v1/admin/ai/usage')
+}
+
+// ------------------------------------------------------------------ 额度与权益
+export function fetchQuota() {
+  return request.get<any, QuotaSettings>('/v1/admin/quota')
+}
+
+export function updateQuota(data: Record<string, unknown>) {
+  return request.put<any, QuotaSettings>('/v1/admin/quota', data)
+}
+
+// ------------------------------------------------------------------ VIP 套餐、会员与订单
+export function fetchVipPlans() {
+  return request.get<any, { items: VipPlan[]; benefitText: string }>('/v1/admin/vip/plans')
+}
+
+export function createVipPlan(data: Record<string, unknown>) {
+  return request.post<any, VipPlan>('/v1/admin/vip/plans', data)
+}
+
+export function updateVipPlan(id: string, data: Record<string, unknown>) {
+  return request.put<any, VipPlan>(`/v1/admin/vip/plans/${encodeURIComponent(id)}`, data)
+}
+
+export function toggleVipPlan(id: string, enabled: boolean) {
+  return request.patch<any, VipPlan>(`/v1/admin/vip/plans/${encodeURIComponent(id)}/toggle`, { enabled })
+}
+
+export function deleteVipPlan(id: string) {
+  return request.delete<any, { deleted: boolean }>(`/v1/admin/vip/plans/${encodeURIComponent(id)}`)
+}
+
+export function fetchVipMembers(q = '') {
+  return request.get<any, { items: VipMember[]; stats: Record<string, any> }>('/v1/admin/vip/members', { params: { q } })
+}
+
+export function fetchVipPurgeRecords(userId: string) {
+  return request.get<any, { items: VipPurgeRecord[] }>(`/v1/admin/vip/members/${encodeURIComponent(userId)}/purge-records`)
+}
+
+export function grantVip(data: Record<string, unknown>) {
+  return request.post<any, VipOrder>('/v1/admin/vip/grant', data)
+}
+
+export function cancelVip(userId: string, data: Record<string, unknown> = {}) {
+  return request.post<any, Record<string, unknown>>(`/v1/admin/vip/members/${encodeURIComponent(userId)}/cancel`, data)
+}
+
+export function fetchVipOrders(params: { q?: string; status?: string; page?: number; size?: number }) {
+  return request.get<any, { items: VipOrder[]; total: number; page: number; size: number }>('/v1/admin/vip/orders', { params })
+}
+
+// ------------------------------------------------------------------ 支付配置
+export function fetchPayState() {
+  return request.get<any, PayState>('/v1/admin/pay')
+}
+
+export function savePayChannel(channel: string, data: Record<string, unknown>) {
+  return request.patch<any, PayState>(`/v1/admin/pay/channels/${encodeURIComponent(channel)}`, data)
+}
+
+export function testPayChannel(channel: string) {
+  return request.post<any, { ok: boolean; channel: string; message: string; lastTestAt: number }>(
+    `/v1/admin/pay/channels/${encodeURIComponent(channel)}/test`
+  )
+}
+
+export function togglePayChannel(channel: string, enabled: boolean) {
+  return request.post<any, PayState>(`/v1/admin/pay/channels/${encodeURIComponent(channel)}/toggle`, { enabled })
+}
+
+export function fetchPayNotifyLogs(limit = 50) {
+  return request.get<any, { items: Record<string, any>[] }>('/v1/admin/pay/notify-logs', { params: { limit } })
+}
+
+export function queryPayOrder(id: string) {
+  return request.post<any, Record<string, unknown>>(`/v1/admin/pay/orders/${encodeURIComponent(id)}/query`)
+}
+
+export function closePayOrder(id: string) {
+  return request.post<any, Record<string, unknown>>(`/v1/admin/pay/orders/${encodeURIComponent(id)}/close`)
+}
+
+export function refundPayOrder(id: string, data: Record<string, unknown> = {}) {
+  return request.post<any, Record<string, unknown>>(`/v1/admin/pay/orders/${encodeURIComponent(id)}/refund`, data)
 }

@@ -36,4 +36,22 @@ public class SealProperties {
 
     /** 分块上传块大小（字节） */
     private int chunkSize = 1048576;
+
+    /** 敏感配置加密主密钥 */
+    private String keySecret = "seal-office-cloud-2026-local-key";
+
+    /** VIP 空间配额开关（关闭时全员回落到基础配额） */
+    private boolean vipStorageEnabled = true;
+
+    /** VIP 到期 15 天宽限清理开关 */
+    private boolean vipPurgeEnabled = true;
+
+    /** 海豹 AI 每日额度限制开关 */
+    private boolean aiQuotaEnabled = true;
+
+    /** VIP 在线支付开关（通道仍需各自启用） */
+    private boolean payEnabled = true;
+
+    /** 是否允许 AI 测试访问本机环回地址（仅开发测试） */
+    private boolean aiAllowLocal = false;
 }

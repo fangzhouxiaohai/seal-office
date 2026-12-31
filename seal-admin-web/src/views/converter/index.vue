@@ -1,6 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <h1 class="sr-only">文档转换</h1>
+    <div class="page-head"><div><h1>文档转换</h1><p>维护云端转换服务配置、访问令牌与近期任务；令牌仅显示末 4 位，轮换后旧令牌立即失效</p></div></div>
 
     <el-alert v-if="refreshError" type="error" :closable="false" title="状态刷新失败，显示内容可能已过期">
       <el-button link type="primary" @click="refresh">重新加载</el-button>

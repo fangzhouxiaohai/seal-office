@@ -11,6 +11,7 @@ import com.sealoffice.cloud.store.entity.UserEntity;
 import com.sealoffice.cloud.store.mapper.SessionMapper;
 import com.sealoffice.cloud.store.mapper.UploadMapper;
 import com.sealoffice.cloud.store.mapper.UserMapper;
+import com.sealoffice.cloud.vip.VipService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -55,13 +56,14 @@ public class UploadController {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final long quota;
+    private final VipService vip;
     private final int chunkSize;
     private final ReentrantLock[] locks;
 
     public UploadController(UploadMapper uploadMapper, UserMapper userMapper, SessionMapper sessionMapper,
                             NodeService nodeService, UsageService usageService, VersionRetentionService retention,
                             ObjectStorageService storage, ClockHolder clock, JdbcTemplate jdbc,
-                            TransactionTemplate transactionTemplate, SealProperties properties) {
+                            TransactionTemplate transactionTemplate, SealProperties properties, VipService vip) {
         this.uploadMapper = uploadMapper;
         this.userMapper = userMapper;
         this.sessionMapper = sessionMapper;
@@ -73,6 +75,7 @@ public class UploadController {
         this.jdbc = jdbc;
         this.tx = transactionTemplate;
         this.quota = properties.getQuota();
+        this.vip = vip;
         this.chunkSize = properties.getChunkSize();
         this.locks = new ReentrantLock[LOCK_STRIPES];
         for (int i = 0; i < LOCK_STRIPES; i++) {
@@ -96,8 +99,9 @@ public class UploadController {
         boolean expectedMismatch = !(expectedValue instanceof Number)
                 || ((Number) expectedValue).doubleValue() != node.getVersion().doubleValue();
         Object bytesValue = body.get("bytes");
+        long effectiveQuota = vip.effectiveQuota(userId);
         boolean bytesValid = isSafeInteger(bytesValue)
-                && ((Number) bytesValue).longValue() >= 28 && ((Number) bytesValue).longValue() <= quota;
+                && ((Number) bytesValue).longValue() >= 28 && ((Number) bytesValue).longValue() <= effectiveQuota;
         boolean kindValid = "file".equals(node.getKind()) || "knowledge".equals(node.getKind());
         if (!kindValid || !bytesValid || expectedMismatch) {
             throw ApiException.of(expectedMismatch ? 409 : 400, "文件版本冲突或大小无效");
@@ -105,7 +109,8 @@ public class UploadController {
         long total = ((Number) bytesValue).longValue();
         rejectRealtimeShare(node.getId(), "文件已启用实时共同编辑，请从共享文档同步；旧版整文件上传不会覆盖实时内容");
         storage.ensureDisk(total);
-        if (usageService.usage(userId) + usageService.reservation(userId) + total > quota) {
+        vip.requireWritable(userId, total);
+        if (usageService.usage(userId) + usageService.reservation(userId) + total > effectiveQuota) {
             throw ApiException.of(413, "云空间不足，请清理历史版本或回收站");
         }
         String id = UUID.randomUUID().toString();
@@ -229,6 +234,7 @@ public class UploadController {
                 throw ApiException.of(400, "上传尚未完成");
             }
             rejectRealtimeShare(node.getId(), "文件已启用实时共同编辑，整文件上传已停止；本机修改已保留");
+            vip.requireWritable(userId, upload.getTotal());
             String blob = UUID.randomUUID().toString();
             long newVersion = node.getVersion() + 1;
             storage.moveToObjects(id, blob);

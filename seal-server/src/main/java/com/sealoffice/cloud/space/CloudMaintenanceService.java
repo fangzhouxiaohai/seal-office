@@ -3,6 +3,7 @@ package com.sealoffice.cloud.space;
 import com.sealoffice.cloud.security.ClockHolder;
 import lombok.extern.slf4j.Slf4j;
 import com.sealoffice.cloud.sms.SmsLogService;
+import com.sealoffice.cloud.vip.VipPurgeService;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,13 +28,15 @@ public class CloudMaintenanceService implements ApplicationRunner {
     private final TransactionTemplate tx;
     private final ClockHolder clock;
     private final ObjectStorageService storage;
+    private final VipPurgeService vipPurge;
 
     public CloudMaintenanceService(JdbcTemplate jdbc, TransactionTemplate transactionTemplate,
-                                   ClockHolder clock, ObjectStorageService storage) {
+                                   ClockHolder clock, ObjectStorageService storage, VipPurgeService vipPurge) {
         this.jdbc = jdbc;
         this.tx = transactionTemplate;
         this.clock = clock;
         this.storage = storage;
+        this.vipPurge = vipPurge;
     }
 
     /** 启动清理：与 Node createCloud 启动段同一事务与顺序，失败即启动失败 */
@@ -46,6 +49,11 @@ public class CloudMaintenanceService implements ApplicationRunner {
             jdbc.update("DELETE FROM session_devices WHERE session_hash NOT IN (SELECT hash FROM sessions)");
         });
         storage.clearOrphans();
+        try {
+            vipPurge.runDuePurges(clock.now());
+        } catch (Exception error) {
+            log.error("启动 VIP 到期清理失败，将在下一维护周期重试", error);
+        }
     }
 
     /** 每小时维护：与 Node cleanupTimer 一致，异常吞掉留待下周期 */
@@ -54,6 +62,7 @@ public class CloudMaintenanceService implements ApplicationRunner {
         try {
             cleanup();
             storage.clearOrphans();
+            vipPurge.runDuePurges(clock.now());
         } catch (Exception error) {
             log.error("云端维护任务失败，将在下一维护周期重试", error);
         }

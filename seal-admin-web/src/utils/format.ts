@@ -11,3 +11,19 @@ export const fileSize = (bytes: number): string =>
 
 export const maskPhone = (value: unknown): string =>
   String(value ?? '').replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')
+
+// 云空间展示：1 GB 及以上按 1024 进制显示 GB，基础配额沿用 300 MB 名义展示
+export const storageText = (bytes: number): string => {
+  const GB = 1073741824
+  if (bytes >= GB) {
+    const g = bytes / GB
+    return `${Number.isInteger(g) ? g : g.toFixed(1)} GB`
+  }
+  return `${Math.round(bytes / 1000000)} MB`
+}
+
+export const timeText = (value: unknown): string =>
+  value ? new Date(Number(value)).toLocaleString('zh-CN', { hour12: false }) : '—'
+
+export const dateText = (value: unknown): string =>
+  value ? new Date(Number(value)).toLocaleDateString('zh-CN') : '—'

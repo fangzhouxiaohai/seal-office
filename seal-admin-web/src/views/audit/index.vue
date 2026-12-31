@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <h1 class="sr-only">操作记录</h1>
+    <div class="page-head"><div><h1>操作记录</h1><p>管理员与用户的关键操作留痕；记录只追加、不可修改，默认保留 180 天</p></div></div>
 
     <el-card shadow="never">
       <FilterBar

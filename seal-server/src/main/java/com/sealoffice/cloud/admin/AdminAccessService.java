@@ -519,14 +519,25 @@ public class AdminAccessService {
         return rows;
     }
 
+    /** 权限点所属菜单键：既有权限沿用前缀即菜单键；AI/VIP 域按二级前缀映射到各自菜单 */
+    static List<String> menuKeysFor(String permission) {
+        if (permission == null) return List.of();
+        if (permission.startsWith("ai:config:")) return List.of("ai-config");
+        if (permission.startsWith("ai:usage:")) return List.of("ai-usage");
+        if (permission.startsWith("vip:plan:")) return List.of("vip-plans");
+        if (permission.startsWith("vip:member:")) return List.of("vip-members");
+        if (permission.startsWith("quota:")) return List.of("quota");
+        if (permission.startsWith("pay:")) return List.of("pay");
+        return List.of(permission.split(":")[0]);
+    }
+
     /** 菜单停用即整体回收该域权限（含审核等写权限），与 Node allowed 一致 */
     public boolean allowed(AdminPrincipal actor, String permission) {
-        String key = permission.split(":")[0];
+        if (!has(actor, permission)) return false;
+        List<String> keys = menuKeysFor(permission);
         return menuRows().stream()
-                .filter(menu -> menu.get("key").equals(key))
-                .findFirst()
-                .map(menu -> (boolean) menu.get("enabled") && has(actor, permission))
-                .orElse(false);
+                .filter(menu -> keys.contains((String) menu.get("key")))
+                .anyMatch(menu -> (boolean) menu.get("enabled"));
     }
 
     public List<Map<String, Object>> menus(AdminPrincipal actor) {

@@ -52,3 +52,12 @@ seal:
   backup-dir: ${SEAL_BACKUP_DIR:/www/backup/seal-cloud}
   quota: 300000000
   chunk-size: 1048576
+  # 敏感配置加密主密钥（AI 密钥与支付配置 AES-256-GCM 派生用），生产可用 SEAL_KEY_SECRET 覆盖
+  key-secret: ${SEAL_KEY_SECRET:seal-office-cloud-2026-local-key}
+  # 2.9.0 能力开关（均不改变旧接口与基础配额）
+  vip-storage-enabled: ${SEAL_VIP_STORAGE_ENABLED:true}
+  vip-purge-enabled: ${SEAL_VIP_PURGE_ENABLED:true}
+  ai-quota-enabled: ${SEAL_AI_QUOTA_ENABLED:true}
+  pay-enabled: ${SEAL_PAY_ENABLED:true}
+  # 仅本地开发/自动化测试允许 AI 连通性测试访问环回地址；生产保持关闭以防 SSRF
+  ai-allow-local: ${SEAL_AI_ALLOW_LOCAL:false}

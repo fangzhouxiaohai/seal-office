@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <h1 class="sr-only">用户管理</h1>
+    <div class="page-head"><div><h1>用户管理</h1><p>查看账号状态、VIP 权益、云空间占用与海豹 AI 今日使用情况</p></div></div>
 
     <el-card shadow="never">
       <FilterBar

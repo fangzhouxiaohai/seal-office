@@ -2,7 +2,9 @@ package com.sealoffice.cloud.admin;
 
 import com.sealoffice.cloud.config.SealProperties;
 import com.sealoffice.cloud.security.ClockHolder;
+import com.sealoffice.cloud.ai.AiService;
 import com.sealoffice.cloud.space.UsageService;
+import com.sealoffice.cloud.vip.VipService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -36,12 +38,15 @@ public class DashboardService {
     private final UsageService usage;
     private final SealProperties properties;
     private final ClockHolder clock;
+    private final VipService vip;
 
-    public DashboardService(JdbcTemplate jdbc, UsageService usage, SealProperties properties, ClockHolder clock) {
+    public DashboardService(JdbcTemplate jdbc, UsageService usage, SealProperties properties, ClockHolder clock,
+                            VipService vip) {
         this.jdbc = jdbc;
         this.usage = usage;
         this.properties = properties;
         this.clock = clock;
+        this.vip = vip;
     }
 
     public Map<String, Object> stats() {
@@ -178,6 +183,33 @@ public class DashboardService {
         kpis.put("onlineDevices24h", count("SELECT COUNT(*) FROM session_devices WHERE last_seen>=?", now - 86400000L));
         kpis.put("releases", count("SELECT COUNT(*) FROM releases WHERE withdrawn=0"));
         kpis.put("operationsToday", audit.stream().filter(row -> number(row.get("time")) >= todayStart).count());
+        Map<String, Object> membership = new LinkedHashMap<>();
+        Map<String, Object> vipStats = vip.adminStats();
+        for (String key : List.of("membersTotal", "activeMembers", "graceMembers", "paidOrders", "pendingOrders", "revenueCents")) {
+            membership.put(key, vipStats.get(key));
+            kpis.put(key, vipStats.get(key));
+        }
+        Map<String, Object> aiSettings = jdbc.queryForList("SELECT * FROM ai_settings WHERE id=1").stream()
+                .map(OverviewController::lowercaseKeys).findFirst().orElse(Map.of());
+        int freeLimit = aiSettings.get("free_daily_limit") instanceof Number n ? n.intValue() : 30;
+        int vipLimit = aiSettings.get("vip_daily_limit") instanceof Number n2 ? n2.intValue() : 500;
+        long aiRequestsToday = count("SELECT COUNT(*) FROM ai_usage_logs WHERE created>=?", todayStart);
+        long aiSuccessToday = count("SELECT COUNT(*) FROM ai_usage_logs WHERE created>=? AND status='success'", todayStart);
+        long aiFailedToday = count("SELECT COUNT(*) FROM ai_usage_logs WHERE created>=? AND status<>'success'", todayStart);
+        long aiUsersToday = count("SELECT COUNT(DISTINCT user_id) FROM ai_usage_logs WHERE created>=?", todayStart);
+        String todayKey = today.toString();
+        long aiFreeReached = count("SELECT COUNT(*) FROM ai_daily_quota WHERE `day`=? AND used>=? AND user_id NOT IN (SELECT user_id FROM vip_memberships WHERE status='active')", todayKey, freeLimit);
+        kpis.put("aiRequestsToday", aiRequestsToday);
+        kpis.put("aiUsersToday", aiUsersToday);
+        Map<String, Object> ai = new LinkedHashMap<>();
+        ai.put("todayRequests", aiRequestsToday);
+        ai.put("todaySuccess", aiSuccessToday);
+        ai.put("todayFailed", aiFailedToday);
+        ai.put("todayUsers", aiUsersToday);
+        ai.put("freeReached", aiFreeReached);
+        ai.put("freeDailyLimit", freeLimit);
+        ai.put("vipDailyLimit", vipLimit);
+        ai.put("quotaEnabled", properties.isAiQuotaEnabled());
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("generated", now);
@@ -195,6 +227,8 @@ public class DashboardService {
         result.put("releasePlatforms",
                 grouped("SELECT platform k,COUNT(*) c FROM releases WHERE withdrawn=0 GROUP BY platform", "platform"));
         result.put("storage", storageResult);
+        result.put("membership", membership);
+        result.put("ai", ai);
         return result;
     }
 

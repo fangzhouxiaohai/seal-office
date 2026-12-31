@@ -6,6 +6,7 @@ import com.sealoffice.cloud.security.ClockHolder;
 import com.sealoffice.cloud.security.SessionContext;
 import com.sealoffice.cloud.store.entity.NodeEntity;
 import com.sealoffice.cloud.store.mapper.SessionMapper;
+import com.sealoffice.cloud.vip.VipService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -39,11 +40,12 @@ public class NodeController {
     private final ClockHolder clock;
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
+    private final VipService vip;
     private final long quota;
 
     public NodeController(NodeService nodeService, UsageService usageService, ObjectStorageService storage,
                           SessionMapper sessionMapper, ClockHolder clock, JdbcTemplate jdbc,
-                          TransactionTemplate transactionTemplate, SealProperties properties) {
+                          TransactionTemplate transactionTemplate, SealProperties properties, VipService vip) {
         this.nodeService = nodeService;
         this.usageService = usageService;
         this.storage = storage;
@@ -52,6 +54,7 @@ public class NodeController {
         this.jdbc = jdbc;
         this.tx = transactionTemplate;
         this.quota = properties.getQuota();
+        this.vip = vip;
     }
 
     /**
@@ -113,7 +116,10 @@ public class NodeController {
         storage.ensureDisk(NodeService.bytes(meta));
         String parent = parentOf(body.get("parent"));
         nodeService.parentFor(parent, client.id());
-        if (usageService.usage(client.id()) + usageService.reservation(client.id()) + NodeService.bytes(meta) > quota) {
+        long effectiveQuota = vip.effectiveQuota(client.id());
+        long addedBytes = NodeService.bytes(meta);
+        vip.requireWritable(client.id(), addedBytes);
+        if (usageService.usage(client.id()) + usageService.reservation(client.id()) + addedBytes > effectiveQuota) {
             throw ApiException.of(413, "云空间不足");
         }
         Long existing = jdbc.queryForObject("SELECT COUNT(*) FROM nodes WHERE id = ?", Long.class, id);
@@ -171,8 +177,10 @@ public class NodeController {
             }
             cursor = nodeService.nodeFor(cursor, userId, false).getParent();
         }
+        long addedBytes = NodeService.bytes(meta) - NodeService.bytes(node.getMeta());
+        vip.requireWritable(userId, Math.max(0, addedBytes));
         if (usageService.usage(userId) + usageService.reservation(userId)
-                - NodeService.bytes(node.getMeta()) + NodeService.bytes(meta) > quota) {
+                - NodeService.bytes(node.getMeta()) + NodeService.bytes(meta) > vip.effectiveQuota(userId)) {
             throw ApiException.of(413, "云空间不足");
         }
         tx.executeWithoutResult(status -> jdbc.update(

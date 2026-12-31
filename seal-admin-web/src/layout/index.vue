@@ -247,10 +247,14 @@ async function doLogout() {
 }
 
 .logo-img {
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   object-fit: contain;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px;
+  flex: none;
 }
 
 .logo-text {
@@ -413,10 +417,10 @@ async function doLogout() {
 }
 
 .avatar {
-  background: var(--brand-soft);
-  color: var(--brand-active);
+  background: linear-gradient(135deg, #4b8bff, #2b5fe0);
+  color: #fff;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .username {

@@ -1,4 +1,4 @@
-// 管理后台固定的 21 个权限点，与后端 PERMISSIONS 一一对应
+// 管理后台固定的 28 个权限点，与后端 PERMISSIONS 一一对应
 export const permissionOptions = [
   ['overview:read', '查看数据概览'],
   ['users:read', '查看用户管理'],
@@ -20,7 +20,14 @@ export const permissionOptions = [
   ['roles:read', '查看角色'],
   ['roles:write', '管理角色'],
   ['menus:read', '查看菜单'],
-  ['menus:write', '编辑菜单']
+  ['menus:write', '编辑菜单'],
+  ['ai:config:view', '查看 AI 配置'],
+  ['ai:config:edit', '管理 AI 配置'],
+  ['ai:usage:view', '查看 AI 用量'],
+  ['vip:plan:manage', '管理 VIP 套餐'],
+  ['vip:member:view', '查看 VIP 会员与订单'],
+  ['quota:config', '配置额度与权益'],
+  ['pay:config:manage', '管理支付配置']
 ].map(([value, label]) => ({ value, label }))
 
 export const permissionLabel = (value: string): string =>

@@ -1,7 +1,10 @@
 package com.sealoffice.cloud.admin;
 
 import com.sealoffice.cloud.common.ApiException;
+import com.sealoffice.cloud.ai.AiService;
 import com.sealoffice.cloud.config.SealProperties;
+import com.sealoffice.cloud.security.ClockHolder;
+import com.sealoffice.cloud.vip.VipService;
 import com.sealoffice.cloud.security.SessionContext.AdminPrincipal;
 import com.sealoffice.cloud.space.UsageService;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -32,14 +36,18 @@ public class OverviewController {
     private final SealProperties properties;
     private final JdbcTemplate jdbc;
     private final DashboardService dashboard;
+    private final VipService vip;
+    private final ClockHolder clock;
 
     public OverviewController(AdminAccessService access, UsageService usage, SealProperties properties,
-                              JdbcTemplate jdbc, DashboardService dashboard) {
+                              JdbcTemplate jdbc, DashboardService dashboard, VipService vip, ClockHolder clock) {
         this.access = access;
         this.usage = usage;
         this.properties = properties;
         this.jdbc = jdbc;
         this.dashboard = dashboard;
+        this.vip = vip;
+        this.clock = clock;
     }
 
     /** 数据概览图表统计：仅 overview:read 可见 */
@@ -70,6 +78,11 @@ public class OverviewController {
         jdbc.queryForList("SELECT user_id,MAX(time) time FROM audit WHERE user_id IS NOT NULL GROUP BY user_id")
                 .forEach(row -> lastActions.put((String) row.get("user_id"),
                         row.get("time") == null ? 0L : ((Number) row.get("time")).longValue()));
+        long now = clock.now();
+        String today = Instant.ofEpochMilli(now).atZone(AiService.ZONE).toLocalDate().toString();
+        Map<String, Integer> aiUsedToday = new HashMap<>();
+        jdbc.queryForList("SELECT user_id,used FROM ai_daily_quota WHERE `day`=?", today)
+                .forEach(row -> aiUsedToday.put(String.valueOf(row.get("user_id")), row.get("used") instanceof Number n ? n.intValue() : 0));
         List<Map<String, Object>> users = jdbc.queryForList("SELECT id,phone,enabled,autosave,created FROM users")
                 .stream()
                 .map(OverviewController::lowercaseKeys)
@@ -78,6 +91,11 @@ public class OverviewController {
                     user.put("phone", maskPhone((String) row.get("phone")));
                     user.put("used", usage.usage((String) row.get("id")));
                     user.put("lastAction", lastActions.getOrDefault(row.get("id"), 0L));
+                    String uid = String.valueOf(row.get("id"));
+                    boolean vipActive = vip.isActive(vip.refreshMembershipAt(uid, now));
+                    user.put("vipActive", vipActive);
+                    user.put("aiUsed", aiUsedToday.getOrDefault(uid, 0));
+                    user.put("aiLimit", vip.dailyLimit(uid));
                     return user;
                 })
                 .toList();

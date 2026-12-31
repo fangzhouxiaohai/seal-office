@@ -53,6 +53,7 @@ const route = useRoute()
 
 const GROUP_DEFS = [
   { key: 'workspace', title: '工作台', keys: ['overview'] },
+  { key: 'ai-vip', title: 'AI 与会员', keys: ['ai-config', 'ai-usage', 'vip-plans', 'vip-members', 'quota', 'pay'] },
   { key: 'content', title: '内容审核', keys: ['template', 'knowledge', 'skin'] },
   { key: 'operations', title: '运营服务', keys: ['users', 'audit', 'converter', 'sms'] },
   { key: 'release', title: '发布与权限', keys: ['releases', 'admins', 'roles', 'menus'] }

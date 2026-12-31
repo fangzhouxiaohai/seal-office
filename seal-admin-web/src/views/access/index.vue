@@ -1,6 +1,6 @@
 <template>
   <div class="page-container" :class="{ 'has-mobile-bar': canWrite }">
-    <h1 class="sr-only">{{ title }}</h1>
+    <div class="page-head"><div><h1>{{ title }}</h1><p>{{ subtitle }}</p></div></div>
 
     <el-card shadow="never">
       <FilterBar
@@ -300,9 +300,9 @@ const props = defineProps<{ scope: AccessScope }>()
 const userStore = useUserStore()
 
 const titles: Record<AccessScope, [string, string]> = {
-  admins: ['管理员管理', '维护后台管理员及其角色'],
-  roles: ['角色管理', '配置角色可使用的菜单和操作权限'],
-  menus: ['菜单管理', '调整已支持菜单的名称、显示状态和顺序']
+  admins: ['管理员管理', '维护后台管理账号与角色分配；禁用或删除管理员后其会话立即失效'],
+  roles: ['角色管理', '按角色分配菜单与操作权限；新增的 AI、VIP、额度与支付权限点不会自动授予任何已有角色'],
+  menus: ['菜单管理', '维护后台菜单分组、路由与权限标识；菜单受角色权限控制，未授权时不会出现在侧栏']
 }
 const title = computed(() => titles[props.scope][0])
 const subtitle = computed(() => titles[props.scope][1])

@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <h1 class="sr-only">{{ title }}</h1>
+    <div class="page-head"><div><h1>{{ title }}</h1><p>{{ subtitle }}</p></div></div>
 
     <el-card shadow="never">
       <FilterBar
@@ -133,7 +133,13 @@ const titles: Record<string, string> = {
   knowledge: '知识内容审核',
   skin: '皮肤审核'
 }
+const subtitles: Record<string, string> = {
+  template: '审核用户提交的演示模板，通过后进入模板库；拒绝需填写原因并通知提交者',
+  knowledge: '审核用户上传的知识资料；通过后参与 AI 检索，拒绝或下架后立即从知识库移除',
+  skin: '审核用户提交的编辑器皮肤；通过后上架皮肤市场，客户端下载后立即生效'
+}
 const title = computed(() => titles[props.section])
+const subtitle = computed(() => subtitles[props.section])
 
 const statusLabels: Record<string, string> = {
   pending: '待审核',
