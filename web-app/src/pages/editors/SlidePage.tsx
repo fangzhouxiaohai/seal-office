@@ -173,6 +173,7 @@ export function SlidePage() {
     return (
       <EditorShell
         type="ppt"
+        docId={doc?.id}
         name={doc?.name ?? '正在加载文档…'}
         saved={phase === 'loading' ? '加载中…' : '未加载'}
         saveTone={phase === 'error' ? 'error' : 'busy'}
@@ -204,6 +205,7 @@ export function SlidePage() {
     <>
       <EditorShell
         type="ppt"
+        docId={doc?.id}
         name={doc?.name ?? '未命名演示文稿'}
         saved={saveText}
         saveTone={saveState === 'saving' ? 'busy' : saveState === 'error' ? 'error' : 'ok'}

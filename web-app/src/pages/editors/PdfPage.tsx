@@ -99,6 +99,7 @@ export function PdfPage() {
     return (
       <EditorShell
         type="pdf"
+        docId={doc?.id}
         name={doc?.name ?? '正在加载文档…'}
         saved={phase === 'loading' ? '加载中…' : '未加载'}
         saveTone={phase === 'error' ? 'error' : 'busy'}
@@ -130,6 +131,7 @@ export function PdfPage() {
     <>
       <EditorShell
         type="pdf"
+        docId={doc?.id}
         name={doc?.name ?? '未命名 PDF 文档'}
         saved={saveText}
         saveTone={saveState === 'error' ? 'error' : 'ok'}

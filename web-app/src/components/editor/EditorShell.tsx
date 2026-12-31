@@ -21,13 +21,15 @@ interface EditorShellProps {
   shareBusy?: boolean;
   headerExtra?: ReactNode;
   initial?: string;
+  docId?: string;
 }
 
 export function EditorShell({
   type, name, saved, saveTone = 'ok', tabs, activeTab, onTabChange, toolbar, children, statusLeft, statusRight,
-  onRename, onShare, shareBusy, headerExtra, initial = '海',
+  onRename, onShare, shareBusy, headerExtra, initial = '海', docId,
 }: EditorShellProps) {
   const meta = DOC_META[type];
+  const aiHref = docId ? `/ai?doc=${encodeURIComponent(docId)}` : '/ai';
   const saveIcon = saveTone === 'busy' ? 'sync' : saveTone === 'error' ? 'help' : 'cloudCheck';
   return (
     <div className="editor-page">
@@ -54,7 +56,7 @@ export function EditorShell({
         <div className="ed-avatars" aria-label="当前账号">
           <span className="wavatar">{initial}</span>
         </div>
-        <Link to="/ai" className="btn btn-ai btn-sm">
+        <Link to={aiHref} className="btn btn-ai btn-sm" title={docId ? '让海豹 AI 处理当前文档，并把输出写回这里' : '打开海豹 AI'}>
           <Icon name="sparkle" size={14} />
           AI
         </Link>
