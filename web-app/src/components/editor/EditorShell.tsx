@@ -22,11 +22,13 @@ interface EditorShellProps {
   headerExtra?: ReactNode;
   initial?: string;
   docId?: string;
+  onComments?: () => void;
+  commentCount?: number;
 }
 
 export function EditorShell({
   type, name, saved, saveTone = 'ok', tabs, activeTab, onTabChange, toolbar, children, statusLeft, statusRight,
-  onRename, onShare, shareBusy, headerExtra, initial = '海', docId,
+  onRename, onShare, shareBusy, headerExtra, initial = '海', docId, onComments, commentCount = 0,
 }: EditorShellProps) {
   const meta = DOC_META[type];
   const aiHref = docId ? `/ai?doc=${encodeURIComponent(docId)}` : '/ai';
@@ -53,6 +55,13 @@ export function EditorShell({
         </span>
         <span className="sp" />
         {headerExtra}
+        {onComments ? (
+          <button className="btn btn-ghost btn-sm ed-comment-btn" type="button" onClick={onComments} title="文档评论" aria-label={commentCount > 0 ? '文档评论，' + commentCount + ' 条未解决' : '文档评论'}>
+            <Icon name="comment" size={14} />
+            评论
+            {commentCount > 0 ? <span className="ed-comment-count">{commentCount}</span> : null}
+          </button>
+        ) : null}
         <div className="ed-avatars" aria-label="当前账号">
           <span className="wavatar">{initial}</span>
         </div>

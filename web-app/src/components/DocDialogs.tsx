@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import qrcode from 'qrcode-generator';
 import type { CloudDoc } from '../cloud/content';
 import { useCloud } from '../cloud/CloudContext';
 import { apiJson, errorMessage } from '../services/api';
@@ -42,6 +43,38 @@ async function copyText(text: string): Promise<boolean> {
       return false;
     }
   }
+}
+
+function ShareQr({ value }: { value: string }) {
+  const model = useMemo(() => {
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(value);
+      qr.make();
+      const count = qr.getModuleCount();
+      let d = '';
+      for (let row = 0; row < count; row += 1) {
+        for (let col = 0; col < count; col += 1) {
+          if (qr.isDark(row, col)) d += 'M' + col + ',' + row + 'h1v1h-1z';
+        }
+      }
+      return { count, d };
+    } catch {
+      return null;
+    }
+  }, [value]);
+  if (!model || !model.d) return null;
+  return (
+    <div className="share-qr">
+      <div className="share-qr-box">
+        <svg viewBox={'0 0 ' + model.count + ' ' + model.count} role="img" aria-label="分享链接二维码" shapeRendering="crispEdges">
+          <rect width={model.count} height={model.count} fill="#fff" />
+          <path d={model.d} fill="#111827" />
+        </svg>
+      </div>
+      <small>扫码或复制链接发送给对方（打开需先登录海豹办公）</small>
+    </div>
+  );
 }
 
 export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open: boolean; onClose: () => void }) {
@@ -139,6 +172,10 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
         </div>
         <div className="modal-body">
           <p className="single-meta">链接采用端到端加密：文件密钥只放在链接片段中，服务器仅保存带链接凭证校验的密文。收到链接的人需要先登录海豹办公，链接打开的是最近一次已保存的内容。</p>
+          <div className="share-perm-note" role="note">
+            <b>权限：仅查看</b>
+            <span>获得链接的人登录后可在线预览并下载当前已保存的内容，无法修改原文档；链接到期或被取消后立即失效。</span>
+          </div>
           {error ? <div className="form-error" role="alert">{error}</div> : null}
           {notice ? <div className="form-notice" role="status">{notice}</div> : null}
           <div className="share-form-row">
@@ -158,10 +195,13 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
           </button>
 
           {latestUrl ? (
-            <div className="share-url">
-              <input readOnly value={latestUrl} aria-label="新生成的分享链接" onFocus={(e) => e.currentTarget.select()} />
-              <button className="btn btn-outline btn-sm" type="button" onClick={() => void copy(latestUrl)}>复制链接</button>
-            </div>
+            <>
+              <div className="share-url">
+                <input readOnly value={latestUrl} aria-label="新生成的分享链接" onFocus={(e) => e.currentTarget.select()} />
+                <button className="btn btn-outline btn-sm" type="button" onClick={() => void copy(latestUrl)}>复制链接</button>
+              </div>
+              <ShareQr value={latestUrl} />
+            </>
           ) : null}
 
           <div className="share-list-title">已生成的有效链接</div>

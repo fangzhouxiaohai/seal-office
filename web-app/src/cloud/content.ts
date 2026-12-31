@@ -40,6 +40,7 @@ export interface CloudDoc {
   bytes: number | null;
   tagIds: string[];
   starred: boolean;
+  isFolder?: boolean;
 }
 
 export interface SheetTab {
@@ -51,6 +52,8 @@ export interface SheetData {
   version: 1;
   sheets: SheetTab[];
   activeSheet: number;
+  rows?: number;
+  cols?: number;
 }
 
 export interface SlideItem {
@@ -59,6 +62,7 @@ export interface SlideItem {
   body: string;
   dark: boolean;
   notes?: string;
+  image?: string;
 }
 
 export interface SlideData {
@@ -192,10 +196,32 @@ export function markdownToHtml(markdown: string): string {
   return html.join('') || '<p></p>';
 }
 
+function filterInlineStyle(style: string): string {
+  const allowedProps = new Set([
+    'font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'text-decoration-line',
+    'color', 'background-color', 'text-align', 'line-height', 'text-indent', 'letter-spacing',
+    'width', 'height', 'max-width', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right',
+    'padding', 'padding-left', 'padding-right', 'padding-top', 'padding-bottom', 'border', 'border-collapse',
+    'vertical-align', 'white-space', 'list-style-type', 'border-radius',
+  ]);
+  const out: string[] = [];
+  for (const part of style.split(';')) {
+    const idx = part.indexOf(':');
+    if (idx < 0) continue;
+    const prop = part.slice(0, idx).trim().toLowerCase();
+    const value = part.slice(idx + 1).trim();
+    if (!allowedProps.has(prop) || !value) continue;
+    if (/url\(|expression|javascript:|@import|behavior\s*:|-moz-binding/i.test(value)) continue;
+    if (value.length > 160) continue;
+    out.push(prop + ': ' + value);
+  }
+  return out.join('; ');
+}
+
 export function sanitizeHtml(html: string): string {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
-  const allowed = new Set(['P', 'BR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'STRIKE', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'CODE', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'A', 'SPAN', 'DIV', 'HR', 'SUB', 'SUP', 'IMG']);
+  const allowed = new Set(['P', 'BR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'STRIKE', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'CODE', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'A', 'SPAN', 'DIV', 'HR', 'SUB', 'SUP', 'IMG', 'FONT', 'MARK']);
   const dangerous = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'SVG', 'MATH']);
   const clean = (parent: Node) => {
     const children = Array.from(parent.childNodes);
@@ -207,10 +233,18 @@ export function sanitizeHtml(html: string): string {
       for (const attr of Array.from(element.attributes)) {
         const name = attr.name.toLowerCase();
         const value = attr.value.trim();
-        const keep = name === 'href' || name === 'src' || name === 'alt' || name === 'title' || name === 'colspan' || name === 'rowspan' || name === 'target';
+        const keep = ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'target', 'style', 'face', 'size', 'color', 'align', 'width', 'height'].includes(name);
         if (!keep) { element.removeAttribute(attr.name); continue; }
         if (name === 'href' && !/^(https?:|mailto:|#)/i.test(value)) element.removeAttribute('href');
         if (name === 'src' && !/^(https?:|data:image\/)/i.test(value)) element.removeAttribute('src');
+        if (name === 'style') {
+          const filtered = filterInlineStyle(value);
+          if (filtered) element.setAttribute('style', filtered);
+          else element.removeAttribute('style');
+        }
+        if ((name === 'width' || name === 'height') && !/^\d+(\.\d+)?(%|px)?$/.test(value)) element.removeAttribute(attr.name);
+        if (name === 'size' && !/^[1-7]$/.test(value)) element.removeAttribute(attr.name);
+        if (name === 'color' && !/^#[0-9a-fA-F]{3,8}$/.test(value)) element.removeAttribute(attr.name);
         if (name === 'target') element.setAttribute('rel', 'noopener noreferrer');
       }
       if (!allowed.has(element.tagName)) {
@@ -241,7 +275,9 @@ export function parseSheetBytes(bytes: Uint8Array): SheetData {
         name: typeof sheet.name === 'string' && sheet.name ? sheet.name : '工作表 ' + (index + 1),
         cells: sheet.cells && typeof sheet.cells === 'object' ? sheet.cells : {},
       }));
-      return { version: 1, sheets, activeSheet: Math.max(0, Math.min(sheets.length - 1, Number(parsed.activeSheet) || 0)) };
+      const rows = Number.isFinite(Number(parsed.rows)) ? Math.max(1, Math.min(500, Math.floor(Number(parsed.rows)))) : undefined;
+      const cols = Number.isFinite(Number(parsed.cols)) ? Math.max(1, Math.min(100, Math.floor(Number(parsed.cols)))) : undefined;
+      return { version: 1, sheets, activeSheet: Math.max(0, Math.min(sheets.length - 1, Number(parsed.activeSheet) || 0)), rows, cols };
     }
   } catch {
     /* 非法 JSON 回退空表 */
@@ -259,6 +295,7 @@ export function parseSlidesBytes(bytes: Uint8Array, fallbackTitle = '未命名�
         body: typeof slide.body === 'string' ? slide.body : '',
         dark: Boolean(slide.dark),
         notes: typeof slide.notes === 'string' ? slide.notes : '',
+        image: typeof slide.image === 'string' && slide.image.startsWith('data:image/') ? slide.image : undefined,
       }));
       return { version: 1, slides, theme: typeof parsed.theme === 'string' ? parsed.theme : 'ocean' };
     }
@@ -353,6 +390,7 @@ export function slidesToHtml(data: SlideData, title: string): string {
       + '<div style="font-size:12px;opacity:.55;margin-bottom:28px;">' + (index + 1) + ' / ' + data.slides.length + '</div>'
       + '<h1 style="font-size:42px;line-height:1.3;margin:0 0 28px;">' + escapeHtml(slide.title) + '</h1>'
       + '<p style="font-size:22px;line-height:1.7;margin:0;white-space:pre-wrap;">' + escapeHtml(slide.body) + '</p>'
+      + (slide.image && slide.image.startsWith('data:image/') ? '<div style="margin-top:28px;text-align:center;"><img src="' + slide.image + '" alt="" style="max-width:100%;max-height:240px;object-fit:contain;border-radius:8px;"></div>' : '')
       + '</section>';
   }).join('');
   return '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title></head><body style="margin:0;">' + pages + '</body></html>';

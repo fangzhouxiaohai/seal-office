@@ -118,3 +118,86 @@ select.rinput { cursor: pointer; }
   .slide-thumbs, .pdf-tools { width: 164px; }
   .slide-side, .pdf-side { display: none; }
 }
+
+/* ───── 新增：查找替换 / 评论 / 文字 / 表格 / 演示 / PDF / 打印 ───── */
+.editor-page { position: relative; }
+.find-panel { position: absolute; top: 106px; right: 20px; z-index: 30; width: 320px; max-width: calc(100% - 24px); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-pop); padding: 10px; }
+.find-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.find-row input { flex: 1; min-width: 0; height: 30px; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; font-size: 12.5px; }
+.find-row input:focus { outline: none; border-color: #9dbcfb; }
+.find-row .btn { flex: none; }
+.find-row .icon-btn { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--t2); flex: none; }
+.find-row .icon-btn:hover { background: var(--bg-soft); }
+.find-count { font-size: 11.5px; color: var(--t3); white-space: nowrap; min-width: 46px; text-align: center; }
+.find-hint { font-size: 11px; color: var(--t3); line-height: 1.5; }
+.rcolor { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 6px; border: 1px solid var(--line); border-radius: 5px; font-size: 11.5px; color: var(--t1); background: #fff; cursor: pointer; }
+.rcolor input[type='color'] { width: 18px; height: 18px; border: 0; padding: 0; background: none; cursor: pointer; }
+.ed-comment-btn { position: relative; height: 32px; padding: 0 9px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; color: var(--t2); font-size: 12px; flex: none; }
+.ed-comment-btn:hover, .ed-comment-btn.active { background: var(--brand-soft); color: var(--brand); }
+.ed-comment-count { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #e55560; color: #fff; font-size: 10px; display: inline-grid; place-items: center; }
+.comments-layer { position: fixed; inset: 0; z-index: 70; display: flex; justify-content: flex-end; }
+.comments-backdrop { position: absolute; inset: 0; background: rgba(17, 24, 39, .22); }
+.comments-drawer { position: relative; width: min(360px, 92vw); height: 100%; background: #fff; box-shadow: -8px 0 30px rgba(15, 30, 70, .14); display: flex; flex-direction: column; }
+.comments-head { flex: none; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 18px; border-bottom: 1px solid var(--line); }
+.comments-head b { font-size: 14.5px; }
+.comments-head button { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: var(--t2); }
+.comments-head button:hover { background: var(--bg-soft); }
+.comments-list { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.comment-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.comment-card.resolved { background: #f7f8fa; opacity: .82; }
+.comment-card-head { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.comment-card-head b { font-size: 12.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comment-card-head small { font-size: 11px; color: var(--t3); }
+.comment-card-head button { font-size: 11.5px; color: var(--brand); padding: 2px 5px; border-radius: 4px; }
+.comment-card-head button:hover { background: var(--brand-soft); }
+.comment-text { font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--t1); }
+.comment-reply { border-left: 2px solid #dfe6f3; padding-left: 8px; margin-top: 7px; font-size: 12.5px; line-height: 1.55; color: var(--t2); }
+.comment-reply b { color: var(--t1); font-weight: 500; }
+.comment-composer { flex: none; border-top: 1px solid var(--line); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.comment-composer textarea { min-height: 68px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.comment-composer textarea:focus { outline: none; border-color: #9dbcfb; box-shadow: 0 0 0 3px rgba(43,108,246,.12); }
+.word-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.word-detail-grid > div { background: var(--bg-soft); border-radius: 9px; padding: 12px; }
+.word-detail-grid b { display: block; font-size: 20px; font-weight: 600; color: var(--brand); }
+.word-detail-grid span { font-size: 12px; color: var(--t3); }
+.sheet-grid.freeze-first thead th { top: 0; }
+.sheet-grid.freeze-first tbody tr:first-child td { position: sticky; top: 26px; z-index: 1; background: #fff; }
+.cell-error, .sheet-grid td input.cell-error { color: #d9303f; }
+.formula-error { font-size: 12px; color: #d9303f; margin-top: 4px; }
+.chart-modal { width: min(640px, 100%); }
+.chart-box { display: flex; align-items: flex-end; gap: 12px; height: 260px; padding: 18px 16px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fafbfd; overflow-x: auto; }
+.chart-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; min-width: 46px; flex: 1; height: 100%; }
+.chart-bar { width: min(46px, 80%); background: linear-gradient(180deg, #5b91ff, #2b6cf6); border-radius: 4px 4px 0 0; min-height: 2px; }
+.chart-val { font-size: 11px; color: var(--t2); }
+.chart-label { font-size: 11.5px; color: var(--t3); max-width: 70px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-status-btn { font-size: 11.5px; color: var(--brand); padding: 2px 6px; border-radius: 4px; }
+.ed-status-btn:hover { background: var(--brand-soft); }
+.slide-fade { animation: slidefade .28s ease; }
+@keyframes slidefade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.slide-pic { margin-top: 12px; max-height: 46%; max-width: 100%; object-fit: contain; border-radius: 4px; }
+.slide-thumb .mini .mini-img { max-width: 100%; max-height: 42px; object-fit: contain; border-radius: 2px; margin-top: 2px; }
+.slide-side-pic { max-width: 100%; max-height: 120px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; background: #fff; }
+.pdf-viewbar { flex: none; height: 42px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.pdf-vbtn { height: 28px; padding: 0 9px; border-radius: 6px; font-size: 12px; color: var(--t2); border: 1px solid var(--line); background: #fff; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.pdf-vbtn:hover { color: var(--brand); border-color: #b9ccfa; }
+.pdf-page-input { width: 48px; height: 28px; border: 1px solid var(--line); border-radius: 6px; text-align: center; font-size: 12px; }
+.pdf-zoom-label { font-size: 12px; color: var(--t2); min-width: 42px; text-align: center; }
+.pdf-frame { width: min(860px, 100%); height: 100%; min-height: 480px; border: 0; background: #fff; border-radius: 4px; box-shadow: 0 3px 18px rgba(25, 40, 80, .15); }
+.pdf-body .pdf-stage { align-items: stretch; }
+.pdf-ann-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.pdf-ann-form textarea { min-height: 72px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; resize: vertical; }
+.pdf-ann-list { display: flex; flex-direction: column; gap: 8px; }
+.pdf-ann-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.pdf-ann-item .pdf-ann-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11px; color: var(--t3); }
+.pdf-ann-jump { color: var(--brand); font-size: 11.5px; }
+.pdf-ann-del { margin-left: auto; color: #d9303f; font-size: 11.5px; }
+@media print {
+  .ed-top, .ed-tabs, .ed-ribbon, .ed-status, .sheet-toolbar, .sheet-formula, .sheet-tabs, .find-panel, .comments-layer, .slide-thumbs, .slide-side, .slide-notes, .pdf-tools, .pdf-side, .pdf-viewbar { display: none !important; }
+  .editor-page, .canvas-area { height: auto; overflow: visible; background: #fff; }
+  .page-paper { width: 100%; margin: 0; box-shadow: none; padding: 0; min-height: 0; }
+}
+@media (max-width: 600px) {
+  .find-panel { top: auto; bottom: 40px; right: 12px; left: 12px; width: auto; }
+  .comments-drawer { width: 100vw; }
+  .pdf-frame { min-height: 420px; }
+}

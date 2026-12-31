@@ -5,6 +5,10 @@ import { apiFetch, apiJson, errorMessage } from '../services/api';
 import { unseal, utf8Text } from '../lib/crypto';
 import { downloadBytes, fileExtension, formatDateTime } from '../lib/format';
 import { parseShareToken, payloadKeyLength, unwrapShareFileKey } from '../share/share';
+import { parseSheetBytes, parseSlidesBytes, sanitizeHtml } from '../cloud/content';
+import type { SheetData, SlideData } from '../cloud/content';
+import { evaluateSheet, sheetBounds } from '../lib/sheet';
+import { columnName } from '../cloud/content';
 
 interface Landing {
   id: string;
@@ -15,6 +19,17 @@ interface Landing {
 
 type FetchPhase = 'idle' | 'working' | 'ready' | 'error';
 
+interface ShareFile {
+  bytes: Uint8Array;
+  name: string;
+  mime: string;
+  previewUrl: string | null;
+  previewText: string | null;
+  previewHtml: string | null;
+  previewSheet: SheetData | null;
+  previewSlides: SlideData | null;
+}
+
 function mimeForName(name: string): string {
   const ext = fileExtension(name);
   if (ext === 'pdf' || ext === 'spdf') return 'application/pdf';
@@ -22,6 +37,61 @@ function mimeForName(name: string): string {
   if (ext === 'json' || ext === 'slxls' || ext === 'slppt' || ext === 'sealsheet' || ext === 'sealshow') return 'application/json';
   if (ext === 'txt' || ext === 'md') return 'text/plain';
   return 'application/octet-stream';
+}
+
+function ShareSheetPreview({ data }: { data: SheetData }) {
+  const sheet = data.sheets[Math.max(0, Math.min(data.sheets.length - 1, data.activeSheet))] ?? data.sheets[0];
+  const computed = useMemo(() => evaluateSheet(sheet ?? { cells: {} }), [sheet]);
+  if (!sheet) return null;
+  const bounds = sheetBounds(sheet.cells);
+  const maxRow = Math.min(Math.max(1, bounds.maxRow, 1), 60);
+  const maxCol = Math.min(Math.max(1, bounds.maxCol + 1, 1), 16);
+  const rows = Array.from({ length: maxRow }, (_, i) => i + 1);
+  const cols = Array.from({ length: maxCol }, (_, i) => i);
+  return (
+    <div className="share-sheet-wrap">
+      <div className="share-preview-label">{sheet.name}（公式已计算）</div>
+      <div className="share-sheet-scroll">
+        <table className="share-sheet">
+          <thead>
+            <tr>
+              <th className="corner" />
+              {cols.map((c) => <th key={c}>{columnName(c)}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r}>
+                <th>{r}</th>
+                {cols.map((c) => {
+                  const key = columnName(c) + r;
+                  const value = computed.values[key] ?? '';
+                  const isEmpty = !sheet.cells[key] && value === '';
+                  if (isEmpty) return <td key={key} />;
+                  return <td key={key} className={String(value).startsWith('#') ? 'err' : ''}>{value}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function ShareSlidesPreview({ data }: { data: SlideData }) {
+  return (
+    <div className="share-slides">
+      {data.slides.map((slide, index) => (
+        <section key={slide.id} className={'share-slide' + (slide.dark ? ' dark' : '')}>
+          <small>{index + 1} / {data.slides.length}</small>
+          <h3>{slide.title || '未命名幻灯片'}</h3>
+          {slide.body ? <p>{slide.body}</p> : null}
+          {slide.image ? <img src={slide.image} alt="幻灯片图片" /> : null}
+        </section>
+      ))}
+    </div>
+  );
 }
 
 export function SharePage() {
@@ -37,7 +107,7 @@ export function SharePage() {
   const [code, setCode] = useState('');
   const [phase, setPhase] = useState<FetchPhase>('idle');
   const [error, setError] = useState('');
-  const [file, setFile] = useState<{ bytes: Uint8Array; name: string; mime: string; previewUrl: string | null; previewText: string | null } | null>(null);
+  const [file, setFile] = useState<ShareFile | null>(null);
   const previewUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -114,14 +184,30 @@ export function SharePage() {
       const ext = fileExtension(name);
       let previewUrl: string | null = null;
       let previewText: string | null = null;
+      let previewHtml: string | null = null;
+      let previewSheet: SheetData | null = null;
+      let previewSlides: SlideData | null = null;
       if (ext === 'pdf' || ext === 'spdf') {
         if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
         previewUrl = URL.createObjectURL(new Blob([plain as unknown as BlobPart], { type: 'application/pdf' }));
         previewUrlRef.current = previewUrl;
-      } else if (['html', 'htm', 'txt', 'md', 'json', 'sldoc', 'sealdoc', 'slxls', 'slppt', 'sealsheet', 'sealshow'].includes(ext)) {
+      } else if (['html', 'htm', 'sldoc', 'sealdoc'].includes(ext)) {
+        previewHtml = sanitizeHtml(utf8Text(plain));
+      } else if (['slxls', 'sealsheet'].includes(ext)) {
+        previewSheet = parseSheetBytes(plain);
+      } else if (['slppt', 'sealshow'].includes(ext)) {
+        previewSlides = parseSlidesBytes(plain, name);
+      } else if (ext === 'json') {
+        let parsedJson: { sheets?: unknown; slides?: unknown } | null = null;
+        try { parsedJson = JSON.parse(utf8Text(plain)); } catch { parsedJson = null; }
+        if (parsedJson && Array.isArray(parsedJson.slides)) previewSlides = parseSlidesBytes(plain, name);
+        else previewSheet = parseSheetBytes(plain);
+      } else if (ext === 'txt' || ext === 'md') {
+        previewText = utf8Text(plain).slice(0, 20000);
+      } else {
         previewText = utf8Text(plain).slice(0, 20000);
       }
-      setFile({ bytes: plain, name, mime, previewUrl, previewText });
+      setFile({ bytes: plain, name, mime, previewUrl, previewText, previewHtml, previewSheet, previewSlides });
       setPhase('ready');
       setLanding((prev) => (prev ? { ...prev, downloads: prev.downloads + 1 } : prev));
     } catch (fetchError) {
@@ -129,6 +215,8 @@ export function SharePage() {
       setPhase('error');
     }
   };
+
+  const hasPreview = Boolean(file && (file.previewUrl || file.previewHtml !== null || file.previewText !== null || file.previewSheet || file.previewSlides));
 
   return (
     <div className="share-page">
@@ -162,9 +250,10 @@ export function SharePage() {
             <p className="share-meta">
               {landing?.expiresAt ? '有效期至 ' + formatDateTime(landing.expiresAt) : '此链接长期有效'}
               {' · '}已下载 {landing?.downloads ?? 0} 次
+              {' · '}仅查看
               {' · '}端到端加密
             </p>
-            <p className="share-desc">文件内容在你的浏览器中解密，服务器只保存密文，无法读取文件内容、文件名或访问码。</p>
+            <p className="share-desc">文件内容在你的浏览器中解密，服务器只保存密文，无法读取文件内容、文件名或访问码。在线预览已过滤脚本，仅用于查看。</p>
 
             {file ? (
               <>
@@ -177,9 +266,15 @@ export function SharePage() {
                 </div>
                 {file.previewUrl ? (
                   <iframe className="share-preview" src={file.previewUrl} title="PDF 预览" />
-                ) : file.previewText !== null ? (
-                  <pre className="share-preview-text">{file.previewText}</pre>
+                ) : file.previewHtml !== null ? (
+                  <div className="share-doc" dangerouslySetInnerHTML={{ __html: file.previewHtml }} />
+                ) : file.previewSheet ? (
+                  <ShareSheetPreview data={file.previewSheet} />
+                ) : file.previewSlides ? (
+                  <ShareSlidesPreview data={file.previewSlides} />
                 ) : null}
+                {file.previewText !== null ? <pre className="share-preview-text">{file.previewText}</pre> : null}
+                {!hasPreview ? <p className="single-meta">此文件类型暂不支持在线预览，可直接下载后查看。</p> : null}
                 <div className="share-actions">
                   <button className="btn btn-primary" type="button" onClick={() => downloadBytes(file.bytes, file.name, file.mime)}>
                     <Icon name="download" size={15} />
@@ -208,7 +303,7 @@ export function SharePage() {
                 ) : null}
                 {error ? <div className="form-error" role="alert">{error}</div> : null}
                 <button className="btn btn-primary share-primary" type="button" onClick={() => void fetchFile()} disabled={phase === 'working'}>
-                  {phase === 'working' ? '正在解密…' : needsCode ? '验证并解密文件' : '下载并解密文件'}
+                  {phase === 'working' ? '正在解密…' : needsCode ? '验证并解密文件' : '在线预览并下载'}
                 </button>
               </>
             )}

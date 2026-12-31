@@ -78,6 +78,12 @@ interface CloudContextValue {
   unlock: () => Promise<void>;
   enableSpace: () => Promise<void>;
   createDoc: (type: DocType, options?: CreateDocOptions) => Promise<CloudDoc>;
+  createFolder: (name: string, parent?: string | null) => Promise<CloudDoc>;
+  duplicateDoc: (doc: CloudDoc) => Promise<CloudDoc>;
+  moveDocs: (ids: string[], parent: string | null) => Promise<void>;
+  batchTrash: (ids: string[]) => Promise<void>;
+  batchRestore: (ids: string[]) => Promise<void>;
+  batchDestroy: (ids: string[]) => Promise<void>;
   importFile: (file: File) => Promise<CloudDoc>;
   readContent: (doc: CloudDoc) => Promise<Uint8Array>;
   saveContent: (doc: CloudDoc, content: DocContent) => Promise<CloudDoc>;
@@ -119,6 +125,7 @@ async function decodeNode(raw: RawNode, root: Uint8Array): Promise<CloudDoc> {
     bytes: raw.bytes ?? null,
     tagIds: Array.isArray(raw.tagIds) ? raw.tagIds : [],
     starred: meta.starred === true,
+    isFolder: raw.kind === 'folder',
   };
 }
 
@@ -176,7 +183,7 @@ export function CloudProvider({ children }: { children: ReactNode }) {
       rootRef.current = root;
       const decoded: CloudDoc[] = [];
       for (const raw of list.items) {
-        if (raw.kind !== 'file' && raw.kind !== 'knowledge') continue;
+        if (raw.kind !== 'file' && raw.kind !== 'knowledge' && raw.kind !== 'folder') continue;
         try {
           decoded.push(await decodeNode(raw, root));
         } catch (decodeError) {
@@ -311,6 +318,84 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     return doc;
   }, [applyDocs, requireRoot, uploadContent]);
 
+  const createFolder = useCallback(async (name: string, parent: string | null = null): Promise<CloudDoc> => {
+    const root = requireRoot();
+    const clean = name.trim();
+    if (!clean) throw new Error('文件夹名称不能为空');
+    if (clean.length > 120) throw new Error('文件夹名称不能超过 120 个字符');
+    const id = randomId();
+    const meta: CloudMeta = { name: clean, filename: clean, docType: 'word', mime: '', starred: false, key: '' };
+    const encoded = await encodeMeta(root, id, meta);
+    const raw = await apiJson<RawNode>('/nodes', {
+      method: 'POST',
+      body: { id, kind: 'folder', parent: parent ?? null, meta: encoded },
+    });
+    const folder = await decodeNode(raw, root);
+    const created: CloudDoc = { ...folder, kind: 'folder', isFolder: true, name: clean, filename: clean, meta };
+    applyDocs((prev) => [created, ...prev.filter((item) => item.id !== created.id)]);
+    return created;
+  }, [applyDocs, requireRoot]);
+
+  const readContent = useCallback(async (doc: CloudDoc): Promise<Uint8Array> => {
+    const root = requireRoot();
+    const encrypted = new Uint8Array(await apiArrayBuffer('/nodes/' + doc.id + '/content', { timeoutMs: 120000 }));
+    if (!doc.meta.key) throw new Error('该云文件缺少加密密钥，无法读取内容');
+    const fileKey = await unseal(root, fromBase64(doc.meta.key), 'seal-key:' + doc.id);
+    return unseal(fileKey, encrypted, 'seal-data:' + doc.id);
+  }, [requireRoot]);
+
+  const duplicateDoc = useCallback(async (doc: CloudDoc): Promise<CloudDoc> => {
+    if (doc.docType === 'pdf') {
+      const bytes = await readContent(doc);
+      return createDoc('pdf', {
+        name: doc.name + ' 副本',
+        parent: doc.parent,
+        content: bytes,
+        meta: { category: doc.meta.category, description: doc.meta.description, imported: doc.meta.imported, sourceFormat: doc.meta.sourceFormat },
+      });
+    }
+    const bytes = await readContent(doc);
+    const content = doc.docType === 'word'
+      ? sanitizeHtml(utf8Text(bytes))
+      : doc.docType === 'sheet'
+        ? parseSheetBytes(bytes)
+        : parseSlidesBytes(bytes, doc.name);
+    return createDoc(doc.docType, {
+      name: doc.name + ' 副本',
+      parent: doc.parent,
+      content,
+      meta: {
+        category: doc.meta.category,
+        description: doc.meta.description,
+        tags: Array.isArray(doc.meta.tags) ? doc.meta.tags : undefined,
+        template: doc.meta.template,
+        imported: doc.meta.imported,
+        sourceFormat: doc.meta.sourceFormat,
+      },
+    });
+  }, [createDoc, readContent]);
+
+  const moveDocs = useCallback(async (ids: string[], parent: string | null) => {
+    if (ids.length === 0) return;
+    await apiJson<{ items: RawNode[] }>('/nodes/move', { method: 'POST', body: { ids, parent } });
+    await loadFor(accountRef.current, true);
+  }, [loadFor]);
+
+  const batchTrash = useCallback(async (ids: string[]) => {
+    for (const id of ids) await apiJson('/nodes/' + id, { method: 'DELETE' });
+    await loadFor(accountRef.current, true);
+  }, [loadFor]);
+
+  const batchRestore = useCallback(async (ids: string[]) => {
+    for (const id of ids) await apiJson('/nodes/' + id + '/restore', { method: 'POST' });
+    await loadFor(accountRef.current, true);
+  }, [loadFor]);
+
+  const batchDestroy = useCallback(async (ids: string[]) => {
+    for (const id of ids) await apiJson('/nodes/' + id + '/destroy', { method: 'DELETE' });
+    await loadFor(accountRef.current, true);
+  }, [loadFor]);
+
   const importFile = useCallback(async (file: File): Promise<CloudDoc> => {
     const ext = fileExtension(file.name);
     const baseName = stripExtension(file.name).trim() || '导入的文档';
@@ -345,13 +430,6 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     throw new Error('暂不支持导入 .' + (ext || '未知') + ' 文件，请导入 Word、文本、表格或 PDF 文件');
   }, [createDoc]);
 
-  const readContent = useCallback(async (doc: CloudDoc): Promise<Uint8Array> => {
-    const root = requireRoot();
-    const encrypted = new Uint8Array(await apiArrayBuffer('/nodes/' + doc.id + '/content', { timeoutMs: 120000 }));
-    if (!doc.meta.key) throw new Error('该云文件缺少加密密钥，无法读取内容');
-    const fileKey = await unseal(root, fromBase64(doc.meta.key), 'seal-key:' + doc.id);
-    return unseal(fileKey, encrypted, 'seal-data:' + doc.id);
-  }, [requireRoot]);
 
   const saveContent = useCallback(async (doc: CloudDoc, content: DocContent): Promise<CloudDoc> => {
     return uploadContent(doc, content);
@@ -442,8 +520,8 @@ export function CloudProvider({ children }: { children: ReactNode }) {
   const quota = account?.quota ?? 0;
   const value = useMemo<CloudContextValue>(() => ({
     status, error, docs, usage, quota,
-    unlock, enableSpace, createDoc, importFile, readContent, saveContent, updateMeta, renameDoc, toggleStar, trashDoc, restoreDoc, destroyDoc, refreshQuiet, getDoc, createShareLink, revokeShareLink,
-  }), [status, error, docs, usage, quota, unlock, enableSpace, createDoc, importFile, readContent, saveContent, updateMeta, renameDoc, toggleStar, trashDoc, restoreDoc, destroyDoc, refreshQuiet, getDoc, createShareLink, revokeShareLink]);
+    unlock, enableSpace, createDoc, createFolder, duplicateDoc, moveDocs, batchTrash, batchRestore, batchDestroy, importFile, readContent, saveContent, updateMeta, renameDoc, toggleStar, trashDoc, restoreDoc, destroyDoc, refreshQuiet, getDoc, createShareLink, revokeShareLink,
+  }), [status, error, docs, usage, quota, unlock, enableSpace, createDoc, createFolder, duplicateDoc, moveDocs, batchTrash, batchRestore, batchDestroy, importFile, readContent, saveContent, updateMeta, renameDoc, toggleStar, trashDoc, restoreDoc, destroyDoc, refreshQuiet, getDoc, createShareLink, revokeShareLink]);
 
   return <CloudContext.Provider value={value}>{children}</CloudContext.Provider>;
 }
