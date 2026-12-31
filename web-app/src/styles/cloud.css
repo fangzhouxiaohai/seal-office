@@ -98,6 +98,52 @@
   .share-form-row { grid-template-columns: 1fr; }
   .share-card { padding: 24px 18px; }
 }
+/* ───── 会员套餐与支付 ───── */
+.vip-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.vip-plan { display: flex; flex-direction: column; gap: 8px; text-align: left; border: 1px solid var(--line); border-radius: 11px; padding: 14px; background: #fff; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.vip-plan:hover { border-color: #b9ccfa; }
+.vip-plan.selected { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(43, 108, 246, .12); }
+.vip-plan .vp-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.vip-plan .vp-name { font-size: 14px; font-weight: 600; color: var(--t1); }
+.vip-plan .vp-badge { font-size: 11px; line-height: 1; padding: 4px 7px; border-radius: 10px; background: linear-gradient(135deg, #fff3d6, #ffe4ad); color: #9a6411; border: 1px solid #f3d18f; }
+.vip-plan .vp-price { display: flex; align-items: baseline; gap: 4px; color: var(--t2); font-size: 12px; }
+.vip-plan .vp-price strong { font-size: 24px; font-weight: 700; color: var(--t1); letter-spacing: -.5px; }
+.vip-plan .vp-meta { display: flex; flex-direction: column; gap: 3px; min-height: 38px; font-size: 12px; color: var(--t2); line-height: 1.55; }
+.vip-plan .vp-cta { margin-top: auto; height: 30px; border-radius: 7px; display: grid; place-items: center; font-size: 12.5px; font-weight: 500; color: var(--brand); background: var(--brand-soft); }
+.vip-plan.selected .vp-cta { background: var(--brand); color: #fff; }
+.vip-plans-state { display: flex; align-items: center; gap: 8px; padding: 16px 0; font-size: 12.5px; color: var(--t3); }
+.vip-plans-state .cloud-spin { width: 18px; height: 18px; border-width: 2px; }
+.vip-pay-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.vip-channels { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vip-pay-label { font-size: 12.5px; color: var(--t2); }
+.pay-ch { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; color: var(--t1); }
+.pay-ch.selected { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.pay-ch-ic { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: #2b6cf6; }
+.pay-ch-ic.wechat { background: #21b36b; }
+.pay-ch-ic.alipay { background: #1677ff; }
+.vip-no-pay { margin-bottom: 0; }
+.vip-pay-note { margin: 8px 0 0; }
+.pay-modal { width: min(440px, 100%); }
+.pay-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--bg-soft); margin-bottom: 16px; }
+.pay-summary b { display: block; font-size: 14px; font-weight: 600; color: var(--t1); }
+.pay-summary small { display: block; margin-top: 2px; font-size: 12px; color: var(--t3); }
+.pay-summary strong { font-size: 20px; font-weight: 700; color: var(--t1); white-space: nowrap; }
+.pay-tip { font-size: 13px; color: var(--t2); text-align: center; margin-bottom: 12px; line-height: 1.6; }
+.pay-qr-box { display: flex; justify-content: center; margin-bottom: 14px; }
+.pay-qr-wrap { width: 208px; height: 208px; padding: 14px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 4px 16px rgba(30, 60, 120, .08); }
+.pay-qr-wrap svg { display: block; width: 100%; height: 100%; }
+.pay-qr-missing { font-size: 12.5px; color: #d9303f; text-align: center; padding: 20px 0; }
+.pay-alipay { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; }
+.pay-alipay .btn { display: inline-flex; align-items: center; justify-content: center; }
+.pay-wait { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; color: var(--t3); margin-top: 6px; }
+.pay-wait .cloud-spin { width: 16px; height: 16px; border-width: 2px; }
+.pay-result { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 0 4px; }
+.pay-result .pay-ok { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #e6f7f1; color: #05935f; margin-bottom: 4px; }
+.pay-result b { font-size: 15px; color: var(--t1); }
+.pay-result p { font-size: 12.5px; color: var(--t3); line-height: 1.65; margin-bottom: 8px; }
+.pay-order-id { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 11.5px; color: var(--t3); word-break: break-all; text-align: center; }
+@media (max-width: 720px) { .vip-plans { grid-template-columns: 1fr; } }
+
 /* 用户偏好：减少动效 */
 html[data-reduce-motion="true"] *,
 html[data-reduce-motion="true"] *::before,

@@ -36,6 +36,7 @@ interface AiConfig {
 interface AiQuota {
   available: boolean;
   warn: boolean;
+  remainingPercent?: number;
 }
 
 const STORAGE_KEY = 'seal-web-ai-sessions';
@@ -294,6 +295,12 @@ export function AssistantPage() {
 
   const identityBlocked = Boolean(loadError && /手机号|验证|实名|AI_IDENTITY/.test(loadError));
   const unavailable = Boolean(config && !config.available);
+  const remainingPercent = quota
+    ? Math.max(0, Math.min(100, typeof quota.remainingPercent === 'number'
+      ? quota.remainingPercent
+      : quota.available ? (quota.warn ? 15 : 100) : 0))
+    : 0;
+  const quotaTone = quota ? (!quota.available ? ' empty' : quota.warn ? ' low' : '') : ' loading';
 
   return (
     <div className="wbody">
@@ -322,16 +329,17 @@ export function AssistantPage() {
         <div className="wnav-sp" />
         <div className="wquota">
           <div className="row">
-            <b>今日 AI 状态</b>
+            <b>今日剩余可用量</b>
             <span className="expand" role="button" tabIndex={0} onClick={() => navigate('/settings')} onKeyDown={(e) => { if (e.key === 'Enter') navigate('/settings'); }}>个人中心</span>
           </div>
-          <div className="tip" style={{ marginTop: 4 }}>
-            {quota
-              ? quota.available
-                ? (quota.warn ? '今日额度即将用尽，请留意剩余次数' : '今日额度可用')
-                : '今日额度已用完，可开通 VIP 或明日再试'
-              : '正在获取额度状态…'}
+          <div className={'bar' + quotaTone} role="progressbar" aria-label="今日剩余可用量">
+            <i style={{ width: remainingPercent + '%' }} />
           </div>
+          {!quota || !quota.available || quota.warn ? (
+            <div className={'tip' + quotaTone}>
+              {!quota ? '正在获取额度状态…' : !quota.available ? '今日可用量已用完，可开通 VIP 或明日再试' : '今日可用量即将用尽'}
+            </div>
+          ) : null}
         </div>
       </aside>
 
@@ -410,7 +418,7 @@ export function AssistantPage() {
 
             <div className="ai-composer">
               {error ? <div className="form-error" role="alert">{error}</div> : null}
-              {quotaWarning ? <div className="form-notice" role="status">今日 AI 额度即将用尽，请留意使用次数。</div> : null}
+              {quotaWarning ? <div className="form-notice" role="status">今日剩余可用量即将用尽，可开通 VIP 获得更多可用量。</div> : null}
               {messages.length > 0 && !busy && messages[messages.length - 1].role === 'assistant' ? (
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
                   <button className="btn btn-ghost btn-sm" type="button" onClick={() => void regenerate()}>

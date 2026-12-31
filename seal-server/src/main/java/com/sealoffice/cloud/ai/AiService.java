@@ -502,13 +502,14 @@ public class AiService {
         return !text(cfg, "baseUrl").isEmpty() && !text(cfg, "apiKey").isEmpty();
     }
 
-    /** 客户端额度状态：只返回布尔 available / warn，不含任何次数 */
+    /** 客户端额度状态：只返回 available / warn 与按次数计算的 remainingPercent，不含任何次数与阈值 */
     public Map<String, Object> quotaStatus(String userId) {
         long now = clock.now();
         Map<String, Object> result = new LinkedHashMap<>();
         if (!properties.isAiQuotaEnabled()) {
             result.put("available", true);
             result.put("warn", false);
+            result.put("remainingPercent", 100);
             return result;
         }
         int limit = vip.dailyLimit(userId);
@@ -519,6 +520,8 @@ public class AiService {
         int threshold = intOf(rawSettings().get("quota_warn_threshold"), 20);
         result.put("available", used + reserved < limit);
         result.put("warn", remaining > 0 && threshold > 0 && remaining <= threshold);
+        int percent = limit > 0 ? (int) Math.round(remaining * 100.0 / limit) : 0;
+        result.put("remainingPercent", Math.max(0, Math.min(100, percent)));
         return result;
     }
 

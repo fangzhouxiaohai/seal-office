@@ -49,9 +49,14 @@
 .wquota .row { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--t2); white-space: nowrap; }
 .wquota .row b { color: var(--t1); font-weight: 600; }
 .wquota .row .expand { margin-left: auto; color: var(--brand); border: 1px solid #cfdcff; border-radius: 5px; padding: 1px 6px; font-size: 11px; white-space: nowrap; }
-.wquota .bar { height: 5px; border-radius: 4px; background: #e9edf4; margin: 10px 0 8px; overflow: hidden; }
-.wquota .bar i { display: block; height: 100%; width: 22%; background: linear-gradient(90deg, #4d86ff, #2b6cf6); border-radius: 4px; }
-.wquota .tip { font-size: 11.5px; color: #e08a4d; }
+.wquota .bar { height: 6px; border-radius: 4px; background: #e9edf4; margin: 10px 0 0; overflow: hidden; }
+.wquota .bar:not(:last-child) { margin-bottom: 7px; }
+.wquota .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4d86ff, #2b6cf6); border-radius: 4px; transition: width .45s ease; }
+.wquota .bar.low i { background: linear-gradient(90deg, #f6b26b, #e08a4d); }
+.wquota .bar.empty i { background: #c9d0db; }
+.wquota .tip { font-size: 11.5px; color: var(--t3); line-height: 1.5; }
+.wquota .tip.low { color: #e08a4d; }
+.wquota .tip.empty { color: #d9303f; }
 
 .wpanel { flex: 1; min-width: 0; margin: 0 16px 16px 0; background: #fff; border-radius: 12px; box-shadow: var(--shadow-1); border: 1px solid #e9ecf2; display: flex; flex-direction: column; overflow: hidden; }
 .wpanel-head { padding: 22px 28px 0; flex: none; }

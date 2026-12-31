@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import type { Account } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { useCloud } from '../cloud/CloudContext';
-import { apiJson, errorMessage } from '../services/api';
+import { ApiError, apiJson, errorMessage } from '../services/api';
+import qrcode from 'qrcode-generator';
 import { formatBytes, formatDateTime } from '../lib/format';
 
 type SectionKey =
@@ -72,6 +73,203 @@ interface Prefs {
 }
 
 const PREF_KEY = 'seal-web-prefs';
+
+interface VipPlan {
+  id: string;
+  code: string;
+  name: string;
+  priceCents: number;
+  durationMonths: number;
+  storageBytes: number;
+  benefitAiText?: string;
+  badgeName?: string;
+  badgeStyle?: string;
+}
+
+interface PayChannel {
+  channel: string;
+  name: string;
+  icon?: string;
+}
+
+interface CreatedOrder {
+  orderId: string;
+  channel: string;
+  channelName?: string;
+  amountCents: number;
+  planName?: string;
+  codeUrl?: string;
+  payUrl?: string;
+}
+
+interface OrderInfo {
+  id: string;
+  status: string;
+  planName?: string;
+  amountCents?: number;
+}
+
+function formatPrice(cents: number): string {
+  const value = Number(cents) / 100;
+  if (!Number.isFinite(value)) return '—';
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+function PayQr({ value }: { value: string }) {
+  const model = useMemo(() => {
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(value);
+      qr.make();
+      const count = qr.getModuleCount();
+      let d = '';
+      for (let row = 0; row < count; row += 1) {
+        for (let col = 0; col < count; col += 1) {
+          if (qr.isDark(row, col)) d += 'M' + col + ',' + row + 'h1v1h-1z';
+        }
+      }
+      return { count, d };
+    } catch {
+      return null;
+    }
+  }, [value]);
+  if (!model || !model.d) return <div className="pay-qr-missing">二维码生成失败，请重新下单</div>;
+  return (
+    <div className="pay-qr-wrap">
+      <svg viewBox={'0 0 ' + model.count + ' ' + model.count} role="img" aria-label="微信支付二维码" shapeRendering="crispEdges">
+        <rect width={model.count} height={model.count} fill="#fff" />
+        <path d={model.d} fill="#111827" />
+      </svg>
+    </div>
+  );
+}
+
+function PaymentDialog({ order, onClose, onPaid }: { order: CreatedOrder; onClose: () => void; onPaid: (order: CreatedOrder) => void }) {
+  const [state, setState] = useState<'pending' | 'paid' | 'failed' | 'timeout'>('pending');
+  const [message, setMessage] = useState('');
+  const onPaidRef = useRef(onPaid);
+  onPaidRef.current = onPaid;
+
+  useEffect(() => {
+    if (!order.orderId || (!order.codeUrl && !order.payUrl)) {
+      setState('failed');
+      setMessage('支付参数缺失，请关闭窗口后重新下单');
+      return;
+    }
+    let stopped = false;
+    let timer: number | null = null;
+    const started = Date.now();
+    const poll = async () => {
+      if (stopped) return;
+      try {
+        const info = await apiJson<OrderInfo>('/vip/orders/' + encodeURIComponent(order.orderId), { skipAuthRedirect: true });
+        if (stopped) return;
+        if (info.status === 'paid') {
+          stopped = true;
+          setState('paid');
+          onPaidRef.current(order);
+          return;
+        }
+        if (info.status === 'failed' || info.status === 'closed' || info.status === 'refunded') {
+          stopped = true;
+          setState('failed');
+          setMessage(info.status === 'closed' ? '订单已关闭，请重新下单' : '支付未完成，请重新下单');
+          return;
+        }
+      } catch (pollError) {
+        if (stopped) return;
+        if (pollError instanceof ApiError && pollError.status === 404) {
+          stopped = true;
+          setState('failed');
+          setMessage('订单不存在或已失效，请重新下单');
+          return;
+        }
+        /* 网络抖动时继续轮询 */
+      }
+      if (Date.now() - started > 10 * 60 * 1000) {
+        stopped = true;
+        setState('timeout');
+        setMessage('支付确认超时。如已完成付款，请稍后刷新会员状态。');
+        return;
+      }
+      timer = window.setTimeout(() => void poll(), 2000);
+    };
+    void poll();
+    return () => {
+      stopped = true;
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [order]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const wechat = order.channel === 'wechat' && Boolean(order.codeUrl);
+  const alipay = order.channel === 'alipay' && Boolean(order.payUrl);
+  return (
+    <div className="mask" role="dialog" aria-modal="true" aria-label="会员支付" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal modal-sm pay-modal">
+        <div className="modal-head">
+          <h2>{state === 'paid' ? '开通成功' : '会员支付'}</h2>
+          <button className="x" type="button" onClick={onClose} aria-label="关闭"><Icon name="close" size={17} /></button>
+        </div>
+        <div className="modal-body">
+          <div className="pay-summary">
+            <div>
+              <b>{order.planName || 'VIP 会员'}</b>
+              <small>{order.channelName || (order.channel === 'wechat' ? '微信支付' : '支付宝')}</small>
+            </div>
+            <strong>¥{formatPrice(order.amountCents)}</strong>
+          </div>
+          {state === 'paid' ? (
+            <div className="pay-result success" role="status">
+              <span className="pay-ok"><Icon name="sparkle" size={20} /></span>
+              <b>会员权益已生效</b>
+              <p>云空间与 AI 可用量已更新，现在可以继续使用。</p>
+              <button className="btn btn-primary" type="button" onClick={onClose}>完成</button>
+            </div>
+          ) : state === 'failed' || state === 'timeout' ? (
+            <>
+              <div className="form-error" role="alert">{message || '支付未完成，请重新下单'}</div>
+              <p className="single-meta" style={{ marginBottom: 0 }}>订单未支付不会扣款，可关闭窗口后重新选择套餐发起支付。</p>
+            </>
+          ) : (
+            <>
+              {wechat ? (
+                <>
+                  <p className="pay-tip">请使用微信扫一扫，扫描下方二维码完成支付</p>
+                  <div className="pay-qr-box"><PayQr value={order.codeUrl || ''} /></div>
+                </>
+              ) : alipay ? (
+                <>
+                  <p className="pay-tip">请在新打开的支付宝页面完成付款</p>
+                  <div className="pay-alipay">
+                    <a className="btn btn-primary" href={order.payUrl} target="_blank" rel="noopener noreferrer">前往支付宝付款</a>
+                    <span className="single-meta">如未自动打开支付页面，请点击上方按钮。</span>
+                  </div>
+                </>
+              ) : (
+                <div className="form-error" role="alert">支付参数缺失，请关闭窗口后重新下单</div>
+              )}
+              <div className="pay-wait" role="status">
+                <span className="cloud-spin" aria-hidden="true" />
+                等待支付结果，支付完成后会自动开通…
+              </div>
+            </>
+          )}
+          <p className="pay-order-id">订单号：{order.orderId || '—'}</p>
+        </div>
+        <div className="modal-foot">
+          <span className="sp" />
+          <button className="btn btn-ghost" type="button" onClick={onClose}>{state === 'paid' ? '关闭' : '取消支付'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function loadPrefs(): Prefs {
   const base: Prefs = { brand: '#2b6cf6', reduceMotion: false, autosaveHint: true };
@@ -240,8 +438,8 @@ function PasswordDialog({ account, onClose, onSuccess }: { account: Account; onC
 }
 
 export function SettingsPage() {
-  const { account, user, updateAccount, logout } = useAuth();
-  const { status: cloudStatus, usage, quota, docs, enableSpace, error: cloudError } = useCloud();
+  const { account, user, updateAccount, logout, refreshAccount } = useAuth();
+  const { status: cloudStatus, usage, quota, docs, enableSpace, error: cloudError, refreshQuiet } = useCloud();
   const navigate = useNavigate();
   const [section, setSection] = useState<SectionKey>('profile');
   const [prefs, setPrefs] = useState<Prefs>(() => loadPrefs());
@@ -250,6 +448,15 @@ export function SettingsPage() {
   const [autosaveBusy, setAutosaveBusy] = useState(false);
   const [enabling, setEnabling] = useState(false);
   const [notifyPermission, setNotifyPermission] = useState<string>(() => (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'));
+  const [vipPlans, setVipPlans] = useState<VipPlan[]>([]);
+  const [vipPlansLoading, setVipPlansLoading] = useState(false);
+  const [vipPlansError, setVipPlansError] = useState('');
+  const [payChannels, setPayChannels] = useState<PayChannel[]>([]);
+  const [selectedPlanId, setSelectedPlanId] = useState('');
+  const [selectedChannel, setSelectedChannel] = useState('');
+  const [orderBusy, setOrderBusy] = useState(false);
+  const [orderError, setOrderError] = useState('');
+  const [payOrder, setPayOrder] = useState<CreatedOrder | null>(null);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--brand', prefs.brand);
@@ -260,6 +467,41 @@ export function SettingsPage() {
       /* 本地存储不可用时忽略 */
     }
   }, [prefs]);
+
+  useEffect(() => {
+    if (section !== 'space') return;
+    let alive = true;
+    setVipPlansLoading(true);
+    setVipPlansError('');
+    (async () => {
+      try {
+        const [plansRes, channelsRes] = await Promise.all([
+          apiJson<{ items?: VipPlan[]; benefitText?: string }>('/vip/plans', { auth: false, skipAuthRedirect: true }),
+          apiJson<{ payEnabled?: boolean; channels?: PayChannel[] }>('/pay/channels', { auth: false, skipAuthRedirect: true }),
+        ]);
+        if (!alive) return;
+        const items = Array.isArray(plansRes?.items) ? plansRes.items : [];
+        setVipPlans(items);
+        setSelectedPlanId((prev) => {
+          if (prev && items.some((p) => p.id === prev)) return prev;
+          const current = account?.vip?.active
+            ? items.find((p) => p.code === account.vip?.planCode || p.name === account.vip?.planName)
+            : undefined;
+          return current?.id || items.find((p) => p.code === 'quarterly')?.id || items[0]?.id || '';
+        });
+        const list = channelsRes?.payEnabled && Array.isArray(channelsRes.channels) ? channelsRes.channels : [];
+        setPayChannels(list);
+        setSelectedChannel((prev) => (prev && list.some((c) => c.channel === prev) ? prev : (list[0]?.channel || '')));
+      } catch (loadError) {
+        if (alive) setVipPlansError(errorMessage(loadError));
+      } finally {
+        if (alive) setVipPlansLoading(false);
+      }
+    })();
+    return () => { alive = false; };
+    // 仅在进入云空间页或当前会员状态变化时重新加载套餐与通道
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section, account?.vip?.active, account?.vip?.planCode, account?.vip?.planName]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -299,6 +541,35 @@ export function SettingsPage() {
     }
   };
 
+  const startPurchase = async () => {
+    const plan = vipPlans.find((p) => p.id === selectedPlanId);
+    if (!plan || !selectedChannel || orderBusy) return;
+    setOrderBusy(true);
+    setOrderError('');
+    try {
+      const created = await apiJson<CreatedOrder>('/vip/orders', {
+        method: 'POST',
+        body: { planId: plan.id, channel: selectedChannel },
+      });
+      if (!created || !created.orderId) throw new Error('订单创建失败，请稍后重试');
+      setPayOrder(created);
+    } catch (createError) {
+      setOrderError(errorMessage(createError));
+    } finally {
+      setOrderBusy(false);
+    }
+  };
+
+  const handleOrderPaid = async (order: CreatedOrder) => {
+    await refreshAccount();
+    try {
+      await refreshQuiet();
+    } catch {
+      /* 云空间同步失败不影响已开通结果 */
+    }
+    showToast('支付成功，' + (order.planName || 'VIP 会员') + ' 已生效');
+  };
+
   const requestNotify = async () => {
     if (typeof Notification === 'undefined') {
       showToast('当前浏览器不支持系统通知');
@@ -318,6 +589,7 @@ export function SettingsPage() {
   const percent = quotaBytes > 0 ? Math.min(100, Math.round((usedBytes / quotaBytes) * 100)) : 0;
   const vip = account?.vip;
   const head = SECTION_TITLES[section];
+  const selectedPlan = vipPlans.find((p) => p.id === selectedPlanId) || null;
 
   return (
     <div className="set-body">
@@ -486,12 +758,95 @@ export function SettingsPage() {
                 {vip?.active ? (
                   <div className="row-set">
                     <div className="lab">
-                      <b>AI 每日额度</b>
-                      <small>当前套餐的 AI 使用状态可在海豹 AI 页面查看</small>
+                      <b>AI 每日可用量</b>
+                      <small>当前套餐的 AI 剩余可用量可在海豹 AI 页面查看</small>
                     </div>
                     <button className="btn btn-outline btn-sm" type="button" onClick={() => navigate('/ai')}>前往海豹 AI</button>
                   </div>
                 ) : null}
+              </div>
+              <div className="set-sec">
+                <div className="sec-title">开通会员</div>
+                {vipPlansLoading ? (
+                  <div className="vip-plans-state"><span className="cloud-spin" aria-hidden="true" /><span>正在加载套餐…</span></div>
+                ) : vipPlansError ? (
+                  <div className="form-error" role="alert">套餐加载失败：{vipPlansError}</div>
+                ) : vipPlans.length === 0 ? (
+                  <p className="single-meta" style={{ marginBottom: 0 }}>暂无可开通的 VIP 套餐，请稍后再试。</p>
+                ) : (
+                  <>
+                    <div className="vip-plans">
+                      {vipPlans.map((plan) => {
+                        const selected = plan.id === selectedPlanId;
+                        const current = Boolean(vip?.active && (vip.planCode === plan.code || vip.planName === plan.name));
+                        return (
+                          <button
+                            key={plan.id}
+                            type="button"
+                            className={'vip-plan' + (selected ? ' selected' : '')}
+                            onClick={() => setSelectedPlanId(plan.id)}
+                            aria-pressed={selected}
+                          >
+                            <div className="vp-top">
+                              <span className="vp-name">{plan.name}</span>
+                              {current ? <span className="pill green">当前套餐</span> : null}
+                              {plan.badgeName ? <span className="vp-badge">{plan.badgeName}</span> : null}
+                            </div>
+                            <div className="vp-price">
+                              <strong>¥{formatPrice(plan.priceCents)}</strong>
+                              <span>/ {plan.durationMonths} 个月</span>
+                            </div>
+                            <div className="vp-meta">
+                              <span>云空间 {formatBytes(plan.storageBytes)}</span>
+                              {plan.benefitAiText ? <span>{plan.benefitAiText}</span> : null}
+                            </div>
+                            <div className="vp-cta">{selected ? '已选择' : '选择此套餐'}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {payChannels.length > 0 ? (
+                      <div className="vip-pay-bar">
+                        <div className="vip-channels" role="radiogroup" aria-label="支付方式">
+                          <span className="vip-pay-label">支付方式</span>
+                          {payChannels.map((ch) => (
+                            <button
+                              key={ch.channel}
+                              type="button"
+                              role="radio"
+                              aria-checked={selectedChannel === ch.channel}
+                              className={'pay-ch' + (selectedChannel === ch.channel ? ' selected' : '')}
+                              onClick={() => setSelectedChannel(ch.channel)}
+                            >
+                              <span className={'pay-ch-ic ' + ch.channel}>{ch.channel === 'wechat' ? '微' : '支'}</span>
+                              {ch.name}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          className="btn btn-primary"
+                          type="button"
+                          onClick={() => void startPurchase()}
+                          disabled={!selectedPlan || !selectedChannel || orderBusy}
+                        >
+                          {orderBusy
+                            ? '正在创建订单…'
+                            : selectedPlan
+                              ? (vip?.active ? '立即续费' : '立即开通') + ' ¥' + formatPrice(selectedPlan.priceCents)
+                              : '请选择套餐'}
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="single-meta vip-no-pay">暂无可用的在线支付方式，套餐暂不支持在线开通，请稍后再试或联系管理员。</p>
+                    )}
+                    {orderError ? <div className="form-error" role="alert">{orderError}</div> : null}
+                    {payChannels.length > 0 && selectedPlan ? (
+                      <p className="single-meta vip-pay-note">
+                        支付完成后会员权益自动生效，云空间与 AI 可用量同步更新；未支付的订单不会扣款。
+                      </p>
+                    ) : null}
+                  </>
+                )}
               </div>
             </>
           ) : section === 'appearance' ? (
@@ -686,6 +1041,13 @@ export function SettingsPage() {
           account={account}
           onClose={() => setPasswordOpen(false)}
           onSuccess={(message) => { setPasswordOpen(false); showToast(message); }}
+        />
+      ) : null}
+      {payOrder ? (
+        <PaymentDialog
+          order={payOrder}
+          onClose={() => setPayOrder(null)}
+          onPaid={(order) => void handleOrderPaid(order)}
         />
       ) : null}
       {toast ? <div className="toast">{toast}</div> : null}

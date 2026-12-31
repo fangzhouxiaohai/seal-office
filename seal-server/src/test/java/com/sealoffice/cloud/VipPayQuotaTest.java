@@ -161,15 +161,32 @@ class VipPayQuotaTest extends AdminTestSupport {
                     "quotaWarnThreshold", 10, "benefitMultiplierMode", "auto")));
             assertEquals("约为免费的 16.0 倍", updated.get("multiplierText").asText());
             assertEquals(10, updated.get("quotaWarnThreshold").asInt());
-            // 客户端额度接口只返回布尔字段，不暴露次数与阈值
+            // 客户端额度接口只返回状态与按次数计算的百分比，不暴露次数与阈值
             MvcResult quotaResult = get("/v1/ai/quota", userToken, ip);
             assertEquals(200, quotaResult.getResponse().getStatus());
             JsonNode quota = body(quotaResult);
             assertTrue(quota.has("available"));
             assertTrue(quota.has("warn"));
-            assertEquals(2, quota.size());
+            assertTrue(quota.has("remainingPercent"));
+            assertEquals(3, quota.size());
             assertTrue(quota.get("available").asBoolean());
             assertFalse(quota.get("warn").asBoolean());
+            assertEquals(100, quota.get("remainingPercent").asInt());
+            assertFalse(quota.toString().contains("dailyLimit"));
+            assertFalse(quota.toString().contains("threshold"));
+            // 按实际次数换算进度：免费 35 次，已用 28 次剩余 7 次约 20%，触发告警阈值
+            String userId = jdbc.queryForObject("SELECT id FROM users WHERE phone=?", String.class, phone);
+            String day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString();
+            jdbc.update("INSERT INTO ai_daily_quota(user_id,`day`,used,reserved,updated) VALUES(?,?,28,0,?) ON DUPLICATE KEY UPDATE used=28, reserved=0",
+                    userId, day, System.currentTimeMillis());
+            JsonNode low = body(get("/v1/ai/quota", userToken, ip));
+            assertTrue(low.get("available").asBoolean());
+            assertTrue(low.get("warn").asBoolean());
+            assertEquals(20, low.get("remainingPercent").asInt());
+            jdbc.update("UPDATE ai_daily_quota SET used=35 WHERE user_id=? AND `day`=?", userId, day);
+            JsonNode empty = body(get("/v1/ai/quota", userToken, ip));
+            assertFalse(empty.get("available").asBoolean());
+            assertEquals(0, empty.get("remainingPercent").asInt());
             // 权限点隔离：缺少 quota:config 不能修改
             String role = createRole(root, "AI专员", List.of("ai:config:view"));
             createAdmin(root, "aioperator", "StrongPassword123", List.of(role));

@@ -58,7 +58,7 @@ public class AiController {
         return ResponseEntity.ok(ai.publicConfig());
     }
 
-    /** 客户端额度状态：仅 { available, warn } 两个布尔值 */
+    /** 客户端额度状态：{ available, warn, remainingPercent }，不返回具体次数与阈值 */
     @GetMapping("/v1/ai/quota")
     public ResponseEntity<Map<String, Object>> quota() {
         ResponseEntity<Map<String, Object>> denied = requireVerified();
