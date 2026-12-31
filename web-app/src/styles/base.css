@@ -1,0 +1,34 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font-family: var(--font); font-size: 14px; line-height: 1.45; color: var(--t1);
+  background: var(--bg); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; color: inherit; border: 0; background: none; outline: none; }
+button { cursor: pointer; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.icw { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ic { width: 1.15em; height: 1.15em; flex: none; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #ccd3df; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 通用按钮 */
+.btn { height: 34px; padding: 0 14px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; white-space: nowrap; transition: background .15s, border-color .15s; }
+.btn-primary { background: var(--brand); color: #fff; font-weight: 500; }
+.btn-primary:hover { background: var(--brand-600); }
+.btn-ghost { color: var(--t2); }
+.btn-ghost:hover { background: var(--bg-soft); }
+.btn-outline { background: #fff; border: 1px solid var(--line); color: var(--t1); }
+.btn-outline:hover { border-color: #cfd6e2; }
+.btn-ai { color: #fff; background: linear-gradient(120deg, var(--ai-a), var(--ai-b)); font-weight: 500; }
+.btn-danger { background: #e55560; color: #fff; }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 6px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 12px; font-size: 12px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+.pill.green { background: #e6f7f1; color: #05935f; }
+.pill.orange { background: #fdf0e6; color: #d1691e; }
+.pill.red { background: #fdecee; color: #cf3b47; }
+.pill.gray { background: #f1f3f6; color: var(--t2); }
+.muted { color: var(--t3); }

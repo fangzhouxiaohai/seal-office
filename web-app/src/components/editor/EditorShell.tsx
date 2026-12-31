@@ -1,0 +1,129 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { DOC_META } from '../../data/docMeta';
+import type { DocType } from '../../types';
+import { Icon } from '../Icon';
+
+interface EditorShellProps {
+  type: DocType;
+  name: string;
+  saved?: string;
+  saveTone?: 'ok' | 'busy' | 'error';
+  tabs?: string[];
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+  toolbar?: ReactNode;
+  children: ReactNode;
+  statusLeft?: ReactNode;
+  statusRight?: ReactNode;
+  onRename?: () => void;
+  onShare?: () => void;
+  shareBusy?: boolean;
+  headerExtra?: ReactNode;
+  initial?: string;
+}
+
+export function EditorShell({
+  type, name, saved, saveTone = 'ok', tabs, activeTab, onTabChange, toolbar, children, statusLeft, statusRight,
+  onRename, onShare, shareBusy, headerExtra, initial = '海',
+}: EditorShellProps) {
+  const meta = DOC_META[type];
+  const saveIcon = saveTone === 'busy' ? 'sync' : saveTone === 'error' ? 'help' : 'cloudCheck';
+  return (
+    <div className="editor-page">
+      <header className="ed-top">
+        <Link to="/home" className="ed-logo" title="返回首页" aria-label="返回首页">
+          <img src={import.meta.env.BASE_URL + 'logo.png'} alt="" />
+        </Link>
+        <span className="doc-ic" style={{ background: meta.color }}>
+          {meta.badge}
+        </span>
+        {onRename ? (
+          <button className="doc-title" type="button" title="点击重命名" onClick={onRename}>
+            {name}
+          </button>
+        ) : (
+          <span className="doc-title" title={name}>{name}</span>
+        )}
+        <span className={'ed-save tone-' + saveTone} title={saved}>
+          <Icon name={saveIcon} size={14} />
+          {saved ?? '已保存到云端'}
+        </span>
+        <span className="sp" />
+        {headerExtra}
+        <div className="ed-avatars" aria-label="当前账号">
+          <span className="wavatar">{initial}</span>
+        </div>
+        <Link to="/ai" className="btn btn-ai btn-sm">
+          <Icon name="sparkle" size={14} />
+          AI
+        </Link>
+        {onShare ? (
+          <button className="btn btn-outline btn-sm" type="button" onClick={onShare} disabled={shareBusy}>
+            <Icon name="share" size={14} />
+            {shareBusy ? '处理中…' : '分享'}
+          </button>
+        ) : null}
+      </header>
+      {tabs && tabs.length > 0 ? (
+        <nav className="ed-tabs" aria-label="功能选项卡">
+          {tabs.map((t) => (
+            <button key={t} type="button" className={'ed-tab' + (activeTab === t ? ' active' : '')} onClick={() => onTabChange?.(t)}>
+              {t}
+            </button>
+          ))}
+          <span className="sp" />
+        </nav>
+      ) : null}
+      {toolbar ? <div className="ed-ribbon">{toolbar}</div> : null}
+      {children}
+      <footer className="ed-status">
+        <div className="ed-status-l">{statusLeft}</div>
+        <span className="sp" />
+        <div className="ed-status-r">{statusRight}</div>
+      </footer>
+    </div>
+  );
+}
+
+export function RibbonGroup({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="rg">
+      <div className="rg-btns">{children}</div>
+      <div className="rg-name">{name}</div>
+    </div>
+  );
+}
+
+export function ToolButton({
+  icon,
+  label,
+  active,
+  title,
+  onClick,
+  small,
+}: {
+  icon: string;
+  label?: string;
+  active?: boolean;
+  title?: string;
+  onClick?: () => void;
+  small?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={'rbtn' + (active ? ' active' : '') + (small ? ' small' : '')}
+      title={title ?? label}
+      aria-label={title ?? label}
+      aria-pressed={active}
+      onMouseDown={(e) => {
+        if (onClick) e.preventDefault();
+      }}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={17} />
+      {label ? <span>{label}</span> : null}
+    </button>
+  );
+}
