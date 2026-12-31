@@ -28,6 +28,12 @@ class VipPayQuotaTest extends AdminTestSupport {
     @Test
     void 支付默认未配置未启用且回调地址按服务域名预填() throws Exception {
         String root = rootLogin();
+        // AI 配置列表：预置模型商可正常读取（排序不得引用不存在的列）
+        MvcResult aiList = get("/v1/admin/ai/providers", root, ip);
+        assertEquals(200, aiList.getResponse().getStatus());
+        JsonNode aiBody = body(aiList);
+        assertTrue(aiBody.get("items").size() >= 17);
+        assertEquals(30, aiBody.get("settings").get("freeDailyLimit").asInt());
         MvcResult result = get("/v1/admin/pay", root, ip);
         assertEquals(200, result.getResponse().getStatus());
         JsonNode state = body(result);

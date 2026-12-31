@@ -59,7 +59,6 @@
 
           <div class="form-extra">
             <el-checkbox v-model="remember">记住账号</el-checkbox>
-            <span class="warn">连续输错 5 次将临时锁定 15 分钟</span>
           </div>
 
           <el-button class="submit-btn" type="primary" :loading="loading" @click="submit">
@@ -68,11 +67,9 @@
           </el-button>
         </el-form>
 
-        <div class="login-secure">
-          <el-icon><CircleCheck /></el-icon>
-          登录后按角色授予菜单与操作权限，所有敏感操作写入操作记录。
+        <div class="login-foot">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">新ICP备2024014104号-7</a>
         </div>
-        <div class="login-foot">海豹办公云端管理后台 · seal.xingmasoft.com</div>
       </div>
     </section>
   </div>
@@ -82,7 +79,7 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { CircleCheck, Lock, MagicStick, Odometer, Right, Trophy, Upload, User } from '@element-plus/icons-vue'
+import { Lock, MagicStick, Odometer, Right, Trophy, Upload, User } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { registerDynamicRoutes } from '@/router'
 
@@ -376,11 +373,6 @@ async function submit() {
   }
 }
 
-.warn {
-  color: var(--text-3);
-  font-size: 12px;
-}
-
 .submit-btn {
   width: 100%;
   height: 44px;
@@ -407,32 +399,21 @@ async function submit() {
   }
 }
 
-.login-secure {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 28px;
-  padding: 9px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: #f7f9fc;
-  color: var(--text-3);
-  font-size: 11.5px;
-  line-height: 1.5;
-
-  .el-icon {
-    flex: none;
-    color: #6b8fe0;
-    font-size: 15px;
-  }
-}
-
 .login-foot {
-  margin-top: 22px;
+  margin-top: 24px;
   text-align: center;
-  color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.7;
+
+  a {
+    color: var(--text-3);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--text-2);
+      text-decoration: underline;
+    }
+  }
 }
 
 /* ============ 响应式 ============ */

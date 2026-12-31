@@ -239,7 +239,7 @@ public class AiService {
     }
 
     public List<Map<String, Object>> adminProviders() {
-        return jdbc.queryForList("SELECT * FROM ai_providers ORDER BY sort, created_at, id").stream()
+        return jdbc.queryForList("SELECT * FROM ai_providers ORDER BY sort, id").stream()
                 .map(this::providerView).toList();
     }
 

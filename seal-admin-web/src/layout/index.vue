@@ -11,7 +11,10 @@
       <el-scrollbar class="menu-scroll">
         <AppNav :menus="menus" :collapsed="collapsed" />
       </el-scrollbar>
-      <div class="aside-foot">云端管理后台</div>
+      <div class="aside-foot">
+        <span>云端管理后台</span>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">新ICP备2024014104号-7</a>
+      </div>
     </el-aside>
 
     <el-container class="right-wrap">
@@ -101,6 +104,7 @@
           <AppNav :menus="menus" mobile @navigate="drawerOpen = false" />
         </el-scrollbar>
         <div class="drawer-foot">
+          <a class="drawer-icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">新ICP备2024014104号-7</a>
           <div class="drawer-user">
             <el-avatar :size="32" class="avatar" :src="userStore.user?.avatar || undefined">{{ initials }}</el-avatar>
             <div>
@@ -282,10 +286,24 @@ async function doLogout() {
 
 .aside-foot {
   flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   padding: 12px 16px;
   border-top: 1px solid var(--border);
   color: var(--text-3);
   font-size: 11px;
+  line-height: 1.5;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--text-2);
+      text-decoration: underline;
+    }
+  }
 }
 
 .right-wrap {
@@ -502,6 +520,20 @@ async function doLogout() {
   flex: none;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
+}
+
+.drawer-icp {
+  display: block;
+  padding: 2px 0;
+  color: var(--text-3);
+  font-size: 11px;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text-2);
+    text-decoration: underline;
+  }
 }
 
 .drawer-user {
