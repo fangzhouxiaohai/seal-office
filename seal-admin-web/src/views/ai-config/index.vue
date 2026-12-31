@@ -621,16 +621,16 @@ onMounted(load)
 
   &.ok {
     border-style: solid;
-    border-color: #bfe8d6;
-    background: #f1fbf6;
-    color: #075f45;
+    border-color: var(--ok-line);
+    background: var(--ok-bg);
+    color: var(--ok-ink);
   }
 
   &.fail {
     border-style: solid;
-    border-color: #f6d2d5;
-    background: #fff3f3;
-    color: #b4232b;
+    border-color: var(--fail-line);
+    background: var(--fail-bg);
+    color: var(--fail-ink);
   }
 }
 

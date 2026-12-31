@@ -335,7 +335,7 @@ async function submit() {
     min-height: 44px;
     padding: 0 13px;
     border-radius: 10px;
-    background: #fbfcfe;
+    background: var(--surface-muted);
     box-shadow: 0 0 0 1px var(--border) inset;
     transition: box-shadow 0.15s ease, background 0.15s ease;
   }

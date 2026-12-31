@@ -669,8 +669,8 @@ onMounted(loadAll)
   flex: none;
 
   &.gold {
-    background: linear-gradient(135deg, #fff4d6, #ffe6a8);
-    color: #855708;
+    background: linear-gradient(135deg, var(--gold-bg-a), var(--gold-bg-b));
+    color: var(--gold-ink);
   }
 }
 

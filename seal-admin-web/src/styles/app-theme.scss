@@ -32,6 +32,17 @@
   --positive: #06825a;
   --negative: #c53643;
   --warning: #c8601a;
+  --gold-ink: #855708;
+  --gold-muted: #9a7a3a;
+  --gold-bg-a: #fff4d6;
+  --gold-bg-b: #ffe6a8;
+  --gold-line: #efcf8a;
+  --ok-bg: #f1fbf6;
+  --ok-line: #bfe8d6;
+  --ok-ink: #075f45;
+  --fail-bg: #fff3f3;
+  --fail-line: #f6d2d5;
+  --fail-ink: #b4232b;
 
   --radius: 14px;
   --radius-sm: 9px;
@@ -79,6 +90,17 @@ html.dark {
   --positive: #6fd6a8;
   --negative: #ff8b93;
   --warning: #ffbf78;
+  --gold-ink: #ffd479;
+  --gold-muted: #d8b56f;
+  --gold-bg-a: #3a3116;
+  --gold-bg-b: #2f2812;
+  --gold-line: #6b5620;
+  --ok-bg: #12342a;
+  --ok-line: #1f5c47;
+  --ok-ink: #7fe0b8;
+  --fail-bg: #3a2024;
+  --fail-line: #5e2c32;
+  --fail-ink: #ff9aa2;
   --el-bg-color: var(--surface);
   --el-bg-color-overlay: var(--surface);
   --el-bg-color-page: var(--bg-page);
@@ -1908,6 +1930,135 @@ select {
   th.el-table__cell {
     background: var(--surface-muted);
   }
+}
+
+
+/* ============================================================
+   暗黑模式组件适配
+   ============================================================ */
+html.dark {
+  .pill {
+    background: #232c3d;
+
+    &.green { color: var(--positive); }
+    &.orange { color: var(--warning); }
+    &.red { color: var(--negative); }
+    &.violet { color: #b9b1ff; }
+    &.gold {
+      background: linear-gradient(110deg, var(--gold-bg-a), var(--gold-bg-b));
+      color: var(--gold-ink);
+      border-color: var(--gold-line);
+    }
+    &.ai {
+      background: linear-gradient(110deg, #27234a, #1c2f4a);
+      color: #b9b1ff;
+    }
+  }
+
+  .dot.gray { background: #6b7488; }
+
+  .vip-badge {
+    color: var(--gold-ink);
+    background: linear-gradient(110deg, var(--gold-bg-a), var(--gold-bg-b));
+    border-color: var(--gold-line);
+    box-shadow: none;
+  }
+
+  .alert-strip {
+    background: #33291a;
+    border-color: #5c4825;
+    color: #ffd28a;
+
+    &.blue { background: #1a2740; border-color: #2b4470; color: #a9c6ff; }
+    &.red { background: #3a2024; border-color: #5e2c32; color: #ff9aa2; }
+  }
+
+  .seg {
+    background: #232c3d;
+
+    button.on, span.seg-item.on {
+      background: var(--surface);
+      color: var(--brand-active);
+      box-shadow: none;
+    }
+  }
+
+  .s-green { color: var(--positive); }
+  .s-orange { color: var(--warning); }
+  .s-violet { color: #b9b1ff; }
+  .s-gold {
+    background: linear-gradient(135deg, var(--gold-bg-a), var(--gold-bg-b));
+    color: var(--gold-ink);
+  }
+  .s-red { color: var(--negative); }
+
+  .delta-up { color: var(--positive); }
+  .delta-down { color: var(--negative); }
+
+  .provider {
+    &.active {
+      border-color: #3f5b96;
+      background: #1f2c4a;
+      box-shadow: none;
+    }
+  }
+
+  .provider-add {
+    border-color: var(--border-strong);
+    background: var(--surface-muted);
+  }
+
+  .ai-hero {
+    background: linear-gradient(115deg, #1e2740, #1a2c44 55%, #252346);
+    border-color: #33415e;
+  }
+
+  .plan-card.featured {
+    border-color: var(--gold-line);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  }
+
+  .preview-badge {
+    background: linear-gradient(110deg, #1c2940, #1a2438);
+    border-color: #34486e;
+  }
+
+  .progress { background: var(--rule); }
+  .hbar-row .track { background: var(--rule); }
+
+  .preview-benefit {
+    background: var(--surface-muted);
+    border-color: var(--border);
+
+    &.vip {
+      border-color: var(--gold-line);
+      background: linear-gradient(135deg, #332b1b, #2c2514);
+    }
+  }
+
+  .warn-sample .bubble {
+    background: var(--surface-muted);
+  }
+
+  .table-like td {
+    border-bottom-color: var(--rule);
+  }
+
+  .test-result {
+    &.ok {
+      border-color: var(--ok-line);
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+    &.fail {
+      border-color: var(--fail-line);
+      background: var(--fail-bg);
+      color: var(--fail-ink);
+    }
+  }
+
+  ::-webkit-scrollbar-thumb { background: #3a455a; }
+  ::-webkit-scrollbar-thumb:hover { background: #4b5870; }
 }
 
 @media (max-width: 1180px) {

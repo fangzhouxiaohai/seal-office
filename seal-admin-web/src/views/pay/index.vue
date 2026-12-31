@@ -614,7 +614,7 @@ onMounted(refresh)
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 11px 12px;
-  background: #fbfcfe;
+  background: var(--surface-muted);
 }
 
 .pay-options {

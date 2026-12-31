@@ -42,16 +42,16 @@
             <span class="cur">¥</span><b>{{ yuan(plan.priceCents) }}</b><span>/ {{ plan.durationMonths }} 个月</span>
           </div>
           <div class="plan-lines">
-            <div class="plan-line" :style="plan.code === 'yearly' ? 'color:#855708' : ''">
+            <div class="plan-line" :style="plan.code === 'yearly' ? 'color: var(--gold-ink)' : ''">
               <el-icon><Cloudy /></el-icon>云空间 {{ storageText(plan.storageBytes) }}
             </div>
-            <div class="plan-line" :style="plan.code === 'yearly' ? 'color:#855708' : ''">
+            <div class="plan-line" :style="plan.code === 'yearly' ? 'color: var(--gold-ink)' : ''">
               <el-icon><MagicStick /></el-icon>{{ plan.benefitAiText }}
             </div>
-            <div class="plan-line" :style="plan.code === 'yearly' ? 'color:#855708' : ''">
+            <div class="plan-line" :style="plan.code === 'yearly' ? 'color: var(--gold-ink)' : ''">
               <el-icon><Trophy /></el-icon>{{ plan.badgeName }}
             </div>
-            <div class="plan-line" :style="plan.code === 'yearly' ? 'color:#855708' : ''">
+            <div class="plan-line" :style="plan.code === 'yearly' ? 'color: var(--gold-ink)' : ''">
               <el-icon><Refresh /></el-icon>到期当天恢复 300 MB · 超出部分保留 15 天
             </div>
           </div>

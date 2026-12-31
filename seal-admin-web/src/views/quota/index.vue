@@ -123,7 +123,7 @@
             </div>
             <div class="preview-benefit vip">
               <div class="row">
-                <b style="font-size: 12.5px; color: #855708">VIP 会员</b>
+                <b style="font-size: 12.5px; color: var(--gold-ink)">VIP 会员</b>
                 <span class="vip-badge" style="margin-left: auto"><el-icon><Trophy /></el-icon>VIP 尊贵名牌</span>
               </div>
               <div style="margin-top: 4px">
@@ -300,7 +300,7 @@ onMounted(load)
   white-space: nowrap;
 }
 
-.preview-benefit.vip .line em { color: #9a7a3a; }
+.preview-benefit.vip .line em { color: var(--gold-muted); }
 
 .quota-flags {
   display: flex;
