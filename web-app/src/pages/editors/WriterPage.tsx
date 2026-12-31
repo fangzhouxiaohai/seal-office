@@ -104,6 +104,13 @@ export function WriterPage() {
   const [zoom, setZoom] = useState(100);
   const [words, setWords] = useState(0);
   const [activeTab, setActiveTab] = useState('开始');
+  const [margin, setMargin] = useState<'normal' | 'narrow' | 'wide'>('normal');
+  const [landscape, setLandscape] = useState(false);
+  const [paperColor, setPaperColor] = useState('#ffffff');
+  const [watermark, setWatermark] = useState(false);
+  const [readOnlyDoc, setReadOnlyDoc] = useState(false);
+  const [ruler, setRuler] = useState(false);
+  const [eyeCare, setEyeCare] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
@@ -163,13 +170,14 @@ export function WriterPage() {
   }, [saveNow]);
 
   const exec = (cmd: string, value?: string) => {
+    if (readOnlyDoc) { showToast('文档已开启保护，请先在「审阅」中解除'); return; }
     document.execCommand(cmd, false, value);
     handleInput();
     paperRef.current?.focus();
   };
 
   const handleInput = () => {
-    if (!paperRef.current) return;
+    if (!paperRef.current || readOnlyDoc) return;
     const html = paperRef.current.innerHTML;
     setContent(() => html);
     setWords((paperRef.current.innerText ?? '').replace(/\s/g, '').length);
@@ -184,6 +192,16 @@ export function WriterPage() {
 
   const insertTable = () => {
     exec('insertHTML', '<table><tbody><tr><td>标题 1</td><td>标题 2</td></tr><tr><td>内容</td><td>内容</td></tr></tbody></table><p><br></p>');
+  };
+
+  const insertDate = () => {
+    exec('insertHTML', new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }));
+  };
+  const insertHr = () => exec('insertHorizontalRule');
+  const insertPageBreak = () => exec('insertHTML', '<div style="page-break-after:always"></div><p><br></p>');
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+    else document.documentElement.requestFullscreen?.().catch(() => undefined);
   };
 
   const insertImage = () => {
@@ -268,7 +286,7 @@ export function WriterPage() {
 
   const commentCount = useMemo(() => countOpenComments(doc?.meta), [doc?.meta]);
 
-  const toolbar = (
+  const toolbar = activeTab === '开始' ? (
     <>
       <RibbonGroup name="字体">
         <select className="rinput" value={fontName} onChange={(e) => { setFontName(e.target.value); exec('fontName', e.target.value); }} aria-label="字体" style={{ height: 26 }}>
@@ -307,12 +325,6 @@ export function WriterPage() {
         <ToolButton icon="indent" title="增加缩进" onClick={() => exec('indent')} />
         <ToolButton icon="spacing" title="减少缩进" onClick={() => exec('outdent')} />
       </RibbonGroup>
-      <RibbonGroup name="插入">
-        <ToolButton icon="table" label="表格" onClick={insertTable} />
-        <ToolButton icon="image" label="图片" onClick={insertImage} />
-        <ToolButton icon="link" label="链接" onClick={insertLink} />
-        <ToolButton icon="comment" label="引用" onClick={() => exec('formatBlock', 'BLOCKQUOTE')} />
-      </RibbonGroup>
       <RibbonGroup name="编辑">
         <ToolButton icon="searchDoc" label="查找替换" onClick={() => setFindOpen(true)} />
         <ToolButton icon="undo" title="撤销" onClick={() => exec('undo')} />
@@ -320,8 +332,76 @@ export function WriterPage() {
         <ToolButton icon="clearFormat" title="清除格式" onClick={() => exec('removeFormat')} />
         <ToolButton icon="print" label="打印" onClick={() => window.print()} />
       </RibbonGroup>
+      {readOnlyDoc ? <RibbonGroup name="状态"><span className="ribbon-note"><Icon name="lock" size={14} /> 文档保护已开启</span></RibbonGroup> : null}
     </>
-  );
+  ) : activeTab === '插入' ? (
+    <>
+      <RibbonGroup name="表格与图形">
+        <ToolButton icon="table" label="表格" onClick={insertTable} />
+        <ToolButton icon="image" label="图片" onClick={insertImage} />
+        <ToolButton icon="link" label="链接" onClick={insertLink} />
+        <ToolButton icon="comment" label="引用" onClick={() => exec('formatBlock', 'BLOCKQUOTE')} />
+      </RibbonGroup>
+      <RibbonGroup name="页面元素">
+        <ToolButton icon="notes" label="分隔线" onClick={insertHr} />
+        <ToolButton icon="calendar" label="日期" onClick={insertDate} />
+        <ToolButton icon="doc" label="分页符" onClick={insertPageBreak} />
+        <ToolButton icon="notes" label="空白页" onClick={insertPageBreak} />
+      </RibbonGroup>
+    </>
+  ) : activeTab === '页面' ? (
+    <>
+      <RibbonGroup name="页面设置">
+        <div className="rsmall-col">
+          <select className="rinput" value={margin} onChange={(e) => setMargin(e.target.value as 'normal' | 'narrow' | 'wide')} aria-label="页边距">
+            <option value="normal">页边距：常规</option>
+            <option value="narrow">页边距：窄</option>
+            <option value="wide">页边距：宽</option>
+          </select>
+          <div className="rg-inline">
+            <label className="rcolor" title="纸张背景">
+              <Icon name="palette" size={16} />
+              <input type="color" value={paperColor} aria-label="纸张背景" onChange={(e) => setPaperColor(e.target.value)} />
+            </label>
+            <button type="button" className="rinput" onClick={() => setPaperColor('#ffffff')} title="恢复白色纸张">白纸</button>
+          </div>
+        </div>
+        <ToolButton icon="rotate" label={landscape ? '纵向纸张' : '横向纸张'} active={landscape} onClick={() => setLandscape((v) => !v)} />
+        <ToolButton icon="droplet" label="水印" active={watermark} onClick={() => setWatermark((v) => !v)} />
+      </RibbonGroup>
+      <RibbonGroup name="打印与分页">
+        <ToolButton icon="print" label="打印" onClick={() => window.print()} />
+        <ToolButton icon="doc" label="分页符" onClick={insertPageBreak} />
+      </RibbonGroup>
+    </>
+  ) : activeTab === '审阅' ? (
+    <>
+      <RibbonGroup name="批注与校对">
+        <ToolButton icon="comment" label={commentCount ? '评论 (' + commentCount + ')' : '评论'} onClick={() => setCommentsOpen(true)} />
+        <ToolButton icon="searchDoc" label="查找替换" onClick={() => setFindOpen(true)} />
+        <ToolButton icon="notes" label="字数统计" onClick={openDetails} />
+        <ToolButton icon="print" label="打印" onClick={() => window.print()} />
+      </RibbonGroup>
+      <RibbonGroup name="保护">
+        <ToolButton icon="lock" label={readOnlyDoc ? '解除保护' : '保护文档'} active={readOnlyDoc} onClick={() => { setReadOnlyDoc((v) => !v); showToast(readOnlyDoc ? '已解除文档保护' : '已开启保护，正文暂时只读'); }} />
+        <span className="ribbon-note">评论保存在加密文档中，不上传明文</span>
+      </RibbonGroup>
+    </>
+  ) : activeTab === '视图' ? (
+    <>
+      <RibbonGroup name="显示比例">
+        <ToolButton icon="zoomOut" label="缩小" onClick={() => setZoom((z) => Math.max(60, z - 10))} />
+        <ToolButton icon="fit" label={'100%'} onClick={() => setZoom(100)} />
+        <ToolButton icon="zoomIn" label="放大" onClick={() => setZoom((z) => Math.min(150, z + 10))} />
+        <span className="ribbon-note">当前 {zoom}%</span>
+      </RibbonGroup>
+      <RibbonGroup name="视图模式">
+        <ToolButton icon="grid" label="标尺" active={ruler} onClick={() => setRuler((v) => !v)} />
+        <ToolButton icon="eye" label="护眼模式" active={eyeCare} onClick={() => setEyeCare((v) => !v)} />
+        <ToolButton icon="fullscreen" label="全屏写作" onClick={toggleFullscreen} />
+      </RibbonGroup>
+    </>
+  ) : null;
 
   const renameDialog = (
     <RenameDialog
@@ -439,12 +519,15 @@ export function WriterPage() {
           hint="在正文中查找并替换，替换后自动保存到云端。"
         />
         <input ref={imageInputRef} type="file" accept="image/*" hidden onChange={onImageChange} />
-        <div className="canvas-area">
+        {ruler ? <div className="word-ruler" aria-hidden="true" /> : null}
+        <div className={'canvas-area' + (eyeCare ? ' eye-care' : '')}>
           <div style={{ zoom: zoom / 100 } as CSSProperties}>
             <div
-              className="page-paper"
+              className={'page-paper' + (landscape ? ' landscape' : '') + (watermark ? ' has-watermark' : '') + (readOnlyDoc ? ' is-readonly' : '')}
+              data-watermark="内部资料"
+              style={{ padding: margin === 'narrow' ? '40px 44px' : margin === 'wide' ? '80px 108px' : undefined, background: paperColor }}
               ref={paperRef}
-              contentEditable
+              contentEditable={!readOnlyDoc}
               suppressContentEditableWarning
               onInput={handleInput}
               onBlur={handleInput}

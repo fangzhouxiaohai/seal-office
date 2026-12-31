@@ -26,6 +26,8 @@ export function SlidePage() {
   const { doc, phase, error, content, setContent, saveState, saveError, conflict, saveText, saveNow, reload } = useCloudDoc<SlideData>('ppt', id);
   const [active, setActive] = useState(0);
   const [activeTab, setActiveTab] = useState('开始');
+  const [transition, setTransition] = useState<'fade' | 'none'>('fade');
+  const [animate, setAnimate] = useState(true);
   const [presenting, setPresenting] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -204,36 +206,71 @@ export function SlidePage() {
 
   const commentCount = useMemo(() => countOpenComments(doc?.meta), [doc?.meta]);
 
-  const toolbar = (
+  const toolbar = activeTab === '开始' ? (
     <>
       <RibbonGroup name="幻灯片">
         <ToolButton icon="plus" label="新建幻灯片" onClick={addSlide} />
         <ToolButton icon="copy" label="复制当前页" onClick={duplicateSlide} />
         <ToolButton icon="trash" label="删除当前页" onClick={deleteSlide} />
+      </RibbonGroup>
+      <RibbonGroup name="顺序">
         <ToolButton icon="layers" title="上移" label="上移" onClick={() => moveSlide(-1)} />
         <ToolButton icon="layers" title="下移" label="下移" onClick={() => moveSlide(1)} />
-      </RibbonGroup>
-      <RibbonGroup name="插入">
-        <ToolButton icon="image" label="插入图片" onClick={insertImage} />
-        <ToolButton icon="close" label="移除图片" onClick={removeImage} />
-      </RibbonGroup>
-      <RibbonGroup name="设计">
-        {THEMES.map((item) => (
-          <ToolButton
-            key={item.id}
-            icon="palette"
-            label={item.label}
-            active={content?.theme === item.id}
-            onClick={() => setTheme(item.id)}
-          />
-        ))}
       </RibbonGroup>
       <RibbonGroup name="放映">
         <ToolButton icon="play" label="放映当前页" onClick={() => startPresent(false)} />
         <ToolButton icon="present" label="从头放映" onClick={() => startPresent(true)} />
       </RibbonGroup>
     </>
-  );
+  ) : activeTab === '插入' ? (
+    <>
+      <RibbonGroup name="图片">
+        <ToolButton icon="image" label="插入图片" onClick={insertImage} />
+        <ToolButton icon="close" label="移除图片" onClick={removeImage} />
+      </RibbonGroup>
+      <RibbonGroup name="说明">
+        <span className="ribbon-note">图片随演示文稿加密保存，建议小于 2 MB</span>
+      </RibbonGroup>
+    </>
+  ) : activeTab === '设计' ? (
+    <>
+      <RibbonGroup name="主题">
+        {THEMES.map((item) => (
+          <ToolButton key={item.id} icon="palette" label={item.label} active={content?.theme === item.id} onClick={() => setTheme(item.id)} />
+        ))}
+      </RibbonGroup>
+      <RibbonGroup name="封面">
+        <ToolButton icon="moon" label="深色封面" active={!!slide.dark} onClick={() => updateSlide({ dark: !slide.dark })} />
+      </RibbonGroup>
+    </>
+  ) : activeTab === '切换' ? (
+    <>
+      <RibbonGroup name="页面切换">
+        <ToolButton icon="sparkle" label="淡入" active={transition === 'fade'} onClick={() => setTransition('fade')} />
+        <ToolButton icon="close" label="无切换" active={transition === 'none'} onClick={() => setTransition('none')} />
+        <span className="ribbon-note">切换效果作用于放映和翻页预览</span>
+      </RibbonGroup>
+    </>
+  ) : activeTab === '动画' ? (
+    <>
+      <RibbonGroup name="入场动画">
+        <ToolButton icon="sparkle" label="开启动画" active={animate} onClick={() => setAnimate(true)} />
+        <ToolButton icon="close" label="关闭动画" active={!animate} onClick={() => setAnimate(false)} />
+        <span className="ribbon-note">标题、正文、图片依次渐入</span>
+      </RibbonGroup>
+    </>
+  ) : activeTab === '放映' ? (
+    <>
+      <RibbonGroup name="放映">
+        <ToolButton icon="play" label="放映当前页" onClick={() => startPresent(false)} />
+        <ToolButton icon="present" label="从头放映" onClick={() => startPresent(true)} />
+        <ToolButton icon="close" label="退出放映" onClick={exitPresent} />
+      </RibbonGroup>
+      <RibbonGroup name="提示">
+        <span className="ribbon-note">使用 ← → 或空格切换，Esc 退出全屏</span>
+      </RibbonGroup>
+    </>
+  ) : null;
 
   const renameDialog = (
     <RenameDialog
@@ -311,7 +348,7 @@ export function SlidePage() {
         }
         statusRight={
           <>
-            <span>淡入切换</span>
+            <span>切换：{transition === 'fade' ? '淡入' : '无'}</span>
             <span>16:9</span>
             <span>自动保存</span>
           </>
@@ -352,7 +389,7 @@ export function SlidePage() {
           <section className="slide-stage">
             <div
               key={slide.id}
-              className={'slide-canvas slide-fade' + (slide.dark ? ' dark' : '')}
+              className={'slide-canvas' + (transition === 'fade' ? ' slide-fade' : '') + (animate ? ' anim-on' : '') + (slide.dark ? ' dark' : '')}
               style={!slide.dark ? { background: 'linear-gradient(135deg, rgba(43,108,246,.07), #fff)' } : undefined}
             >
               <h1
@@ -454,7 +491,7 @@ export function SlidePage() {
             </button>
             <div
               key={slide.id + '-present'}
-              className={'slide-canvas slide-fade' + (slide.dark ? ' dark' : '')}
+              className={'slide-canvas' + (transition === 'fade' ? ' slide-fade' : '') + (animate ? ' anim-on' : '') + (slide.dark ? ' dark' : '')}
               style={!slide.dark ? { background: 'linear-gradient(135deg, rgba(43,108,246,.07), #fff)' } : undefined}
             >
               <h1>{slide.title}</h1>

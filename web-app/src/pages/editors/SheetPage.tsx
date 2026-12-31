@@ -330,7 +330,16 @@ export function SheetPage() {
 
   const commentCount = useMemo(() => countOpenComments(doc?.meta), [doc?.meta]);
 
-  const toolbar = (
+  const insertFormula = (fn: string) => {
+    updateCell(ref, '=' + fn + '()');
+    showToast('已在 ' + ref + ' 插入 =' + fn + '()，双击单元格编辑参数');
+  };
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+    else document.documentElement.requestFullscreen?.().catch(() => undefined);
+  };
+
+  const toolbar = activeTab === '开始' ? (
     <>
       <RibbonGroup name="剪贴板">
         <ToolButton icon="copy" label="复制" onClick={() => void copyCell()} />
@@ -342,29 +351,76 @@ export function SheetPage() {
         <ToolButton icon="redo" title="重做" onClick={redo} />
         <ToolButton icon="searchDoc" label="查找替换" onClick={() => setFindOpen(true)} />
       </RibbonGroup>
-      <RibbonGroup name="行列与排序">
-        <ToolButton icon="plus" title="在上方插入行" label="插入行" onClick={insertRowAtSelection} />
-        <ToolButton icon="minus" title="删除当前行" label="删除行" onClick={deleteRowAtSelection} />
-        <ToolButton icon="plus" title="在左侧插入列" label="插入列" onClick={insertColumnAtSelection} />
-        <ToolButton icon="minus" title="删除当前列" label="删除列" onClick={deleteColumnAtSelection} />
-        <ToolButton icon="sort" title={'按 ' + colNames[selC] + ' 列升序排序'} label="升序" onClick={() => sortBySelectedColumn('asc')} />
-        <ToolButton icon="sort" title={'按 ' + colNames[selC] + ' 列降序排序'} label="降序" onClick={() => sortBySelectedColumn('desc')} />
-      </RibbonGroup>
-      <RibbonGroup name="视图">
-        <ToolButton icon="lock" label="冻结首行" active={freezeFirst} onClick={() => setFreezeFirst((v) => !v)} />
-        <ToolButton icon="chart" label="图表预览" onClick={() => setChartOpen(true)} />
+      <RibbonGroup name="单元格">
+        <ToolButton icon="plus" label="插入行" onClick={insertRowAtSelection} />
+        <ToolButton icon="plus" label="插入列" onClick={insertColumnAtSelection} />
       </RibbonGroup>
       <RibbonGroup name="工作表">
         <ToolButton icon="plus" label="新增工作表" onClick={addSheet} />
         <ToolButton icon="pen" label="重命名工作表" onClick={renameSheet} />
         <ToolButton icon="trash" label="删除工作表" onClick={deleteSheet} />
       </RibbonGroup>
-      <RibbonGroup name="数据">
+    </>
+  ) : activeTab === '插入' ? (
+    <>
+      <RibbonGroup name="行与列">
+        <ToolButton icon="plus" title="在上方插入行" label="插入行" onClick={insertRowAtSelection} />
+        <ToolButton icon="minus" title="删除当前行" label="删除行" onClick={deleteRowAtSelection} />
+        <ToolButton icon="plus" title="在左侧插入列" label="插入列" onClick={insertColumnAtSelection} />
+        <ToolButton icon="minus" title="删除当前列" label="删除列" onClick={deleteColumnAtSelection} />
+      </RibbonGroup>
+      <RibbonGroup name="工作表">
+        <ToolButton icon="plus" label="新增工作表" onClick={addSheet} />
+        <ToolButton icon="copy" label="复制单元格" onClick={() => void copyCell()} />
+      </RibbonGroup>
+    </>
+  ) : activeTab === '公式' ? (
+    <>
+      <RibbonGroup name="常用函数">
+        <ToolButton icon="export" label="SUM 求和" onClick={() => insertFormula('SUM')} />
+        <ToolButton icon="export" label="AVERAGE 平均" onClick={() => insertFormula('AVERAGE')} />
+        <ToolButton icon="export" label="COUNT 计数" onClick={() => insertFormula('COUNT')} />
+        <ToolButton icon="export" label="MAX 最大" onClick={() => insertFormula('MAX')} />
+        <ToolButton icon="export" label="MIN 最小" onClick={() => insertFormula('MIN')} />
+      </RibbonGroup>
+      <RibbonGroup name="逻辑与文本">
+        <ToolButton icon="export" label="IF 条件" onClick={() => insertFormula('IF')} />
+        <ToolButton icon="export" label="ROUND 取整" onClick={() => insertFormula('ROUND')} />
+        <ToolButton icon="export" label="LEN 长度" onClick={() => insertFormula('LEN')} />
+        <ToolButton icon="export" label="CONCAT 拼接" onClick={() => insertFormula('CONCAT')} />
+      </RibbonGroup>
+      <RibbonGroup name="说明">
+        <span className="ribbon-note">支持 =SUM(A1:B5)、=IF(A1&gt;0,"是","否") 等公式，回车或失焦后显示计算结果</span>
+      </RibbonGroup>
+    </>
+  ) : activeTab === '数据' ? (
+    <>
+      <RibbonGroup name="排序">
+        <ToolButton icon="sort" title={'按 ' + colNames[selC] + ' 列升序排序'} label="升序" onClick={() => sortBySelectedColumn('asc')} />
+        <ToolButton icon="sort" title={'按 ' + colNames[selC] + ' 列降序排序'} label="降序" onClick={() => sortBySelectedColumn('desc')} />
+        <span className="ribbon-note">按 {colNames[selC]} 列排序当前区域</span>
+      </RibbonGroup>
+      <RibbonGroup name="查找与导出">
+        <ToolButton icon="searchDoc" label="查找替换" onClick={() => setFindOpen(true)} />
         <ToolButton icon="download" label="导出 CSV" onClick={() => void handleExport('csv')} />
         <ToolButton icon="export" label="导出 Excel" onClick={() => void handleExport('xlsx')} />
       </RibbonGroup>
+      <RibbonGroup name="工作表">
+        <ToolButton icon="pen" label="重命名工作表" onClick={renameSheet} />
+      </RibbonGroup>
     </>
-  );
+  ) : activeTab === '视图' ? (
+    <>
+      <RibbonGroup name="视图">
+        <ToolButton icon="lock" label="冻结首行" active={freezeFirst} onClick={() => setFreezeFirst((v) => !v)} />
+        <ToolButton icon="chart" label="图表预览" onClick={() => setChartOpen(true)} />
+        <ToolButton icon="fullscreen" label="全屏" onClick={toggleFullscreen} />
+      </RibbonGroup>
+      <RibbonGroup name="当前区域">
+        <span className="ribbon-note">选中 {ref} · {rows} 行 × {cols} 列</span>
+      </RibbonGroup>
+    </>
+  ) : null;
 
   const renameDialog = (
     <RenameDialog

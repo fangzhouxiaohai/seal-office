@@ -201,3 +201,28 @@ select.rinput { cursor: pointer; }
   .comments-drawer { width: 100vw; }
   .pdf-frame { min-height: 420px; }
 }
+
+/* ───── 功能区选项卡补充 ───── */
+.ribbon-note { display: inline-flex; align-items: center; gap: 5px; max-width: 260px; padding: 0 6px; font-size: 11.5px; color: var(--t3); line-height: 1.5; white-space: normal; }
+.rg-inline { display: flex; align-items: center; gap: 4px; }
+.word-ruler { flex: none; height: 22px; background: #fff; border-bottom: 1px solid var(--line); position: relative; overflow: hidden; }
+.word-ruler::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 22px; background: repeating-linear-gradient(90deg, #c4ccd9 0 1px, transparent 1px 40px), repeating-linear-gradient(90deg, #d9dee8 0 1px, transparent 1px 10px); background-size: 100% 12px, 100% 6px; background-repeat: no-repeat; background-position: 32px 0, 32px 0; }
+.canvas-area.eye-care { background: #dfe9d4; }
+.canvas-area.eye-care .page-paper { box-shadow: 0 2px 12px rgba(60, 90, 40, .14); }
+.page-paper.landscape { width: min(1040px, calc(100% - 32px)); min-height: 680px; }
+.page-paper.is-readonly { caret-color: transparent; outline: none; }
+.page-paper.has-watermark { position: relative; overflow: hidden; }
+.page-paper.has-watermark::after { content: attr(data-watermark); position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-28deg); font-size: 64px; font-weight: 700; letter-spacing: 8px; color: rgba(29, 33, 41, .07); pointer-events: none; white-space: nowrap; }
+.slide-canvas.anim-on > * { animation: slideItemIn .45s ease both; }
+.slide-canvas.anim-on > h1 { animation-delay: .05s; }
+.slide-canvas.anim-on > p { animation-delay: .16s; }
+.slide-canvas.anim-on > img { animation-delay: .27s; }
+@keyframes slideItemIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .slide-canvas.anim-on > *, .slide-fade { animation: none; }
+}
+@media print {
+  .word-ruler { display: none !important; }
+  .page-paper.has-watermark::after { color: rgba(29, 33, 41, .12); }
+  .page-paper.landscape { width: 100%; }
+}
