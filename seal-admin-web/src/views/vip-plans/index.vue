@@ -36,14 +36,14 @@
             {{ plan.name }}
           </h3>
           <div class="plan-desc">
-            {{ plan.durationMonths === 1 ? '适合短期体验与临时协作' : plan.durationMonths === 3 ? '连续三个月，适合项目周期' : plan.code === 'yearly' ? '全年使用，2 GB 云空间与年卡名牌' : plan.durationMonths + ' 个自然月' }}
+            {{ plan.durationMonths === 1 ? '适合短期体验与临时协作' : plan.durationMonths === 3 ? '连续三个月，适合项目周期' : plan.code === 'yearly' ? '全年使用，2048 MB 云空间与年卡名牌' : plan.durationMonths + ' 个自然月' }}
           </div>
           <div class="price">
             <span class="cur">¥</span><b>{{ yuan(plan.priceCents) }}</b><span>/ {{ plan.durationMonths }} 个月</span>
           </div>
           <div class="plan-lines">
             <div class="plan-line" :style="plan.code === 'yearly' ? 'color: var(--gold-ink)' : ''">
-              <el-icon><Cloudy /></el-icon>云空间 {{ storageText(plan.storageBytes) }}
+              <el-icon><Cloudy /></el-icon>云空间 {{ planStorageText(plan.storageBytes) }}
             </div>
             <div class="plan-line" :style="plan.code === 'yearly' ? 'color: var(--gold-ink)' : ''">
               <el-icon><MagicStick /></el-icon>{{ plan.benefitAiText }}
@@ -88,7 +88,7 @@
                 <span class="s-ic s-gold"><el-icon><Trophy /></el-icon></span>
                 <b style="font-size: 13px">VIP 有效期</b>
               </div>
-              <div class="note rule-text">月卡 / 季卡 1 GB · 年卡 2 GB · {{ benefitText }}<br />显示 VIP 尊贵名牌，到期当天立即摘除并恢复 300 MB</div>
+              <div class="note rule-text">月卡 / 季卡 1024 MB · 年卡 2048 MB · {{ benefitText }}<br />显示 VIP 尊贵名牌，到期当天立即摘除并恢复 300 MB</div>
             </div>
             <div>
               <div class="row" style="gap: 7px">
@@ -121,7 +121,7 @@
               <span class="note" style="margin-left: auto">停用后不可新购</span>
             </div>
             <div class="plan-edit-row">
-              <span class="lab">推荐套餐</span><span class="note">年卡（2 GB）</span>
+              <span class="lab">推荐套餐</span><span class="note">年卡（2048 MB）</span>
               <span class="note" style="margin-left: auto">按自然月对齐</span>
             </div>
             <div class="plan-edit-row">
@@ -165,7 +165,7 @@
         <div class="field">
           <label>云空间</label>
           <el-select v-model="form.storageGb" style="width: 100%">
-            <el-option v-for="g in [1, 2, 5, 10, 20, 50, 100]" :key="g" :label="g + ' GB'" :value="g" />
+            <el-option v-for="g in [1, 2, 5, 10, 20, 50, 100]" :key="g" :label="g * 1024 + ' MB'" :value="g" />
           </el-select>
           <span class="hint">{{ gbToBytes(form.storageGb).toLocaleString() }} 字节；到期当天立即回落 300 MB</span>
         </div>
@@ -235,7 +235,7 @@ import {
   toggleVipPlan,
   updateVipPlan
 } from '@/api/admin'
-import { storageText, timeText } from '@/utils/format'
+import { planStorageText, timeText } from '@/utils/format'
 import type { VipPlan } from '@/types'
 
 const GB = 1073741824

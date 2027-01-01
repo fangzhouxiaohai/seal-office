@@ -78,14 +78,14 @@
             <div class="field full">
               <label>云空间</label>
               <div class="quota-preview">
-                <span>免费 {{ storageText(props?.baseQuota || 300000000) }}</span>
+                <span>免费 {{ storageText(props?.baseQuota || 314572800) }}</span>
                 <span class="text-muted">·</span>
-                <span>月卡 / 季卡 {{ storageText(props?.monthlyStorageBytes || 1073741824) }}</span>
+                <span>月卡 / 季卡 {{ planStorageText(props?.monthlyStorageBytes || 1073741824) }}</span>
                 <span class="text-muted">·</span>
-                <span>年卡 {{ storageText(props?.yearlyStorageBytes || 2147483648) }}</span>
+                <span>年卡 {{ planStorageText(props?.yearlyStorageBytes || 2147483648) }}</span>
                 <span class="pill" style="margin-left: auto">1024 进制</span>
               </div>
-              <span class="hint">基础配额沿用 300,000,000 字节；1 GB = 1,073,741,824 字节；VIP 额度在「VIP 套餐」配置，到期当天立即恢复 300 MB</span>
+              <span class="hint">基础配额 300 MB（314,572,800 字节）；按 1024 进制换算，1 GB = 1024 MB；VIP 额度在「VIP 套餐」配置，到期当天立即恢复 300 MB</span>
             </div>
           </div>
 
@@ -127,7 +127,7 @@
                 <span class="vip-badge" style="margin-left: auto"><el-icon><Trophy /></el-icon>VIP 尊贵名牌</span>
               </div>
               <div style="margin-top: 4px">
-                <div class="line"><el-icon><Cloudy /></el-icon>云空间 1 GB / 2 GB<em>明确显示</em></div>
+                <div class="line"><el-icon><Cloudy /></el-icon>云空间 1024 MB / 2048 MB<em>明确显示</em></div>
                 <div class="line"><el-icon><MagicStick /></el-icon>{{ benefitTextPreview }}</div>
                 <div class="line"><el-icon><Trophy /></el-icon>VIP 尊贵名牌<em>到期当天摘除</em></div>
               </div>
@@ -173,7 +173,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { fetchQuota, updateQuota } from '@/api/admin'
-import { storageText, timeText } from '@/utils/format'
+import { planStorageText, storageText, timeText } from '@/utils/format'
 import type { QuotaSettings } from '@/types'
 
 const loading = ref(false)

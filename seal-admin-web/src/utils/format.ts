@@ -12,6 +12,9 @@ export const fileSize = (bytes: number): string =>
 export const maskPhone = (value: unknown): string =>
   String(value ?? '').replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')
 
+// 套餐云空间配额统一换算为整数 MB 展示（1024 进制）
+export const planStorageText = (bytes: number): string => `${Math.round(Math.max(0, bytes) / 1048576)} MB`
+
 // 云空间展示：1 GB 及以上按 1024 进制显示 GB，基础配额沿用 300 MB 名义展示
 export const storageText = (bytes: number): string => {
   const GB = 1073741824
@@ -19,7 +22,7 @@ export const storageText = (bytes: number): string => {
     const g = bytes / GB
     return `${Number.isInteger(g) ? g : g.toFixed(1)} GB`
   }
-  return `${Math.round(bytes / 1000000)} MB`
+  return `${Math.round(bytes / 1048576)} MB`
 }
 
 export const timeText = (value: unknown): string =>

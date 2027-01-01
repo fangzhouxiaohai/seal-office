@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { useCloud } from '../cloud/CloudContext';
 import { ApiError, apiJson, errorMessage } from '../services/api';
 import qrcode from 'qrcode-generator';
-import { formatDateTime, formatStorageSize } from '../lib/format';
+import { formatDateTime, formatStorageMb, formatStorageSize } from '../lib/format';
 
 type SectionKey =
   | 'profile'
@@ -797,7 +797,7 @@ export function SettingsPage() {
                               <span>/ {plan.durationMonths} 个月</span>
                             </div>
                             <div className="vp-meta">
-                              <span>云空间 {formatStorageSize(plan.storageBytes)}</span>
+                              <span>云空间 {formatStorageMb(plan.storageBytes)}</span>
                               {plan.benefitAiText ? <span>{plan.benefitAiText}</span> : null}
                             </div>
                             <div className="vp-cta">{selected ? '已选择' : '选择此套餐'}</div>

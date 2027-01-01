@@ -17,6 +17,12 @@ export function formatStorageSize(bytes: number | null | undefined): string {
   return Math.round(mb) + ' MB';
 }
 
+/** 套餐容量统一换算为整数 MB 展示 */
+export function formatStorageMb(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || Number.isNaN(bytes)) return '—';
+  return Math.round(Math.max(0, bytes) / (1024 * 1024)) + ' MB';
+}
+
 export function formatTime(ms: number | null | undefined): string {
   if (!ms) return '—';
   const date = new Date(ms);

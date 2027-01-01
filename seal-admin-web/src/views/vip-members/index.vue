@@ -274,7 +274,7 @@
               :disabled="!p.enabled"
             />
           </el-select>
-          <span class="hint">续费从当前到期时间顺延；月卡/季卡 1 GB，年卡 2 GB</span>
+          <span class="hint">续费从当前到期时间顺延；月卡/季卡 1024 MB，年卡 2048 MB</span>
         </div>
         <div class="field full">
           <label>原因（必填并写入操作记录）</label>
@@ -322,7 +322,7 @@
         <div class="alert-strip blue" style="margin-bottom: 10px">
           <el-icon><InfoFilled /></el-icon>
           <span>
-            {{ purgeMember.phone }} 当前已用 {{ storageText(purgeMember.used) }}，基础额度 300 MB，超出 {{ Math.round(purgeMember.overBytes / 1000000) }} MB。
+            {{ purgeMember.phone }} 当前已用 {{ storageText(purgeMember.used) }}，基础额度 300 MB，超出 {{ Math.round(purgeMember.overBytes / 1048576) }} MB。
             未续费时宽限期最多 15 天（{{ purgeMember.graceUntil ? '至 ' + dateText(purgeMember.graceUntil) : '到期后开始计算' }}），只读；清理顺序为 回收站 → 历史版本 → 最久未修改文件，只删到 ≤ 300 MB 即停止。
           </span>
         </div>
