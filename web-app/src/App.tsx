@@ -44,8 +44,8 @@ export default function App() {
                 <Route path="/templates" element={<TemplatesPage />} />
                 <Route path="/ai" element={<AssistantPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/share/:token" element={<SharePage />} />
               </Route>
+              <Route path="/share/:token" element={<SharePage />} />
               <Route path="/doc/:id" element={<WriterPage />} />
               <Route path="/sheet/:id" element={<SheetPage />} />
               <Route path="/slide/:id" element={<SlidePage />} />

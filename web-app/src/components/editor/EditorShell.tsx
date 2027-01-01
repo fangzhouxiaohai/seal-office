@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DOC_META } from '../../data/docMeta';
 import type { DocType } from '../../types';
@@ -33,60 +33,78 @@ export function EditorShell({
   const meta = DOC_META[type];
   const aiHref = docId ? `/ai?doc=${encodeURIComponent(docId)}` : '/ai';
   const saveIcon = saveTone === 'busy' ? 'sync' : saveTone === 'error' ? 'help' : 'cloudCheck';
+  const [toolbarCollapsed, setToolbarCollapsed] = useState(false);
   return (
     <div className="editor-page">
       <header className="ed-top">
-        <Link to="/home" className="ed-logo" title="返回首页" aria-label="返回首页">
-          <img src={import.meta.env.BASE_URL + 'logo.png'} alt="" />
-        </Link>
-        <span className="doc-ic" style={{ background: meta.color }}>
-          {meta.badge}
-        </span>
-        {onRename ? (
-          <button className="doc-title" type="button" title="点击重命名" onClick={onRename}>
-            {name}
-          </button>
-        ) : (
-          <span className="doc-title" title={name}>{name}</span>
-        )}
-        <span className={'ed-save tone-' + saveTone} title={saved}>
-          <Icon name={saveIcon} size={14} />
-          {saved ?? '已保存到云端'}
-        </span>
-        <span className="sp" />
-        {headerExtra}
-        {onComments ? (
-          <button className="btn btn-ghost btn-sm ed-comment-btn" type="button" onClick={onComments} title="文档评论" aria-label={commentCount > 0 ? '文档评论，' + commentCount + ' 条未解决' : '文档评论'}>
-            <Icon name="comment" size={14} />
-            评论
-            {commentCount > 0 ? <span className="ed-comment-count">{commentCount}</span> : null}
-          </button>
-        ) : null}
-        <div className="ed-avatars" aria-label="当前账号">
-          <span className="wavatar">{initial}</span>
-        </div>
-        <Link to={aiHref} className="btn btn-ai btn-sm" title={docId ? '让海豹 AI 处理当前文档，并把输出写回这里' : '打开海豹 AI'}>
-          <Icon name="sparkle" size={14} />
-          AI
-        </Link>
-        {onShare ? (
-          <button className="btn btn-outline btn-sm" type="button" onClick={onShare} disabled={shareBusy}>
-            <Icon name="share" size={14} />
-            {shareBusy ? '处理中…' : '分享'}
-          </button>
-        ) : null}
-      </header>
-      {tabs && tabs.length > 0 ? (
-        <nav className="ed-tabs" aria-label="功能选项卡">
-          {tabs.map((t) => (
-            <button key={t} type="button" className={'ed-tab' + (activeTab === t ? ' active' : '')} onClick={() => onTabChange?.(t)}>
-              {t}
+        <div className="ed-top-left">
+          <Link to="/home" className="ed-logo" title="返回首页" aria-label="返回首页">
+            <img src={import.meta.env.BASE_URL + 'logo.png'} alt="" />
+          </Link>
+          <span className="doc-ic" style={{ background: meta.color }}>
+            {meta.badge}
+          </span>
+          {onRename ? (
+            <button className="doc-title" type="button" title="点击重命名" onClick={onRename}>
+              {name}
             </button>
-          ))}
-          <span className="sp" />
-        </nav>
+          ) : (
+            <span className="doc-title" title={name}>{name}</span>
+          )}
+        </div>
+        {tabs && tabs.length > 0 ? (
+          <nav className="ed-tabs" aria-label="功能选项卡">
+            {tabs.map((t) => (
+              <button key={t} type="button" className={'ed-tab' + (activeTab === t ? ' active' : '')} onClick={() => onTabChange?.(t)}>
+                {t}
+              </button>
+            ))}
+          </nav>
+        ) : null}
+        <div className="ed-top-right">
+          <span className={'ed-save tone-' + saveTone} title={saved}>
+            <Icon name={saveIcon} size={14} />
+            <span>{saved ?? '已保存到云端'}</span>
+          </span>
+          {headerExtra}
+          {onComments ? (
+            <button className="btn btn-ghost btn-sm ed-comment-btn" type="button" onClick={onComments} title="文档评论" aria-label={commentCount > 0 ? '文档评论，' + commentCount + ' 条未解决' : '文档评论'}>
+              <Icon name="comment" size={14} />
+              评论
+              {commentCount > 0 ? <span className="ed-comment-count">{commentCount}</span> : null}
+            </button>
+          ) : null}
+          <div className="ed-avatars" aria-label="当前账号">
+            <span className="wavatar">{initial}</span>
+          </div>
+          <Link to={aiHref} className="btn btn-ai btn-sm" title={docId ? '让海豹 AI 处理当前文档，并把输出写回这里' : '打开海豹 AI'}>
+            <Icon name="sparkle" size={14} />
+            AI
+          </Link>
+          {onShare ? (
+            <button className="btn btn-outline btn-sm" type="button" onClick={onShare} disabled={shareBusy}>
+              <Icon name="share" size={14} />
+              {shareBusy ? '处理中…' : '分享'}
+            </button>
+          ) : null}
+        </div>
+      </header>
+      {toolbar ? (
+        <div className={'ed-toolbar-wrap' + (toolbarCollapsed ? ' collapsed' : '')}>
+          {!toolbarCollapsed ? <div className="ed-ribbon">{toolbar}</div> : null}
+          <button
+            type="button"
+            className="ed-ribbon-toggle"
+            onClick={() => setToolbarCollapsed((v) => !v)}
+            title={toolbarCollapsed ? '展开工具栏' : '收起工具栏'}
+            aria-label={toolbarCollapsed ? '展开工具栏' : '收起工具栏'}
+            aria-expanded={!toolbarCollapsed}
+          >
+            <Icon name="chevDown" size={14} />
+            <span>{toolbarCollapsed ? '展开工具栏' : '收起工具栏'}</span>
+          </button>
+        </div>
       ) : null}
-      {toolbar ? <div className="ed-ribbon">{toolbar}</div> : null}
       {children}
       <footer className="ed-status">
         <div className="ed-status-l">{statusLeft}</div>

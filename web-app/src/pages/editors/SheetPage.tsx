@@ -4,10 +4,12 @@ import { EditorShell, RibbonGroup, ToolButton } from '../../components/editor/Ed
 import { RenameDialog, ShareDialog } from '../../components/DocDialogs';
 import { FindPanel } from '../../components/FindPanel';
 import { CommentsPanel, countOpenComments } from '../../components/CommentsPanel';
+import { ExportToast, type ExportNotice } from '../../components/ExportToast';
 import { Icon } from '../../components/Icon';
 import { useCloudDoc } from '../../cloud/useCloudDoc';
 import { useCloud } from '../../cloud/CloudContext';
 import { columnName, convertBytes, exportFilename, sheetToCsv } from '../../cloud/content';
+import { buildXlsxFromSheetData } from '../../cloud/exporters';
 import type { SheetData, SheetTab } from '../../cloud/content';
 import { deleteColumn, deleteRow, evaluateSheet, evaluateWorkbook, insertColumn, insertRow, sortSheetRows } from '../../lib/sheet';
 import { utf8Bytes } from '../../lib/crypto';
@@ -64,6 +66,7 @@ export function SheetPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
+  const [exportNotice, setExportNotice] = useState<ExportNotice | null>(null);
   const [toast, setToast] = useState('');
   const [findOpen, setFindOpen] = useState(false);
   const [findValue, setFindValue] = useState('');
@@ -307,20 +310,31 @@ export function SheetPage() {
     if (!doc || !content || exportBusy) return;
     setExportBusy(true);
     try {
-      await saveNow();
       const evaluated = evaluateWorkbook(content);
-      const csv = sheetToCsv(evaluated);
       if (format === 'csv') {
+        const csv = sheetToCsv(evaluated);
         const filename = exportFilename(doc.name, 'csv');
-        downloadBytes(utf8Bytes('\uFEFF' + csv), filename, 'text/csv;charset=utf-8');
+        const bytes = utf8Bytes('\uFEFF' + csv);
+        const mime = 'text/csv;charset=utf-8';
+        downloadBytes(bytes, filename, mime);
+        setExportNotice({ filename, bytes, mime });
         showToast('已导出 ' + filename);
         return;
       }
-      const result = await convertBytes('csv', format, 'table', utf8Bytes(csv));
-      const outFormat = result.outputFormat || format;
+      const xlsx = buildXlsxFromSheetData(evaluated);
+      let bytes = xlsx;
+      let outFormat = format;
+      if (format === 'pdf') {
+        const result = await convertBytes('xlsx', 'pdf', 'table', xlsx);
+        bytes = result.bytes;
+        outFormat = 'pdf';
+      } else if (format !== 'xlsx') {
+        throw new Error('不支持的导出格式');
+      }
       const mime = outFormat === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       const filename = exportFilename(doc.name, outFormat);
-      downloadBytes(result.bytes, filename, mime);
+      downloadBytes(bytes, filename, mime);
+      setExportNotice({ filename, bytes, mime });
       showToast('已导出 ' + filename);
     } catch (exportError) {
       showToast(errorMessage(exportError));
@@ -667,6 +681,7 @@ export function SheetPage() {
         </div>
       ) : null}
       {toast ? <div className="toast">{toast}</div> : null}
+      <ExportToast notice={exportNotice} onClose={() => setExportNotice(null)} />
     </>
   );
 }

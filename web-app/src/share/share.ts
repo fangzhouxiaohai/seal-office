@@ -1,10 +1,16 @@
 import { fromBase64, fromBase64Url, toBase64Url, unseal, utf8Bytes, utf8Text } from '../lib/crypto';
 
+export type ShareDocKind = 'word' | 'sheet' | 'ppt' | 'pdf';
+
 export interface SharePayload {
   v: 1;
   n: string;
   k: string;
   i: string;
+  /** 文档类型（新链接提供；旧链接回退到扩展名判断） */
+  t?: ShareDocKind;
+  /** 原文件名（含扩展名，仅用于下载与类型判断，不在标题中显示扩展名） */
+  f?: string;
 }
 
 export interface ParsedShareToken {
@@ -42,22 +48,28 @@ export function parseShareToken(token: string): ParsedShareToken {
   if (!/^[0-9a-f-]{36}$/.test(box.id) || !/^[A-Za-z0-9_-]{43}$/.test(box.a)) {
     throw new Error('分享链接凭证无效');
   }
-  let payload: unknown;
+  let parsedPayload: unknown;
   try {
-    payload = JSON.parse(utf8Text(fromBase64Url(box.k)));
+    parsedPayload = JSON.parse(utf8Text(fromBase64Url(box.k)));
   } catch {
     throw new Error('分享链接内容已损坏');
   }
-  const inside = payload as Record<string, unknown> | null;
+  const inside = parsedPayload as Record<string, unknown> | null;
   if (!inside || inside.v !== 1 || typeof inside.k !== 'string' || typeof inside.i !== 'string') {
     throw new Error('分享链接版本不受支持');
   }
-  return {
-    id: box.id,
-    access: box.a,
-    payloadEncoded: box.k,
-    payload: { v: 1, n: typeof inside.n === 'string' ? inside.n : '未命名文件', k: inside.k, i: inside.i },
+  const t = inside.t === 'word' || inside.t === 'sheet' || inside.t === 'ppt' || inside.t === 'pdf'
+    ? inside.t
+    : undefined;
+  const payload: SharePayload = {
+    v: 1,
+    n: typeof inside.n === 'string' ? inside.n : '未命名文件',
+    k: inside.k,
+    i: inside.i,
+    ...(t ? { t } : {}),
+    ...(typeof inside.f === 'string' && inside.f ? { f: inside.f } : {}),
   };
+  return { id: box.id, access: box.a, payloadEncoded: box.k, payload };
 }
 
 export function payloadKeyLength(payload: SharePayload): number {

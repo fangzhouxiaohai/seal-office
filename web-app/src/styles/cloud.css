@@ -64,25 +64,89 @@
 .share-item-main b { display: block; font-size: 13px; font-weight: 500; }
 .share-item-main small { display: block; font-size: 11.5px; color: var(--t3); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .share-revoke { color: #d9303f; }
-.share-page { min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
-.share-top { height: 56px; display: flex; align-items: center; padding: 0 24px; gap: 16px; }
-.share-top .wbrand { width: auto; }
-.share-top .btn { margin-left: auto; }
-.share-card { width: min(620px, calc(100% - 32px)); margin: 32px auto 60px; background: #fff; border: 1px solid #e9ecf2; border-radius: 16px; box-shadow: var(--shadow-pop); padding: 32px 34px; text-align: center; }
-.share-card .cs-ic { width: 48px; height: 48px; border-radius: 14px; display: inline-grid; place-items: center; background: var(--brand-soft); color: var(--brand); margin-bottom: 12px; }
-.share-card h1 { font-size: 19px; font-weight: 600; margin-bottom: 8px; word-break: break-all; }
-.share-card p { font-size: 13px; color: var(--t2); line-height: 1.7; margin-bottom: 8px; }
-.share-card .share-meta { color: var(--t3); font-size: 12.5px; }
-.share-card .share-desc { max-width: 460px; margin: 0 auto 18px; font-size: 12.5px; color: var(--t3); }
-.share-card .btn { margin-top: 8px; }
-.share-code-field { text-align: left; max-width: 280px; margin: 0 auto 12px; }
-.share-primary { width: 100%; max-width: 280px; margin: 6px auto 0; }
-.share-file-info { display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; margin: 10px 0 14px; }
-.share-file-info b { display: block; font-size: 13.5px; font-weight: 600; word-break: break-all; }
-.share-file-info small { display: block; font-size: 12px; color: var(--t3); margin-top: 2px; }
-.share-preview { width: 100%; height: 460px; border: 1px solid var(--line); border-radius: 10px; background: #f5f7fa; margin-bottom: 12px; }
-.share-preview-text { max-height: 360px; overflow: auto; text-align: left; white-space: pre-wrap; word-break: break-word; background: #f7f8fa; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 12.5px; line-height: 1.65; color: var(--t1); margin-bottom: 12px; }
-.share-actions { display: flex; justify-content: center; }
+/* ── 分享全屏查看器 ── */
+.share-viewer { position: fixed; inset: 0; display: flex; flex-direction: column; background: #eef1f6; color: var(--t1); }
+.share-viewer-top { flex: none; height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 2px 10px rgba(20, 40, 80, .05); z-index: 5; }
+.share-vbrand { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
+.share-logo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; overflow: hidden; }
+.share-logo img { width: 100%; height: 100%; object-fit: contain; }
+.share-vbrand b { font-size: 14px; font-weight: 600; }
+.share-vtag { font-size: 11px; color: var(--brand); background: var(--brand-soft); border-radius: 5px; padding: 2px 6px; }
+.share-vtitle { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.share-vtitle .doc-ic { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; flex: none; }
+.share-vtitle b { font-size: 14px; font-weight: 600; max-width: 44vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-vtitle small { font-size: 11.5px; color: var(--t3); white-space: nowrap; }
+.share-vactions { flex: none; display: flex; align-items: center; gap: 8px; }
+.share-stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+
+.share-gate { width: min(460px, calc(100% - 32px)); margin: auto; padding: 34px 34px 30px; background: #fff; border: 1px solid #e6eaf2; border-radius: 16px; box-shadow: 0 16px 44px rgba(20, 40, 80, .10); text-align: center; }
+.share-gate-ic { width: 52px; height: 52px; border-radius: 14px; display: inline-grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.share-gate-ic.bad { background: #fdecee; color: #d9303f; }
+.share-gate h1 { font-size: 19px; font-weight: 600; margin-bottom: 8px; word-break: break-word; }
+.share-gate p { font-size: 13px; color: var(--t2); line-height: 1.7; margin-bottom: 10px; word-break: break-word; }
+.share-gate .share-gate-meta { font-size: 12px; color: var(--t3); }
+.share-gate .share-gate-desc { max-width: 400px; margin: 0 auto 16px; font-size: 12px; color: var(--t3); line-height: 1.7; }
+.share-gate .form-error { text-align: left; }
+.share-code-field { text-align: left; margin-bottom: 12px; }
+.share-primary { width: 100%; margin-top: 4px; }
+.share-state { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; text-align: center; color: var(--t2); }
+.share-state b { font-size: 15px; color: var(--t1); }
+.share-state p { font-size: 13px; color: var(--t3); max-width: 400px; line-height: 1.6; }
+
+.share-doc-viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.share-pdf-frame { flex: 1; width: 100%; border: 0; background: #525659; }
+.share-doc-scroll { flex: 1; min-height: 0; overflow: auto; padding: 28px 20px 48px; display: flex; justify-content: center; align-items: flex-start; }
+.share-paper { width: min(820px, 100%); background: #fff; border-radius: 4px; box-shadow: 0 4px 22px rgba(20, 40, 80, .12); padding: 44px 56px; font-size: 14.5px; line-height: 1.9; color: #1d2129; text-align: left; overflow-wrap: anywhere; }
+.share-doc h1 { font-size: 24px; margin: 0 0 14px; }
+.share-doc h2 { font-size: 19px; margin: 22px 0 10px; }
+.share-doc h3 { font-size: 16px; margin: 18px 0 8px; }
+.share-doc p { margin: 0 0 10px; }
+.share-doc img { max-width: 100%; height: auto; }
+.share-doc table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+.share-doc td, .share-doc th { border: 1px solid #d9dde5; padding: 6px 10px; }
+.share-doc blockquote { border-left: 3px solid #c9d6f7; margin: 12px 0; padding: 4px 12px; color: #4e5969; }
+.share-plain pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; }
+
+.share-sheet-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+.share-sheet-tabs { flex: none; display: flex; gap: 4px; padding: 8px 14px 0; background: #f7f8fa; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.share-sheet-tab { height: 30px; padding: 0 12px; border-radius: 6px 6px 0 0; font-size: 12.5px; color: var(--t2); white-space: nowrap; }
+.share-sheet-tab.active { background: #fff; color: var(--brand); font-weight: 600; box-shadow: 0 -1px 0 var(--line), 1px 0 0 var(--line), -1px 0 0 var(--line); }
+.share-sheet-scroll { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+.share-sheet { border-collapse: collapse; font-size: 12.5px; min-width: 100%; }
+.share-sheet th, .share-sheet td { border: 1px solid #e6e9f0; padding: 6px 10px; text-align: left; white-space: nowrap; min-width: 72px; }
+.share-sheet thead th { background: #f5f7fa; color: var(--t2); font-weight: 500; position: sticky; top: 0; z-index: 2; text-align: center; }
+.share-sheet thead th.corner { min-width: 44px; z-index: 3; }
+.share-sheet tbody th { background: #f9fafb; color: var(--t3); text-align: center; position: sticky; left: 0; z-index: 1; min-width: 44px; }
+.share-sheet td.err { color: #d9303f; }
+
+.share-slides-scroll { flex: 1; min-height: 0; overflow: auto; padding: 26px 20px 48px; }
+.share-slides { width: min(960px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.share-slide { position: relative; aspect-ratio: 16 / 9; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 40px 54px; background: #fff; border-radius: 8px; box-shadow: 0 6px 26px rgba(20, 40, 80, .14); text-align: left; }
+.share-slide.dark { background: linear-gradient(135deg, #1d2a52, #2b6cf6); color: #fff; }
+.share-slide-no { position: absolute; top: 14px; right: 18px; font-size: 11.5px; color: var(--t3); }
+.share-slide.dark .share-slide-no { color: rgba(255, 255, 255, .65); }
+.share-slide h3 { font-size: clamp(20px, 3.2vw, 34px); margin-bottom: 12px; word-break: break-word; }
+.share-slide p { white-space: pre-wrap; font-size: clamp(13px, 1.6vw, 18px); line-height: 1.7; margin: 0; color: #3c4658; overflow: hidden; }
+.share-slide.dark p { color: rgba(255, 255, 255, .88); }
+.share-slide img { max-width: 100%; max-height: 50%; object-fit: contain; margin-top: 12px; border-radius: 4px; align-self: center; }
+.share-viewer-plain .share-gate { margin-top: auto; margin-bottom: auto; }
+
+@media (max-width: 700px) {
+  .share-viewer-top { height: auto; min-height: 52px; flex-wrap: wrap; row-gap: 6px; padding: 8px 12px; }
+  .share-vtitle { order: 3; flex-basis: 100%; justify-content: flex-start; }
+  .share-vtitle b { max-width: 66vw; }
+  .share-vtag { display: none; }
+  .share-doc-scroll { padding: 14px 10px 32px; }
+  .share-paper { padding: 22px 18px; font-size: 14px; }
+  .share-slide { padding: 22px 20px; }
+  .share-gate { padding: 26px 18px 22px; }
+}
+@media print {
+  .share-viewer-top { display: none; }
+  .share-viewer { position: static; background: #fff; }
+  .share-doc-scroll { padding: 0; overflow: visible; }
+  .share-paper { width: 100%; box-shadow: none; padding: 0; }
+}
 
 .ed-save.tone-busy { color: var(--brand); }
 .ed-save.tone-error { color: #d9303f; font-weight: 500; }
@@ -96,7 +160,6 @@
 .editor-banner .sp { flex: 1; }
 @media (max-width: 600px) {
   .share-form-row { grid-template-columns: 1fr; }
-  .share-card { padding: 24px 18px; }
 }
 /* ───── 会员套餐与支付 ───── */
 .vip-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 14px; }

@@ -310,26 +310,7 @@
 .share-qr-box { width: 148px; height: 148px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-1); }
 .share-qr-box svg { display: block; width: 100%; height: 100%; }
 .share-qr small { font-size: 11px; color: var(--t3); }
-.share-doc { text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-bottom: 12px; max-height: 480px; overflow: auto; font-size: 13px; line-height: 1.75; color: var(--t1); background: #fff; }
-.share-doc h1 { font-size: 18px; text-align: center; margin-bottom: 10px; }
-.share-doc img { max-width: 100%; height: auto; }
-.share-sheet-wrap { margin-bottom: 12px; }
 .share-preview-label { font-size: 11.5px; color: var(--t3); text-align: left; margin-bottom: 6px; }
-.share-sheet-scroll { overflow: auto; max-height: 440px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-.share-sheet { border-collapse: collapse; width: 100%; font-size: 12px; }
-.share-sheet th, .share-sheet td { border: 1px solid #e6e9f0; padding: 5px 8px; text-align: left; white-space: nowrap; }
-.share-sheet thead th { background: #f5f7fa; color: var(--t2); font-weight: 500; position: sticky; top: 0; }
-.share-sheet tbody th { background: #f9fafb; color: var(--t3); text-align: center; }
-.share-sheet td.err { color: #d9303f; }
-.share-slides { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; max-height: 480px; overflow: auto; }
-.share-slide { text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; background: #fff; }
-.share-slide.dark { background: linear-gradient(135deg, #1d2a52, #2b6cf6); color: #fff; border-color: transparent; }
-.share-slide small { font-size: 11px; color: var(--t3); display: block; margin-bottom: 4px; }
-.share-slide.dark small { color: rgba(255,255,255,.65); }
-.share-slide h3 { font-size: 15px; margin-bottom: 6px; }
-.share-slide p { font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; margin: 0; }
-.share-slide.dark p { color: rgba(255,255,255,.88); }
-.share-slide img { max-width: 100%; max-height: 220px; object-fit: contain; margin-top: 8px; border-radius: 4px; }
 @media (max-width: 600px) {
   .wf-sort-wrap { flex-wrap: wrap; }
   .batch-bar { margin: 0 8px 8px; }

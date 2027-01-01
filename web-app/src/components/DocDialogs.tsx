@@ -174,7 +174,7 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
           <p className="single-meta">链接采用端到端加密：文件密钥只放在链接片段中，服务器仅保存带链接凭证校验的密文。收到链接的人需要先登录海豹办公，链接打开的是最近一次已保存的内容。</p>
           <div className="share-perm-note" role="note">
             <b>权限：仅查看</b>
-            <span>获得链接的人登录后可在线预览并下载当前已保存的内容，无法修改原文档；链接到期或被取消后立即失效。</span>
+            <span>获得链接的人登录后可在线预览并下载当前已保存的内容，无法修改原文档；设置了访问码时需输入访问码，验证通过后本机会记住，无需重复输入；文件所有者打开自己的链接无需访问码。链接到期或被取消后立即失效。</span>
           </div>
           {error ? <div className="form-error" role="alert">{error}</div> : null}
           {notice ? <div className="form-notice" role="status">{notice}</div> : null}

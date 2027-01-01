@@ -153,7 +153,7 @@ export function CloudProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const requireRoot = useCallback((): Uint8Array => {
-    if (!rootRef.current) throw new Error('云空间尚未解锁，请稍后重试');
+    if (!rootRef.current) throw new Error('云空间尚未就绪，请稍后重试');
     return rootRef.current;
   }, []);
 
@@ -494,10 +494,18 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     const access = randomBase64Url(32);
     const accessHash = await sha256Hex(access);
     const storedKey = code ? await seal(await deriveShareWrapKey(code, id), fileKey, 'seal-share-link:' + id) : fileKey;
+    const shareType = doc.docType === 'sheet' ? 'sheet' : doc.docType === 'ppt' ? 'ppt' : doc.docType === 'pdf' ? 'pdf' : 'word';
     const token = encodeShareToken({
       id,
       access,
-      payload: { v: 1, n: doc.filename || doc.name, k: toBase64Url(storedKey), i: doc.id },
+      payload: {
+        v: 1,
+        n: doc.name,
+        k: toBase64Url(storedKey),
+        i: doc.id,
+        t: shareType,
+        ...(doc.filename ? { f: doc.filename } : {}),
+      },
     });
     const info = await apiJson<{ id: string; expiresAt: number | null; requiresCode: boolean }>('/share-links', {
       method: 'POST',

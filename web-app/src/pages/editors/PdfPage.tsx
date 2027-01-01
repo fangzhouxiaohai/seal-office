@@ -6,19 +6,9 @@ import { CommentsPanel, countOpenComments } from '../../components/CommentsPanel
 import { Icon } from '../../components/Icon';
 import { useCloudDoc } from '../../cloud/useCloudDoc';
 import { useCloud } from '../../cloud/CloudContext';
-import { convertBytes, exportFilename } from '../../cloud/content';
 import { randomId } from '../../lib/crypto';
 import { downloadBytes, formatBytes, formatDateTime } from '../../lib/format';
 import { errorMessage } from '../../services/api';
-
-const CONVERTERS: Array<{ value: string; label: string; icon: string }> = [
-  { value: 'docx', label: 'PDF 转 Word', icon: 'docWord' },
-  { value: 'xlsx', label: 'PDF 转 Excel', icon: 'docSheet' },
-  { value: 'pptx', label: 'PDF 转 PPT', icon: 'docPpt' },
-  { value: 'txt', label: '提取文字 (.txt)', icon: 'searchDoc' },
-  { value: 'md', label: '导出 Markdown', icon: 'notes' },
-  { value: 'html', label: '导出 HTML', icon: 'globe' },
-];
 
 interface PdfAnnotation {
   id: string;
@@ -41,23 +31,10 @@ function readAnnotations(meta: unknown): PdfAnnotation[] {
     }));
 }
 
-function mimeFor(format: string): string {
-  if (format === 'docx') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  if (format === 'xlsx') return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  if (format === 'pptx') return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
-  if (format === 'txt' || format === 'md') return 'text/plain;charset=utf-8';
-  if (format === 'html') return 'text/html;charset=utf-8';
-  return 'application/octet-stream';
-}
-
 export function PdfPage() {
   const { id } = useParams();
   const { renameDoc, updateMeta } = useCloud();
   const { doc, phase, error, content, saveState, saveText, saveNow, reload } = useCloudDoc<Uint8Array>('pdf', id);
-  const [format, setFormat] = useState('docx');
-  const [busy, setBusy] = useState(false);
-  const [convertError, setConvertError] = useState('');
-  const [notice, setNotice] = useState('');
   const [renameOpen, setRenameOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
@@ -165,24 +142,6 @@ export function PdfPage() {
     showToast('已在新窗口打开 PDF，可在浏览器中打印');
   };
 
-  const startConvert = async () => {
-    if (!doc || busy || phase !== 'ready') return;
-    setBusy(true);
-    setConvertError('');
-    setNotice('');
-    try {
-      const result = await convertBytes('pdf', format, 'pdf', bytes);
-      const outFormat = result.outputFormat || format;
-      const filename = exportFilename(doc.name, outFormat);
-      downloadBytes(result.bytes, filename, mimeFor(outFormat));
-      setNotice('转换完成，已开始下载 ' + filename);
-    } catch (convertFailure) {
-      setConvertError(errorMessage(convertFailure));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const renameDialog = (
     <RenameDialog
       open={renameOpen}
@@ -270,16 +229,6 @@ export function PdfPage() {
         }
       >
         <div className="pdf-body">
-          <aside className="pdf-tools" aria-label="PDF 工具">
-            <div className="wnav-sec" style={{ margin: '4px 6px 6px' }}>转换</div>
-            {CONVERTERS.map((item) => (
-              <button key={item.value} type="button" className={'pdf-tool' + (format === item.value ? ' active' : '')} onClick={() => { setFormat(item.value); setConvertError(''); }}>
-                <Icon name={item.icon} size={17} />
-                {item.label}
-              </button>
-            ))}
-          </aside>
-
           <section className="pdf-stage">
             {bytes.byteLength === 0 ? (
               <div className="cloud-state" style={{ background: '#fff', borderRadius: 12 }}>
@@ -382,28 +331,9 @@ export function PdfPage() {
               ))}
             </div>
 
-            <h3 style={{ marginTop: 18 }}>转换设置</h3>
-            <div className="field">
-              <label htmlFor="pdf-format">输出格式</label>
-              <select id="pdf-format" value={format} onChange={(e) => { setFormat(e.target.value); setConvertError(''); }}>
-                {CONVERTERS.map((item) => (
-                  <option key={item.value} value={item.value}>{item.label}</option>
-                ))}
-              </select>
-            </div>
-            <p style={{ fontSize: 11.5, color: 'var(--t3)', lineHeight: 1.6, marginBottom: 10 }}>
-              单文件不超过 20 MiB，同一账号同一时间仅可执行一个转换任务。
+            <p style={{ fontSize: 11.5, color: 'var(--t3)', lineHeight: 1.6, marginTop: 12 }}>
+              PDF 文档支持只读预览、下载、打印和批注；批注会加密保存在文档 meta 中。
             </p>
-            {convertError ? (
-              <div className="form-error" role="alert">
-                {convertError}
-                <div style={{ marginTop: 4, color: 'var(--t3)' }}>当前服务端转换校验暂不支持以 PDF 作为输入格式，请等待后端开放 PDF 转换能力。</div>
-              </div>
-            ) : null}
-            {notice ? <div className="form-notice" role="status">{notice}</div> : null}
-            <button className="btn btn-primary" type="button" style={{ width: '100%', marginTop: 4 }} onClick={() => void startConvert()} disabled={busy || bytes.byteLength === 0}>
-              {busy ? '转换中…' : '开始转换'}
-            </button>
           </aside>
         </div>
       </EditorShell>

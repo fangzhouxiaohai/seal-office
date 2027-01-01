@@ -3,16 +3,21 @@ import { Link, useParams } from 'react-router-dom';
 import { EditorShell, RibbonGroup, ToolButton } from '../../components/editor/EditorShell';
 import { RenameDialog, ShareDialog } from '../../components/DocDialogs';
 import { CommentsPanel, countOpenComments } from '../../components/CommentsPanel';
+import { ExportToast, type ExportNotice } from '../../components/ExportToast';
 import { Icon } from '../../components/Icon';
 import { useCloudDoc } from '../../cloud/useCloudDoc';
 import { useCloud } from '../../cloud/CloudContext';
-import { convertBytes, exportFilename, slidesToHtml } from '../../cloud/content';
+import { convertBytes, exportFilename } from '../../cloud/content';
+import { buildPptxFromSlides } from '../../cloud/exporters';
 import type { SlideData } from '../../cloud/content';
-import { utf8Bytes } from '../../lib/crypto';
 import { downloadBytes } from '../../lib/format';
 import { errorMessage } from '../../services/api';
 
 const TABS = ['开始', '插入', '设计', '切换', '动画', '放映'];
+const EXPORTS: Array<{ value: string; label: string }> = [
+  { value: 'pptx', label: '导出 PPTX (.pptx)' },
+  { value: 'pdf', label: '导出 PDF (.pdf)' },
+];
 const THEMES = [
   { id: 'ocean', label: '海豹蓝', background: 'linear-gradient(135deg, #2b6cf6, #6aa5ff)' },
   { id: 'deep', label: '深空蓝', background: 'linear-gradient(135deg, #17233f, #3d5a99)' },
@@ -33,6 +38,7 @@ export function SlidePage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
+  const [exportNotice, setExportNotice] = useState<ExportNotice | null>(null);
   const [toast, setToast] = useState('');
   const [commentsOpen, setCommentsOpen] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -187,15 +193,26 @@ export function SlidePage() {
     }
   };
 
-  const handleExportPdf = async () => {
+  const handleExport = async (format: string) => {
     if (!doc || !content || exportBusy) return;
     setExportBusy(true);
     try {
-      await saveNow();
-      const html = slidesToHtml(content, doc.name);
-      const result = await convertBytes('html', 'pdf', 'word', utf8Bytes(html));
-      const filename = exportFilename(doc.name, result.outputFormat || 'pdf');
-      downloadBytes(result.bytes, filename, 'application/pdf');
+      const pptx = buildPptxFromSlides(content, doc.name);
+      let bytes = pptx;
+      let outFormat = format;
+      if (format === 'pdf') {
+        const result = await convertBytes('pptx', 'pdf', 'ppt', pptx);
+        bytes = result.bytes;
+        outFormat = 'pdf';
+      } else if (format !== 'pptx') {
+        throw new Error('不支持的导出格式');
+      }
+      const mime = outFormat === 'pdf'
+        ? 'application/pdf'
+        : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      const filename = exportFilename(doc.name, outFormat);
+      downloadBytes(bytes, filename, mime);
+      setExportNotice({ filename, bytes, mime });
       showToast('已导出 ' + filename);
     } catch (exportError) {
       showToast(errorMessage(exportError));
@@ -336,10 +353,10 @@ export function SlidePage() {
         onComments={() => setCommentsOpen(true)}
         commentCount={commentCount}
         headerExtra={
-          <button className="btn btn-outline btn-sm" type="button" onClick={() => void handleExportPdf()} disabled={exportBusy}>
-            <Icon name="export" size={14} />
-            {exportBusy ? '导出中…' : '导出 PDF'}
-          </button>
+          <select className="export-select" value="" aria-label="导出演示文稿" disabled={exportBusy} onChange={(e) => { const value = e.target.value; if (value) void handleExport(value); }}>
+            <option value="">{exportBusy ? '导出中…' : '导出'}</option>
+            {EXPORTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
         }
         statusLeft={
           <>
@@ -506,6 +523,7 @@ export function SlidePage() {
       {shareOpen ? <ShareDialog doc={doc ?? null} open={shareOpen} onClose={() => setShareOpen(false)} /> : null}
       <CommentsPanel open={commentsOpen} doc={doc ?? null} onClose={() => setCommentsOpen(false)} />
       {toast ? <div className="toast">{toast}</div> : null}
+      <ExportToast notice={exportNotice} onClose={() => setExportNotice(null)} />
     </>
   );
 }

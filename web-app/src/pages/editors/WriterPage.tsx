@@ -4,10 +4,12 @@ import { EditorShell, RibbonGroup, ToolButton } from '../../components/editor/Ed
 import { RenameDialog, ShareDialog } from '../../components/DocDialogs';
 import { FindPanel } from '../../components/FindPanel';
 import { CommentsPanel, countOpenComments } from '../../components/CommentsPanel';
+import { ExportToast, type ExportNotice } from '../../components/ExportToast';
 import { Icon } from '../../components/Icon';
 import { useCloudDoc } from '../../cloud/useCloudDoc';
 import { useCloud } from '../../cloud/CloudContext';
 import { convertBytes, exportFilename } from '../../cloud/content';
+import { buildDocxFromHtml, htmlToMarkdown, htmlToPlainText } from '../../cloud/exporters';
 import { utf8Bytes } from '../../lib/crypto';
 import { downloadBytes } from '../../lib/format';
 import { errorMessage } from '../../services/api';
@@ -52,13 +54,6 @@ const LINE_SPACINGS: Array<{ value: string; label: string }> = [
   { value: '1', label: '单倍行距' }, { value: '1.5', label: '1.5 倍行距' }, { value: '2', label: '2 倍行距' }, { value: '2.5', label: '2.5 倍行距' },
 ];
 
-function mimeFor(format: string): string {
-  if (format === 'pdf') return 'application/pdf';
-  if (format === 'docx') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  if (format === 'md') return 'text/markdown;charset=utf-8';
-  if (format === 'html') return 'text/html;charset=utf-8';
-  return 'text/plain;charset=utf-8';
-}
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -131,6 +126,7 @@ export function WriterPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
+  const [exportNotice, setExportNotice] = useState<ExportNotice | null>(null);
   const [toast, setToast] = useState('');
   const [fontName, setFontName] = useState('宋体');
   const [fontPx, setFontPx] = useState(16);
@@ -353,14 +349,19 @@ export function WriterPage() {
     setDetails({ chars: text.length, nonSpace: nonSpace.length, cjk, latin, paragraphs });
   };
 
+  const finishExport = (bytes: Uint8Array, filename: string, mime: string) => {
+    downloadBytes(bytes, filename, mime);
+    setExportNotice({ filename, bytes, mime });
+    showToast('已导出 ' + filename);
+  };
+
   const exportPlainHtml = () => {
     if (!doc || content === null) return;
     const html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + escapeHtml(doc.name) + '</title>'
       + '<style>body{font-family:"Songti SC","SimSun",serif;line-height:1.9;max-width:820px;margin:40px auto;padding:0 24px;color:#1d2129;}h1,h2,h3,h4{font-family:"PingFang SC","Microsoft YaHei",sans-serif;}img{max-width:100%;height:auto;}table{border-collapse:collapse;}td,th{border:1px solid #d9dde5;padding:6px 10px;}blockquote{border-left:3px solid #c9d6f7;margin:12px 0;padding:4px 12px;color:#4e5969;}</style>'
       + '</head><body>' + content + '</body></html>';
     const filename = exportFilename(doc.name, 'html');
-    downloadBytes(utf8Bytes(html), filename, 'text/html;charset=utf-8');
-    showToast('已导出 ' + filename);
+    finishExport(utf8Bytes(html), filename, 'text/html;charset=utf-8');
   };
 
   const handleShare = async () => {
@@ -378,11 +379,29 @@ export function WriterPage() {
     if (format === 'html') { exportPlainHtml(); return; }
     setExportBusy(true);
     try {
-      await saveNow();
-      const result = await convertBytes('html', format, 'word', utf8Bytes(content));
-      const outFormat = result.outputFormat || format;
-      downloadBytes(result.bytes, exportFilename(doc.name, outFormat), mimeFor(outFormat));
-      showToast('已导出 ' + exportFilename(doc.name, outFormat));
+      if (format === 'txt' || format === 'md') {
+        const text = format === 'txt' ? htmlToPlainText(content) : htmlToMarkdown(content);
+        const filename = exportFilename(doc.name, format);
+        finishExport(utf8Bytes(text), filename, format === 'txt' ? 'text/plain;charset=utf-8' : 'text/markdown;charset=utf-8');
+        return;
+      }
+      const size = PAGE_SIZES[pageSize] ?? PAGE_SIZES.A4;
+      const docx = await buildDocxFromHtml(content, {
+        title: doc.name,
+        widthPx: landscape ? size.height : size.width,
+        heightPx: landscape ? size.width : size.height,
+        landscape,
+      });
+      if (format === 'docx') {
+        finishExport(docx, exportFilename(doc.name, 'docx'), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        return;
+      }
+      if (format === 'pdf') {
+        const result = await convertBytes('docx', 'pdf', 'word', docx);
+        finishExport(result.bytes, exportFilename(doc.name, 'pdf'), 'application/pdf');
+        return;
+      }
+      throw new Error('不支持的导出格式');
     } catch (exportError) {
       showToast(errorMessage(exportError));
     } finally { setExportBusy(false); }
@@ -732,6 +751,7 @@ export function WriterPage() {
         </div>
       ) : null}
       {toast ? <div className="toast">{toast}</div> : null}
+      <ExportToast notice={exportNotice} onClose={() => setExportNotice(null)} />
     </>
   );
 }
