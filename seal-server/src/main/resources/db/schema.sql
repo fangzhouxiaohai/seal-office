@@ -168,6 +168,7 @@ CREATE TABLE IF NOT EXISTS share_links (
   id VARCHAR(36) PRIMARY KEY,
   user_id VARCHAR(36) NOT NULL,
   node_id VARCHAR(36) NOT NULL,
+  permission VARCHAR(8) NOT NULL DEFAULT 'ro',
   access_hash VARCHAR(64) NOT NULL,
   code_salt VARCHAR(64),
   code_digest VARCHAR(64),

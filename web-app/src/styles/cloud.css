@@ -57,6 +57,14 @@
 }
 /* ───── 分享弹窗 / 分享页 / 编辑器状态 ───── */
 .share-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.share-perm-field { margin-bottom: 12px; }
+.share-perm-field > span { display: block; font-size: 12.5px; color: var(--t2); margin-bottom: 6px; }
+.share-perm-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.share-perm-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; font-size: 12.5px; color: var(--t1); cursor: pointer; }
+.share-perm-opt small { font-size: 11px; color: var(--t3); line-height: 1.4; }
+.share-perm-opt:hover { border-color: #b9ccfa; }
+.share-perm-opt.active { border-color: var(--brand); background: var(--brand-softer); color: var(--brand); font-weight: 600; }
+.share-perm-opt.active small { color: var(--brand); font-weight: 400; }
 .share-list-title { font-size: 12.5px; color: var(--t3); margin: 18px 0 8px; }
 .share-list { display: flex; flex-direction: column; gap: 6px; }
 .share-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; }
@@ -78,6 +86,7 @@
 .share-vtitle small { font-size: 11.5px; color: var(--t3); white-space: nowrap; }
 .share-vactions { flex: none; display: flex; align-items: center; gap: 8px; }
 .share-stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.share-convert-error { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 30; max-width: calc(100% - 32px); background: #fff; border: 1px solid #f3c3c8; color: #c22; padding: 8px 14px; border-radius: 9px; box-shadow: 0 8px 24px rgba(20, 40, 80, .14); font-size: 12.5px; }
 
 .share-gate { width: min(460px, calc(100% - 32px)); margin: auto; padding: 34px 34px 30px; background: #fff; border: 1px solid #e6eaf2; border-radius: 16px; box-shadow: 0 16px 44px rgba(20, 40, 80, .10); text-align: center; }
 .share-gate-ic { width: 52px; height: 52px; border-radius: 14px; display: inline-grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-size: 20px; font-weight: 700; margin-bottom: 14px; }

@@ -20,6 +20,9 @@ public class ShareLinkEntity {
 
     private String nodeId;
 
+    /** 分享权限：ro 仅查看（默认），rw 可编辑（可下载并转存为自己的副本） */
+    private String permission;
+
     private String accessHash;
 
     private String codeSalt;

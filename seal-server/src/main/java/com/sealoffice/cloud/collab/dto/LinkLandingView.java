@@ -7,5 +7,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * 永久链接 expiresAt 输出 null。
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
-public record LinkLandingView(String id, boolean requiresCode, Long expiresAt, long downloads) {
+public record LinkLandingView(String id, boolean requiresCode, Long expiresAt, long downloads,
+                              String permission) {
 }

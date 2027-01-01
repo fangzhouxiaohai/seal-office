@@ -77,7 +77,7 @@ public class ShareLinksController {
     public LinkLandingView landing(@PathVariable String id) {
         ShareLinkEntity row = liveLink(id);
         return new LinkLandingView(row.getId(), row.getCodeDigest() != null, row.getExpires(),
-                row.getDownloads() == null ? 0 : row.getDownloads());
+                row.getDownloads() == null ? 0 : row.getDownloads(), permissionOf(row));
     }
 
     /** 校验访问码：失败计数，成功清零 */
@@ -144,7 +144,9 @@ public class ShareLinksController {
     @GetMapping("/v1/share-links")
     public Map<String, Object> list() {
         String userId = SessionContext.userId();
-        List<ShareLinkView> items = shareLinkMapper.listFor(userId).stream().map(this::linkView).toList();
+        List<ShareLinkView> items = shareLinkMapper.listFor(userId).stream()
+                .filter(row -> row.getRevoked() == null || row.getRevoked() == 0)
+                .map(this::linkView).toList();
         return Map.of("items", items);
     }
 
@@ -172,6 +174,13 @@ public class ShareLinksController {
             }
             expires = clock.now() + days * 86400000L;
         }
+        String permission = "ro";
+        if (input.get("permission") != null) {
+            if (!(input.get("permission") instanceof String raw) || !(raw.equals("ro") || raw.equals("rw"))) {
+                throw ApiException.of(400, "分享权限只能选择仅查看或可编辑");
+            }
+            permission = raw;
+        }
         String codeSalt = null;
         String codeDigest = null;
         if (input.get("code") != null) {
@@ -190,6 +199,7 @@ public class ShareLinksController {
         }
         common.budget(userId, 1024);
         Long finalExpires = expires;
+        String finalPermission = permission;
         String finalCodeSalt = codeSalt;
         String finalCodeDigest = codeDigest;
         tx.executeWithoutResult(status -> {
@@ -197,6 +207,7 @@ public class ShareLinksController {
             link.setId(id);
             link.setUserId(userId);
             link.setNodeId(node.getId());
+            link.setPermission(finalPermission);
             link.setAccessHash(accessHash);
             link.setCodeSalt(finalCodeSalt);
             link.setCodeDigest(finalCodeDigest);
@@ -255,8 +266,13 @@ public class ShareLinksController {
     private ShareLinkView linkView(ShareLinkEntity row) {
         return new ShareLinkView(row.getId(), row.getNodeId(), row.getExpires(),
                 row.getExpires() != null && row.getExpires() <= clock.now(),
-                row.getCodeDigest() != null,
+                row.getCodeDigest() != null, permissionOf(row),
                 row.getDownloads() == null ? 0 : row.getDownloads(), row.getCreated());
+    }
+
+    /** 旧链接未记录权限时按仅查看处理 */
+    private static String permissionOf(ShareLinkEntity row) {
+        return "rw".equals(row.getPermission()) ? "rw" : "ro";
     }
 
     /** 与 Node req.socket.remoteAddress 一致：取直连地址，不采信转发头 */

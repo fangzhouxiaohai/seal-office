@@ -8,5 +8,5 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public record ShareLinkView(String id, String nodeId, Long expiresAt, boolean expired,
-                            boolean requiresCode, long downloads, long created) {
+                            boolean requiresCode, String permission, long downloads, long created) {
 }

@@ -96,12 +96,11 @@ export function EditorShell({
             type="button"
             className="ed-ribbon-toggle"
             onClick={() => setToolbarCollapsed((v) => !v)}
-            title={toolbarCollapsed ? '展开工具栏' : '收起工具栏'}
             aria-label={toolbarCollapsed ? '展开工具栏' : '收起工具栏'}
             aria-expanded={!toolbarCollapsed}
+            data-tip={toolbarCollapsed ? '展开工具栏' : '收起工具栏'}
           >
             <Icon name="chevDown" size={14} />
-            <span>{toolbarCollapsed ? '展开工具栏' : '收起工具栏'}</span>
           </button>
         </div>
       ) : null}

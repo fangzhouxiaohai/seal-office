@@ -1,6 +1,7 @@
 import { fromBase64, fromBase64Url, toBase64Url, unseal, utf8Bytes, utf8Text } from '../lib/crypto';
 
 export type ShareDocKind = 'word' | 'sheet' | 'ppt' | 'pdf';
+export type SharePermission = 'ro' | 'rw';
 
 export interface SharePayload {
   v: 1;
@@ -11,6 +12,8 @@ export interface SharePayload {
   t?: ShareDocKind;
   /** 原文件名（含扩展名，仅用于下载与类型判断，不在标题中显示扩展名） */
   f?: string;
+  /** 分享权限：ro 仅查看（默认），rw 可编辑（可下载并转存为自己的副本） */
+  p?: SharePermission;
 }
 
 export interface ParsedShareToken {
@@ -61,6 +64,7 @@ export function parseShareToken(token: string): ParsedShareToken {
   const t = inside.t === 'word' || inside.t === 'sheet' || inside.t === 'ppt' || inside.t === 'pdf'
     ? inside.t
     : undefined;
+  const p: SharePermission | undefined = inside.p === 'rw' ? 'rw' : inside.p === 'ro' ? 'ro' : undefined;
   const payload: SharePayload = {
     v: 1,
     n: typeof inside.n === 'string' ? inside.n : '未命名文件',
@@ -68,6 +72,7 @@ export function parseShareToken(token: string): ParsedShareToken {
     i: inside.i,
     ...(t ? { t } : {}),
     ...(typeof inside.f === 'string' && inside.f ? { f: inside.f } : {}),
+    ...(p ? { p } : {}),
   };
   return { id: box.id, access: box.a, payloadEncoded: box.k, payload };
 }

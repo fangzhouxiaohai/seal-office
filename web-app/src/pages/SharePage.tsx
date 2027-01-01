@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useCloud } from '../cloud/CloudContext';
 import { apiFetch, apiJson, errorMessage } from '../services/api';
 import { unseal, utf8Text } from '../lib/crypto';
 import { downloadBytes, fileExtension, formatDateTime, stripExtension } from '../lib/format';
 import { parseShareToken, payloadKeyLength, unwrapShareFileKey } from '../share/share';
-import type { ShareDocKind, SharePayload } from '../share/share';
+import type { ShareDocKind, SharePayload, SharePermission } from '../share/share';
 import { DOC_META } from '../data/docMeta';
 import { parseSheetBytes, parseSlidesBytes, sanitizeHtml, columnName } from '../cloud/content';
 import type { CloudDoc, SheetData, SlideData } from '../cloud/content';
@@ -17,6 +17,7 @@ interface Landing {
   requiresCode: boolean;
   expiresAt: number | null;
   downloads: number;
+  permission?: SharePermission;
 }
 
 type FetchPhase = 'idle' | 'working' | 'error' | 'ready';
@@ -193,7 +194,8 @@ function ShareSlidesPreview({ data }: { data: SlideData }) {
 
 export function SharePage() {
   const { token = '' } = useParams();
-  const { docs, status: cloudStatus, readContent } = useCloud();
+  const navigate = useNavigate();
+  const { docs, status: cloudStatus, readContent, createDoc } = useCloud();
   const parsed = useMemo(() => {
     try { return { ok: true as const, value: parseShareToken(token) }; }
     catch (parseError) { return { ok: false as const, error: errorMessage(parseError) }; }
@@ -207,6 +209,8 @@ export function SharePage() {
   const [phase, setPhase] = useState<FetchPhase>('idle');
   const [error, setError] = useState('');
   const [file, setFile] = useState<ShareFile | null>(null);
+  const [converting, setConverting] = useState(false);
+  const [convertError, setConvertError] = useState('');
   const previewUrlRef = useRef<string | null>(null);
   const autoStartedRef = useRef(false);
   const activeTokenRef = useRef(token);
@@ -227,6 +231,8 @@ export function SharePage() {
     setCode('');
     setPhase('idle');
     setError('');
+    setConverting(false);
+    setConvertError('');
     setFile(null);
     if (previewUrlRef.current) {
       URL.revokeObjectURL(previewUrlRef.current);
@@ -391,6 +397,10 @@ export function SharePage() {
   const needsCode = landing?.requiresCode ?? payloadKeyLength(value.payload) === 60;
   const metaType: 'word' | 'sheet' | 'ppt' | 'pdf' = file?.kind === 'pdf' ? 'pdf' : file?.kind === 'sheet' ? 'sheet' : file?.kind === 'ppt' ? 'ppt' : 'word';
   const docMeta = DOC_META[metaType];
+  const permission: SharePermission = landing?.permission === 'rw' ? 'rw' : landing?.permission === 'ro' ? 'ro' : (value.payload.p === 'rw' ? 'rw' : 'ro');
+  const canEdit = permission === 'rw';
+  const ownDoc = file ? docs.find((d) => d.id === value.payload.i && d.deleted === 0) : undefined;
+  const editorPath = (metaType === 'sheet' ? '/sheet/' : metaType === 'ppt' ? '/slide/' : metaType === 'pdf' ? '/pdf/' : '/doc/') + value.payload.i;
 
   useEffect(() => {
     document.title = (displayName || '分享文件') + ' - 海豹办公';
@@ -399,6 +409,34 @@ export function SharePage() {
   const requestOpen = () => {
     if (phase === 'working') return;
     void fetchShare(needsCode ? code.trim() : '');
+  };
+
+  const convertToOwn = async () => {
+    if (!file || !canEdit || converting) return;
+    if (cloudStatus === 'loading') {
+      setConvertError('云空间正在加载，请稍候重试');
+      return;
+    }
+    setConverting(true);
+    setConvertError('');
+    try {
+      const kind = file.kind;
+      const name = (file.displayName || '未命名文档').trim() || '未命名文档';
+      let copy: CloudDoc;
+      if (kind === 'sheet') {
+        copy = await createDoc('sheet', { name, content: parseSheetBytes(file.bytes), meta: { imported: true, sourceFormat: 'seal-share' } });
+      } else if (kind === 'ppt') {
+        copy = await createDoc('ppt', { name, content: parseSlidesBytes(file.bytes, name), meta: { imported: true, sourceFormat: 'seal-share' } });
+      } else if (kind === 'pdf') {
+        copy = await createDoc('pdf', { name, content: file.bytes, meta: { imported: true, sourceFormat: 'pdf', mime: 'application/pdf' } });
+      } else {
+        copy = await createDoc('word', { name, content: sanitizeHtml(utf8Text(file.bytes)), meta: { imported: true, sourceFormat: 'seal-share', mime: 'text/html' } });
+      }
+      navigate('/' + (copy.docType === 'sheet' ? 'sheet' : copy.docType === 'ppt' ? 'slide' : copy.docType === 'pdf' ? 'pdf' : 'doc') + '/' + copy.id);
+    } catch (convertErr) {
+      setConvertError(errorMessage(convertErr));
+      setConverting(false);
+    }
   };
 
   const renderBody = () => {
@@ -476,10 +514,13 @@ export function SharePage() {
         <p className="share-gate-meta">
           {landing?.expiresAt ? '有效期至 ' + formatDateTime(landing.expiresAt) : '此链接长期有效'}
           {' · '}已下载 {landing?.downloads ?? 0} 次
-          {' · '}仅查看
+          {' · '}{canEdit ? '可编辑' : '仅查看'}
           {' · '}端到端加密
         </p>
-        <p className="share-gate-desc">文件内容会在你的浏览器中解密，服务器只保存密文，无法读取文件内容、文件名或访问码。在线预览已过滤脚本，仅用于查看。</p>
+        <p className="share-gate-desc">
+          文件内容会在你的浏览器中解密，服务器只保存密文，无法读取文件内容、文件名或访问码。
+          {canEdit ? '打开后可下载当前内容，或将其转存为自己的副本进行编辑。' : '在线预览已过滤脚本，仅用于查看，不提供下载或编辑。'}
+        </p>
         {needsCode && landing && !landing.requiresCode ? (
           <div className="form-error">链接中的文件密钥已加密，但服务器未标记访问码，请向分享者重新获取链接。</div>
         ) : needsCode ? (
@@ -520,18 +561,32 @@ export function SharePage() {
             <span className="doc-ic" style={{ background: docMeta?.color }}>{docMeta?.badge}</span>
           ) : null}
           <b title={displayName}>{displayName}</b>
-          {file ? <small>{Math.max(1, Math.round(file.bytes.byteLength / 1024))} KB · 仅查看</small> : null}
+          {file ? <small>{Math.max(1, Math.round(file.bytes.byteLength / 1024))} KB · {canEdit ? '可编辑' : '仅查看'}</small> : null}
         </div>
         <div className="share-vactions">
-          {file ? (
-            <button className="btn btn-primary btn-sm" type="button" onClick={() => downloadBytes(file.bytes, file.downloadName, file.mime)}>
+          {file && canEdit ? (
+            <button className="btn btn-outline btn-sm" type="button" onClick={() => downloadBytes(file.bytes, file.downloadName, file.mime)}>
               <Icon name="download" size={14} />
               下载文件
             </button>
           ) : null}
+          {file ? (
+            ownDoc ? (
+              <Link className="btn btn-primary btn-sm" to={editorPath}>
+                <Icon name="pen" size={14} />
+                打开原文档
+              </Link>
+            ) : canEdit ? (
+              <button className="btn btn-primary btn-sm" type="button" onClick={() => void convertToOwn()} disabled={converting}>
+                <Icon name="pen" size={14} />
+                {converting ? '正在转存…' : '转为我的文件并编辑'}
+              </button>
+            ) : null
+          ) : null}
           <Link className="btn btn-outline btn-sm" to="/home">返回我的文档</Link>
         </div>
       </header>
+      {convertError ? <div className="share-convert-error" role="alert">{convertError}</div> : null}
       <main className="share-stage">{renderBody()}</main>
     </div>
   );

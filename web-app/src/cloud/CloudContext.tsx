@@ -5,6 +5,7 @@ import type { Account } from '../auth/AuthContext';
 import { apiArrayBuffer, apiJson, errorMessage } from '../services/api';
 import { fromBase64, randomBase64Url, randomBytes, randomId, seal, sha256Hex, toBase64, toBase64Url, unseal, utf8Bytes, utf8Text } from '../lib/crypto';
 import { deriveShareWrapKey, encodeShareToken } from '../share/share';
+import type { SharePermission } from '../share/share';
 import { fileExtension, stripExtension } from '../lib/format';
 import type { DocType } from '../types';
 import {
@@ -67,6 +68,7 @@ export interface ShareLinkCreated {
   url: string;
   expiresAt: number | null;
   requiresCode: boolean;
+  permission: SharePermission;
 }
 
 interface CloudContextValue {
@@ -95,7 +97,7 @@ interface CloudContextValue {
   destroyDoc: (doc: CloudDoc) => Promise<void>;
   refreshQuiet: () => Promise<void>;
   getDoc: (id: string) => CloudDoc | undefined;
-  createShareLink: (doc: CloudDoc, options?: { expiryDays?: number | null; code?: string }) => Promise<ShareLinkCreated>;
+  createShareLink: (doc: CloudDoc, options?: { expiryDays?: number | null; code?: string; permission?: SharePermission }) => Promise<ShareLinkCreated>;
   revokeShareLink: (id: string) => Promise<void>;
 }
 
@@ -482,12 +484,13 @@ export function CloudProvider({ children }: { children: ReactNode }) {
 
   const getDoc = useCallback((id: string) => docsRef.current.find((item) => item.id === id), []);
 
-  const createShareLink = useCallback(async (doc: CloudDoc, options: { expiryDays?: number | null; code?: string } = {}): Promise<ShareLinkCreated> => {
+  const createShareLink = useCallback(async (doc: CloudDoc, options: { expiryDays?: number | null; code?: string; permission?: SharePermission } = {}): Promise<ShareLinkCreated> => {
     const root = requireRoot();
     if (!doc.meta.key) throw new Error('该云文件缺少加密密钥，无法创建分享链接');
     if (!doc.version) throw new Error('请等待文件保存完成后再生成分享链接');
     const expiryDays = options.expiryDays ?? null;
     const code = (options.code || '').trim();
+    const permission: SharePermission = options.permission === 'rw' ? 'rw' : 'ro';
     if (code && !/^\d{4,8}$/.test(code)) throw new Error('访问码须为 4–8 位数字');
     const fileKey = await unseal(root, fromBase64(doc.meta.key), 'seal-key:' + doc.id);
     const id = randomId();
@@ -504,12 +507,13 @@ export function CloudProvider({ children }: { children: ReactNode }) {
         k: toBase64Url(storedKey),
         i: doc.id,
         t: shareType,
+        p: permission,
         ...(doc.filename ? { f: doc.filename } : {}),
       },
     });
-    const info = await apiJson<{ id: string; expiresAt: number | null; requiresCode: boolean }>('/share-links', {
+    const info = await apiJson<{ id: string; expiresAt: number | null; requiresCode: boolean; permission?: string }>('/share-links', {
       method: 'POST',
-      body: { id, nodeId: doc.id, accessHash, expiryDays, code: code || null },
+      body: { id, nodeId: doc.id, accessHash, expiryDays, code: code || null, permission },
     });
     const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
     return {
@@ -517,6 +521,7 @@ export function CloudProvider({ children }: { children: ReactNode }) {
       url: window.location.origin + base + 'share/' + token,
       expiresAt: info?.expiresAt ?? null,
       requiresCode: Boolean(code),
+      permission: info?.permission === 'rw' ? 'rw' : permission,
     };
   }, [requireRoot]);
 

@@ -39,8 +39,10 @@
 .rsmall-col { display: flex; flex-direction: row; align-items: center; gap: 3px; }
 .rinput { height: 26px; border: 1px solid var(--line); border-radius: 5px; padding: 0 7px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; background: #fff; color: var(--t1); }
 select.rinput { cursor: pointer; }
-.ed-ribbon-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 27px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--t2); font-size: 11.5px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; box-shadow: -8px 0 12px 4px rgba(255, 255, 255, .92); z-index: 2; }
+.ed-ribbon-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 28px; height: 27px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--t2); display: inline-flex; align-items: center; justify-content: center; box-shadow: -8px 0 12px 4px rgba(255, 255, 255, .92); z-index: 3; }
 .ed-ribbon-toggle:hover { color: var(--brand); border-color: #b9ccfa; background: var(--brand-softer); }
+.ed-ribbon-toggle::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; padding: 4px 8px; border-radius: 5px; background: rgba(17, 24, 39, .9); color: #fff; font-size: 11.5px; line-height: 1.4; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s ease; }
+.ed-ribbon-toggle:hover::after, .ed-ribbon-toggle:focus-visible::after { opacity: 1; visibility: visible; }
 .ed-toolbar-wrap.collapsed .ed-ribbon-toggle { position: static; transform: none; margin: 3px 8px; box-shadow: none; border-color: transparent; background: var(--bg-soft); }
 .ed-toolbar-wrap.collapsed .ed-ribbon-toggle .icw { transform: rotate(180deg); }
 .canvas-area { flex: 1; min-height: 0; background: #eef0f3; overflow: auto; position: relative; }
@@ -139,7 +141,6 @@ select.rinput { cursor: pointer; }
   .ed-comment-btn { padding: 0 6px; font-size: 0; gap: 0; }
   .ed-comment-btn .ed-comment-count { font-size: 10px; }
   .ed-tabs { max-width: 36vw; }
-  .ed-ribbon-toggle span { display: none; }
 }
 
 /* ───── 新增：查找替换 / 评论 / 文字 / 表格 / 演示 / PDF / 打印 ───── */

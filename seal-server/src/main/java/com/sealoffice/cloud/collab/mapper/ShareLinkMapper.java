@@ -22,8 +22,8 @@ public interface ShareLinkMapper {
     @Select("SELECT COUNT(*) FROM share_links WHERE user_id = #{userId} AND revoked = 0")
     long countActive(@Param("userId") String userId);
 
-    @Insert("INSERT INTO share_links(id,user_id,node_id,access_hash,code_salt,code_digest,expires,created)"
-            + " VALUES(#{id},#{userId},#{nodeId},#{accessHash},#{codeSalt},#{codeDigest},#{expires},#{created})")
+    @Insert("INSERT INTO share_links(id,user_id,node_id,permission,access_hash,code_salt,code_digest,expires,created)"
+            + " VALUES(#{id},#{userId},#{nodeId},#{permission},#{accessHash},#{codeSalt},#{codeDigest},#{expires},#{created})")
     int insert(ShareLinkEntity link);
 
     @Update("UPDATE share_links SET revoked = 1 WHERE id = #{id}")

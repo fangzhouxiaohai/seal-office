@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import type { CloudDoc } from '../cloud/content';
+import type { SharePermission } from '../share/share';
 import { useCloud } from '../cloud/CloudContext';
 import { apiJson, errorMessage } from '../services/api';
 import { formatDateTime } from '../lib/format';
@@ -12,6 +13,7 @@ interface ShareLinkRow {
   expiresAt: number | null;
   expired: boolean;
   requiresCode: boolean;
+  permission?: SharePermission;
   downloads: number;
   created: number;
 }
@@ -81,6 +83,7 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
   const { createShareLink, revokeShareLink } = useCloud();
   const [expiry, setExpiry] = useState('');
   const [code, setCode] = useState('');
+  const [permission, setPermission] = useState<SharePermission>('ro');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -107,6 +110,7 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
     setNotice('');
     setExpiry('');
     setCode('');
+    setPermission('ro');
     void loadLinks(doc.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, doc?.id]);
@@ -130,7 +134,7 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
     setError('');
     setNotice('');
     try {
-      const result = await createShareLink(doc, { expiryDays: expiry ? Number(expiry) : null, code: code.trim() || undefined });
+      const result = await createShareLink(doc, { expiryDays: expiry ? Number(expiry) : null, code: code.trim() || undefined, permission });
       setCreatedUrls((prev) => ({ ...prev, [result.id]: result.url }));
       setNotice('分享链接已生成，复制后发送给对方');
       setCode('');
@@ -153,6 +157,12 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
     try {
       await revokeShareLink(id);
       setLinks((prev) => prev.filter((item) => item.id !== id));
+      setCreatedUrls((prev) => {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
       setNotice('分享链接已取消');
     } catch (revokeError) {
       setError(errorMessage(revokeError));
@@ -173,11 +183,41 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
         <div className="modal-body">
           <p className="single-meta">链接采用端到端加密：文件密钥只放在链接片段中，服务器仅保存带链接凭证校验的密文。收到链接的人需要先登录海豹办公，链接打开的是最近一次已保存的内容。</p>
           <div className="share-perm-note" role="note">
-            <b>权限：仅查看</b>
-            <span>获得链接的人登录后可在线预览并下载当前已保存的内容，无法修改原文档；设置了访问码时需输入访问码，验证通过后本机会记住，无需重复输入；文件所有者打开自己的链接无需访问码。链接到期或被取消后立即失效。</span>
+            <b>{permission === 'rw' ? '权限：可编辑' : '权限：仅查看'}</b>
+            <span>
+              {permission === 'rw'
+                ? '获得链接的人登录后可在线预览，并可下载当前已保存的内容、转存为自己的副本进行编辑，不会修改原文档。'
+                : '获得链接的人登录后仅可在线预览当前已保存的内容，不能下载或编辑原文档。'}
+              设置了访问码时需输入访问码，验证通过后本机会记住，无需重复输入；文件所有者打开自己的链接无需访问码。链接到期或被取消后立即失效。
+            </span>
           </div>
           {error ? <div className="form-error" role="alert">{error}</div> : null}
           {notice ? <div className="form-notice" role="status">{notice}</div> : null}
+          <div className="share-perm-field">
+            <span>分享权限</span>
+            <div className="share-perm-pick" role="radiogroup" aria-label="分享权限">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={permission === 'ro'}
+                className={'share-perm-opt' + (permission === 'ro' ? ' active' : '')}
+                onClick={() => setPermission('ro')}
+              >
+                仅查看
+                <small>只可在线预览，不可下载和编辑</small>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={permission === 'rw'}
+                className={'share-perm-opt' + (permission === 'rw' ? ' active' : '')}
+                onClick={() => setPermission('rw')}
+              >
+                可编辑
+                <small>可下载，并可转存为自己的文件编辑</small>
+              </button>
+            </div>
+          </div>
           <div className="share-form-row">
             <label className="field">
               <span>有效期</span>
@@ -214,7 +254,7 @@ export function ShareDialog({ doc, open, onClose }: { doc: CloudDoc | null; open
               {links.map((link) => (
                 <div key={link.id} className="share-item">
                   <div className="share-item-main">
-                    <b>{link.requiresCode ? '需要访问码' : '公开链接'}</b>
+                    <b>{link.requiresCode ? '需要访问码' : '公开链接'} · {link.permission === 'rw' ? '可编辑' : '仅查看'}</b>
                     <small>
                       创建于 {formatDateTime(link.created)} · {link.expiresAt ? '有效期至 ' + formatDateTime(link.expiresAt) : '永久有效'} · 已下载 {link.downloads} 次
                     </small>
