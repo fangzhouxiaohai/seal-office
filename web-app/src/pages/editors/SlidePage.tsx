@@ -100,10 +100,10 @@ export function SlidePage() {
     setContent((prev) => ({ ...prev, theme: themeId }));
   };
 
-  const addSlide = () => {
+  const addSlide = (blank = false) => {
     setContent((prev) => {
       const current = Math.max(0, Math.min(prev.slides.length - 1, active));
-      const nextSlide = { id: 's' + Date.now().toString(36), title: '新幻灯片', body: '', dark: false, notes: '' };
+      const nextSlide = { id: 's' + Date.now().toString(36), title: blank ? '' : '新幻灯片', body: '', dark: false, notes: '' };
       const nextSlides = [...prev.slides];
       nextSlides.splice(current + 1, 0, nextSlide);
       return { ...prev, slides: nextSlides };
@@ -209,7 +209,8 @@ export function SlidePage() {
   const toolbar = activeTab === '开始' ? (
     <>
       <RibbonGroup name="幻灯片">
-        <ToolButton icon="plus" label="新建幻灯片" onClick={addSlide} />
+        <ToolButton icon="plus" label="新建幻灯片" onClick={() => addSlide()} />
+        <ToolButton icon="doc" label="空白页" onClick={() => addSlide(true)} />
         <ToolButton icon="copy" label="复制当前页" onClick={duplicateSlide} />
         <ToolButton icon="trash" label="删除当前页" onClick={deleteSlide} />
       </RibbonGroup>
@@ -380,7 +381,7 @@ export function SlidePage() {
                 </span>
               </button>
             ))}
-            <button type="button" className="btn btn-outline btn-sm" style={{ margin: '6px 8px' }} onClick={addSlide}>
+            <button type="button" className="btn btn-outline btn-sm" style={{ margin: '6px 8px' }} onClick={() => addSlide()}>
               <Icon name="plus" size={13} />
               新建幻灯片
             </button>

@@ -69,6 +69,7 @@ export function SheetPage() {
   const [findValue, setFindValue] = useState('');
   const [replacement, setReplacement] = useState('');
   const [freezeFirst, setFreezeFirst] = useState(false);
+  const [freezeFirstCol, setFreezeFirstCol] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const contentRef = useRef<SheetData | null>(content);
@@ -413,6 +414,7 @@ export function SheetPage() {
     <>
       <RibbonGroup name="视图">
         <ToolButton icon="lock" label="冻结首行" active={freezeFirst} onClick={() => setFreezeFirst((v) => !v)} />
+        <ToolButton icon="lock" label="冻结首列" active={freezeFirstCol} onClick={() => setFreezeFirstCol((v) => !v)} />
         <ToolButton icon="chart" label="图表预览" onClick={() => setChartOpen(true)} />
         <ToolButton icon="fullscreen" label="全屏" onClick={toggleFullscreen} />
       </RibbonGroup>
@@ -550,7 +552,7 @@ export function SheetPage() {
           {computed.errors[ref] ? <span className="formula-error" title="公式错误">{computed.errors[ref]}</span> : null}
         </div>
         <div className="sheet-grid-wrap">
-          <table className={'sheet-grid' + (freezeFirst ? ' freeze-first' : '')}>
+          <table className={'sheet-grid' + (freezeFirst ? ' freeze-first' : '') + (freezeFirstCol ? ' freeze-first-col' : '')}>
             <thead>
               <tr>
                 <th className="rowhead" />

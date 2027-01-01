@@ -203,6 +203,7 @@ function filterInlineStyle(style: string): string {
     'width', 'height', 'max-width', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right',
     'padding', 'padding-left', 'padding-right', 'padding-top', 'padding-bottom', 'border', 'border-collapse',
     'vertical-align', 'white-space', 'list-style-type', 'border-radius',
+    'border-left', 'border-top', 'border-right', 'border-bottom', 'column-count', 'column-gap', 'page-break-after',
   ]);
   const out: string[] = [];
   for (const part of style.split(';')) {
