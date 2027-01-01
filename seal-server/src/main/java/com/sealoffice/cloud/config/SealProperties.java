@@ -31,8 +31,8 @@ public class SealProperties {
     /** 云端加密备份目录 */
     private String backupDir = "/www/backup/seal-cloud";
 
-    /** 单用户配额（字节） */
-    private long quota = 300000000L;
+    /** 单用户配额（字节，按 1024 进制 300 MB） */
+    private long quota = 300L * 1024L * 1024L;
 
     /** 分块上传块大小（字节） */
     private int chunkSize = 1048576;

@@ -184,7 +184,7 @@ class UploadApiTest extends CloudApiTestSupport {
         Map<String, Object> huge = new HashMap<>();
         huge.put("nodeId", file);
         huge.put("expected", 0);
-        huge.put("bytes", 300000001L);
+        huge.put("bytes", 314572801L);
         MvcResult tooBig = post("/v1/uploads", huge, token);
         assertEquals(400, tooBig.getResponse().getStatus());
         // 目录不能建上传（kind 非 file/knowledge）
@@ -352,7 +352,7 @@ class UploadApiTest extends CloudApiTestSupport {
         String userId = json(get("/v1/me", token)).get("id").asText();
         String file = createFile(token, "encrypted");
         jdbc.update("INSERT INTO versions(id, node_id, user_id, `version`, blob, bytes, created) VALUES(?,?,?,?,?,?,?)",
-                UUID.randomUUID().toString(), file, userId, 1L, UUID.randomUUID().toString(), 299999950L, time.get());
+                UUID.randomUUID().toString(), file, userId, 1L, UUID.randomUUID().toString(), 314572750L, time.get());
         Map<String, Object> body = new HashMap<>();
         body.put("nodeId", file);
         body.put("expected", 0);

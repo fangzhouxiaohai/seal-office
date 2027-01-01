@@ -22,7 +22,7 @@ it('注销需要专用验证码、明确的完整确认和后果确认，重复�
   let finish:(value:any)=>void=()=>{}
   const invoke=vi.fn(async(action:string)=>action==='deleteAccount'?new Promise(resolve=>{finish=resolve}):{成功:true,数据:{}}),changed=vi.fn(async()=>{})
   window.electronAPI={cloud:{invoke}} as any
-  render(<App><AccountSecurity account={{id:'user',phone:'138****0000',enabled:true,autosave:false,used:0,quota:300000000}} onChanged={changed}/></App>)
+  render(<App><AccountSecurity account={{id:'user',phone:'138****0000',enabled:true,autosave:false,used:0,quota:314572800}} onChanged={changed}/></App>)
   fireEvent.click(screen.getByRole('button',{name:'注销账号'}))
   const form=screen.getByRole('form',{name:'永久注销账号'}),submit=screen.getByRole('button',{name:'永久注销并删除云数据'})
   expect(submit).toBeDisabled();fireEvent.submit(form);expect(invoke).not.toHaveBeenCalled()
@@ -35,7 +35,7 @@ it('注销需要专用验证码、明确的完整确认和后果确认，重复�
 })
 it('注销失败在注销表单中反馈并聚焦，手机滚到提交处仍可读到原因',async()=>{
   window.electronAPI={cloud:{invoke:vi.fn(async()=>({成功:false,错误:'验证码不正确'}))}} as any
-  render(<App><AccountSecurity account={{id:'user',phone:'138****0000',enabled:true,autosave:false,used:0,quota:300000000}} onChanged={async()=>{}}/></App>)
+  render(<App><AccountSecurity account={{id:'user',phone:'138****0000',enabled:true,autosave:false,used:0,quota:314572800}} onChanged={async()=>{}}/></App>)
   fireEvent.click(screen.getByRole('button',{name:'注销账号'}))
   const form=screen.getByRole('form',{name:'永久注销账号'})
   fireEvent.change(within(form).getByLabelText('验证绑定手机 138****0000'),{target:{value:'123456'}})

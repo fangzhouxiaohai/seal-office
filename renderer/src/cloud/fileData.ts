@@ -6,7 +6,7 @@ export const 知识文件接受格式=['.docx','.xlsx','.pptx','.pdf','.txt','.m
 export const 演示模板接受格式=['.pptx',...原生扩展('ppt')].join(',')
 export const PDF资料接受格式=['.pdf',...原生扩展('pdf')].join(',')
 export const toBase64=(data:Uint8Array)=>{let result='';for(let i=0;i<data.length;i+=16384)result+=String.fromCharCode(...data.subarray(i,i+16384));return btoa(result)}
-export async function readUpload(file:File,max=300000000){if(file.size>max)throw new Error(`文件超过 ${(max/1000000).toFixed(1)} MB 限制`);return toBase64(new Uint8Array(await file.arrayBuffer()))}
+export async function readUpload(file:File,max=300*1024*1024){if(file.size>max)throw new Error(`文件超过 ${Math.round(max/(1024*1024))} MB 限制`);return toBase64(new Uint8Array(await file.arrayBuffer()))}
 export interface Passage {location:string;text:string}
 const plain=(html:string)=>new DOMParser().parseFromString(html,'text/html').body.textContent||''
 function collect(value:any,key=''):string{if(typeof value==='string')return ['text','文本','value','值','原始值','显示值','批注','html','备注','名称','标签','title','标题','分类','label','labels','单元格'].includes(key)&&value.length<50000&&!value.startsWith('data:')?value:'';if(typeof value==='number'&&['value','值','数值','values','原始值','显示值'].includes(key))return String(value);if(Array.isArray(value))return value.map(v=>collect(v,key)).join(' ');if(!value||typeof value!=='object')return '';return Object.entries(value).filter(([k])=>!['资源索引','数据','图片','文件指纹'].includes(k)).map(([k,v])=>collect(v,k)).join(' ')}

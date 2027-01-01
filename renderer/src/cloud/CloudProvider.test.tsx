@@ -57,7 +57,7 @@ describe('固定云服务的账号界面',()=>{
   })
   it('被动状态检查不恢复凭据；用户点击后才解锁并显示原账号',async()=>{
     let locked=true
-    const account={id:'saved',phone:'13800138000',enabled:true,autosave:false,used:0,quota:300000000}
+    const account={id:'saved',phone:'13800138000',enabled:true,autosave:false,used:0,quota:314572800}
     const invoke=vi.fn(async(action:string)=>{
       if(action==='resumeSession')locked=false
       return {成功:true,数据:{sessionLocked:locked,account:locked?null:account,unlocked:!locked,statuses:{},pending:0}}

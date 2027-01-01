@@ -228,9 +228,9 @@ class NodeApiTest extends CloudApiTestSupport {
         String userId = json(get("/v1/me", token)).get("id").asText();
         String file = UUID.randomUUID().toString();
         createNode(token, file, "file", null, "encrypted");
-        // 直接塞入大版本字节，使用量贴近 300000000 配额
+        // 直接塞入大版本字节，使用量贴近 314572800 配额（300 MB）
         jdbc.update("INSERT INTO versions(id, node_id, user_id, `version`, blob, bytes, created) VALUES(?,?,?,?,?,?,?)",
-                UUID.randomUUID().toString(), file, userId, 1L, UUID.randomUUID().toString(), 299999950L, time.get());
+                UUID.randomUUID().toString(), file, userId, 1L, UUID.randomUUID().toString(), 314572750L, time.get());
         MvcResult over = post("/v1/nodes",
                 Map.of("id", UUID.randomUUID().toString(), "kind", "file", "meta", "x".repeat(100)), token);
         assertEquals(413, over.getResponse().getStatus());

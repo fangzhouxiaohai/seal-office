@@ -4,6 +4,12 @@ import {CloudLoginForm} from './CloudLoginForm'
 import {AccountSecurity} from './AccountSecurity'
 import {AI身份提示事件,AI登录原因,检查AI身份,提示AI身份,requireAIIdentity,type AI身份提示} from './aiIdentity'
 export interface CloudAccount {id:string;phone:string;enabled:boolean;autosave:boolean;used:number;quota:number;envelope?:string;hasPassword?:boolean;identityVerified?:boolean;identityMethod?:'phone';keyRecovery?:number;keyRevision?:number}
+export const DEFAULT_CLOUD_QUOTA=300*1024*1024
+export function formatCloudSize(bytes:number):string{
+  const mb=Math.max(0,bytes)/(1024*1024)
+  if(mb>=1024){const gb=mb/1024;if(Math.abs(gb-Math.round(gb))<1e-9)return Math.round(gb)+' GB'}
+  return Math.round(mb)+' MB'
+}
 export interface CloudState {sessionLocked?:boolean;account:CloudAccount|null;unlocked:boolean;statuses:Record<string,string>;pending:number;recoveryPending?:string;deletionPending?:boolean}
 const initial:CloudState={account:null,unlocked:false,statuses:{},pending:0}
 export async function cloudCall<T=any>(action:string,input?:unknown):Promise<T>{
@@ -79,7 +85,7 @@ export function CloudProvider({children}:{children:React.ReactNode}){
           </>:!state.unlocked?state.account.keyRevision?<div className="seal-account-card__actions"><Button disabled={busy} onClick={()=>{setResetCode('');setResetOpen(true)}}>重置云空间密钥</Button><Button type="primary" loading={busy} onClick={()=>run(()=>cloudCall('refresh'))}>重新连接云空间</Button></div>:<>
             <p>请用旧版恢复密钥解锁，或在一台已解锁的设备上完成迁移。</p><Input.Password aria-label="恢复密钥" value={recovery} onChange={e=>setRecovery(e.target.value)}/>
             <div className="seal-account-card__actions"><Button type="primary" loading={busy} onClick={()=>run(async()=>{await cloudCall('unlock',{recovery});setRecovery('')})}>解锁云空间</Button></div>
-          </>:(()=>{const quota=state.account.quota||300000000,used=state.account.used||0,percent=Math.min(100,Math.round(used/quota*100)),mb=(value:number)=>(value/1000000).toFixed(1)+' MB';return <>
+          </>:(()=>{const quota=state.account.quota||DEFAULT_CLOUD_QUOTA,used=state.account.used||0,percent=Math.min(100,Math.round(used/quota*100)),mb=(value:number)=>formatCloudSize(value);return <>
             <Progress className="seal-account-meter" percent={percent} showInfo={false} strokeColor="var(--brand)" aria-label={tt('云空间用量','Cloud storage usage')}/>
             <div className="seal-account-meter__text"><span><b>{mb(used)}</b> / {mb(quota)} · {tt(`已用 ${percent}%`,`${percent}% used`)}</span><span>{tt(`剩余 ${mb(Math.max(0,quota-used))}`,`${mb(Math.max(0,quota-used))} free`)}</span></div>
             <div className="seal-account-card__actions">{Boolean(state.account.keyRevision)&&<Button disabled={busy} onClick={()=>{setResetCode('');setResetOpen(true)}}>重置云空间密钥</Button>}<Button type="primary" loading={busy} onClick={()=>run(()=>cloudCall('autosave',{enabled:!state.account?.autosave}))}>{state.account.autosave?'关闭':'开启'}云文档自动保存</Button></div>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Icon } from './Icon';
 import type { SpaceKey } from '../types';
-import { clampPercent, formatBytes } from '../lib/format';
+import { clampPercent, formatStorageSize } from '../lib/format';
 
 interface NavItem {
   key: SpaceKey;
@@ -89,8 +89,8 @@ export function Sidebar({ active, counts, open, usage, quota, enabled, onNavigat
         <div className="wquota">
           <div className="row">
             <span>云空间：</span>
-            <b>{enabled ? formatBytes(usage) : '未开通'}</b>
-            {enabled ? <span>/ {formatBytes(quota)}</span> : null}
+            <b>{enabled ? formatStorageSize(usage) : '未开通'}</b>
+            {enabled ? <span>/ {formatStorageSize(quota)}</span> : null}
           </div>
           <div className="bar">
             <i style={{ width: (enabled ? percent : 0) + '%' }} />

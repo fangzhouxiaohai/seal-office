@@ -34,7 +34,7 @@ class CapabilityTest extends CloudApiTestSupport {
         assertEquals(1, body.get("shareLink").asInt());
         assertEquals(1, body.get("methodOverride").asInt());
         assertEquals(1, body.get("keyRecovery").asInt());
-        assertEquals(300000000L, body.get("quota").asLong());
+        assertEquals(314572800L, body.get("quota").asLong());
         assertEquals(1048576, body.get("chunkSize").asInt());
         assertTrue(body.get("sms").asBoolean());
         assertEquals("AES-256-GCM", body.get("encryption").asText());

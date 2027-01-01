@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { useCloud } from '../cloud/CloudContext';
 import { ApiError, apiJson, errorMessage } from '../services/api';
 import qrcode from 'qrcode-generator';
-import { formatBytes, formatDateTime } from '../lib/format';
+import { formatDateTime, formatStorageSize } from '../lib/format';
 
 type SectionKey =
   | 'profile'
@@ -724,7 +724,7 @@ export function SettingsPage() {
                 <div className="row-set">
                   <div className="lab">
                     <b>存储用量</b>
-                    <small>{formatBytes(usedBytes)} / {quotaBytes ? formatBytes(quotaBytes) : '—'}（{percent}%），共 {docs.length} 个云文档</small>
+                    <small>{formatStorageSize(usedBytes)} / {quotaBytes ? formatStorageSize(quotaBytes) : '—'}（{percent}%），共 {docs.length} 个云文档</small>
                     <div className="bar" style={{ marginTop: 8, maxWidth: 320 }}><i style={{ width: percent + '%' }} /></div>
                   </div>
                 </div>
@@ -797,7 +797,7 @@ export function SettingsPage() {
                               <span>/ {plan.durationMonths} 个月</span>
                             </div>
                             <div className="vp-meta">
-                              <span>云空间 {formatBytes(plan.storageBytes)}</span>
+                              <span>云空间 {formatStorageSize(plan.storageBytes)}</span>
                               {plan.benefitAiText ? <span>{plan.benefitAiText}</span> : null}
                             </div>
                             <div className="vp-cta">{selected ? '已选择' : '选择此套餐'}</div>

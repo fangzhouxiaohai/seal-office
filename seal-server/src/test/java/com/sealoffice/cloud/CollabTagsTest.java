@@ -145,7 +145,7 @@ class CollabTagsTest extends CollabTestSupport {
         String tokenA = enable("13800000411");
         String owner = accountId(tokenA);
         String nodeId = createNode(owner, "file", 1);
-        // 用量撑爆配额（默认 300000000 字节）
+        // 用量撑爆配额（默认 314572800 字节，300 MB）
         jdbc.update("INSERT INTO versions(id,node_id,user_id,version,blob,bytes,created) VALUES(?,?,?,?,?,?,?)",
                 UUID.randomUUID().toString(), nodeId, owner, 1, UUID.randomUUID().toString(), 400000000L,
                 time.get());

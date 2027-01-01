@@ -6,6 +6,17 @@ export function formatBytes(bytes: number | null | undefined): string {
   return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
 }
 
+/** 云空间容量统一按 1024 进制整数 MB / GB 展示 */
+export function formatStorageSize(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || Number.isNaN(bytes)) return '—';
+  const mb = Math.max(0, bytes) / (1024 * 1024);
+  if (mb >= 1024) {
+    const gb = mb / 1024;
+    if (Math.abs(gb - Math.round(gb)) < 1e-9) return Math.round(gb) + ' GB';
+  }
+  return Math.round(mb) + ' MB';
+}
+
 export function formatTime(ms: number | null | undefined): string {
   if (!ms) return '—';
   const date = new Date(ms);

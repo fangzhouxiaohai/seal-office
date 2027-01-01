@@ -18,7 +18,7 @@ const capabilities = await request('/v1/capabilities')
 check('能力集 200', capabilities.status === 200)
 for (const key of ['version', 'collaboration', 'realtime', 'diagramRealtime', 'accountConversion', 'passwordAuth', 'accountDeletion', 'aiIdentity', 'shareLink', 'methodOverride', 'keyRecovery', 'quota', 'chunkSize', 'sms', 'encryption', 'agreementVersion'])
   check(`能力集字段 ${key}`, capabilities.json && key in capabilities.json, JSON.stringify(capabilities.json).slice(0, 120))
-check('能力集配额', capabilities.json?.quota === 300000000 && capabilities.json?.chunkSize === 1048576)
+check('能力集配额', capabilities.json?.quota === 314572800 && capabilities.json?.chunkSize === 1048576)
 check('能力集加密标识', capabilities.json?.encryption === 'AES-256-GCM')
 
 const noAuth = await request('/v1/me')

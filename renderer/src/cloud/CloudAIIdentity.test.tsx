@@ -14,7 +14,7 @@ async function findDialog(title:string){let dialog:HTMLElement|undefined;await w
 function environment(initialVerified=false){
   let verified=initialVerified,networkError=false,hold=false,release:((value:unknown)=>void)|undefined
   const identity=()=>({成功:true,数据:{accountId:'isolated-ui-account',verified:true,method:'phone'}})
-  const account=()=>({account:verified?{id:'isolated-ui-account',phone:'13800138000',identityVerified:true,identityMethod:'phone',enabled:false,autosave:false,used:0,quota:300000000}:null,unlocked:false,statuses:{},pending:0})
+  const account=()=>({account:verified?{id:'isolated-ui-account',phone:'13800138000',identityVerified:true,identityMethod:'phone',enabled:false,autosave:false,used:0,quota:314572800}:null,unlocked:false,statuses:{},pending:0})
   const invoke=vi.fn(async(action:string)=>{
     if(action==='status')return {成功:true,数据:account()}
     if(action==='requireAIIdentity'){

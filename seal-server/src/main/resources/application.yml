@@ -50,7 +50,7 @@ seal:
   converter-internal-url: ${SEAL_CONVERTER_INTERNAL_URL:http://127.0.0.1:8298}
   erasure-dir: ${SEAL_ERASURE_DIR:/www/wwwroot/seal.xingmasoft.com/account-erasure}
   backup-dir: ${SEAL_BACKUP_DIR:/www/backup/seal-cloud}
-  quota: 300000000
+  quota: 314572800
   chunk-size: 1048576
   # 敏感配置加密主密钥（AI 密钥与支付配置 AES-256-GCM 派生用），生产可用 SEAL_KEY_SECRET 覆盖
   key-secret: ${SEAL_KEY_SECRET:seal-office-cloud-2026-local-key}

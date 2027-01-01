@@ -41,7 +41,7 @@ class MeAndSpaceTest extends CloudApiTestSupport {
         assertEquals(1, account.get("keyRecovery").asInt());
         assertEquals(0, account.get("keyRevision").asInt());
         assertEquals(0, account.get("used").asLong());
-        assertEquals(300000000L, account.get("quota").asLong());
+        assertEquals(314572800L, account.get("quota").asLong());
         assertEquals("2026-11-21", account.get("agreementVersion").asText());
     }
 

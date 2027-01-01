@@ -5,7 +5,7 @@ import CloudFilesPage from './CloudFilesPage'
 const fixture=vi.hoisted(()=>({call:vi.fn(),configure:vi.fn(),refresh:vi.fn(),enabled:true,locale:'zh-CN'}))
 vi.mock('../store',()=>({useAppStore:()=>({})}))
 vi.mock('../store/settingsStore',()=>({useSettings:()=>({语言:fixture.locale})}))
-vi.mock('./CloudProvider',()=>({cloudCall:fixture.call,useCloud:()=>({state:{account:{id:'test',enabled:fixture.enabled,quota:300000000,used:200000},unlocked:fixture.enabled},refresh:fixture.refresh,configure:fixture.configure})}))
+vi.mock('./CloudProvider',()=>({cloudCall:fixture.call,useCloud:()=>({state:{account:{id:'test',enabled:fixture.enabled,quota:314572800,used:200000},unlocked:fixture.enabled},refresh:fixture.refresh,configure:fixture.configure})}))
 const nodes=[
   {id:'folder',parent:null,kind:'folder',deleted:0,version:0,meta:{name:'测试文件夹'},updated:10},
   {id:'child-folder',parent:'folder',kind:'folder',deleted:0,version:0,meta:{name:'子文件夹'},updated:11},
